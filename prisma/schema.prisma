@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  profile       Profile?
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum Competition {
+  LIGUE_1
+  CHAMPIONS_LEAGUE
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle      String   @unique
+  displayName String?
+  bio         String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  memories    Memory[]
+  coMemories  MemoryCoUser[]
+}
+
+model Match {
+  id          String      @id @default(cuid())
+  competition Competition
+  seasonLabel String
+  eventKey    String?
+  roundPos    Int?
+  roundTitle  String?
+  playAt      DateTime
+  team1Name   String
+  team2Name   String
+  team1Code   String?
+  team2Code   String?
+  score1      Int?
+  score2      Int?
+  venue       String?
+  externalKey String      @unique
+
+  memories Memory[]
+
+  @@index([competition, seasonLabel])
+  @@index([playAt])
+}
+
+model Memory {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  matchId     String
+  match       Match    @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  rating      Float
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  media       MemoryMedia[]
+  coUsers     MemoryCoUser[]
+
+  @@index([profileId])
+  @@index([matchId])
+  @@index([createdAt])
+}
+
+model MemoryCoUser {
+  id        String   @id @default(cuid())
+  memoryId  String
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([memoryId, profileId])
+  @@index([profileId])
+}
+
+model MemoryMedia {
+  id        String  @id @default(cuid())
+  memoryId  String
+  memory    Memory  @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  url       String
+  kind      String
+  caption   String?
+  sortOrder Int     @default(0)
+
+  @@index([memoryId])
+}
