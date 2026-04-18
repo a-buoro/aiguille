@@ -16,7 +16,7 @@ export const metadata = {
 };
 
 type Props = {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function MemoriesHomePage({ searchParams }: Props) {
@@ -47,21 +47,32 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
       include: {
         match: true,
         profile: { select: { handle: true } },
-        media: { orderBy: { sortOrder: "asc" }, take: 1 },
+        media: {
+          where: { status: "READY" },
+          orderBy: { sortOrder: "asc" },
+          take: 4,
+          select: {
+            id: true,
+            url: true,
+            thumbUrl: true,
+            smallUrl: true,
+            mediumUrl: true,
+            caption: true,
+          },
+        },
       },
     }),
   ]);
 
-  const pinnedMode = Boolean(filters.team || filters.stadium);
+  const pinnedMode = filters.teams.length > 0 || filters.stadiums.length > 0;
   const orderedMemories = pinnedMode
     ? [...memories].sort((a, b) => {
         const pri = (m: (typeof memories)[number]) => {
           const checks: Record<"football" | "stadium", boolean> = {
-            football: !!(
-              filters.team &&
-              (m.match.team1Name === filters.team || m.match.team2Name === filters.team)
+            football: filters.teams.some(
+              t => m.match.team1Name === t || m.match.team2Name === t,
             ),
-            stadium: !!(filters.stadium && m.match.venue === filters.stadium),
+            stadium: filters.stadiums.some(s => m.match.venue === s),
           };
           for (let i = 0; i < filters.sectionOrder.length; i += 1) {
             if (checks[filters.sectionOrder[i]]) return i;
@@ -82,7 +93,7 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
     description: m.description,
     rating: m.rating,
     profileHandle: m.profile.handle,
-    coverUrl: m.media[0]?.url ?? null,
+    media: m.media,
     match: {
       team1Name: m.match.team1Name,
       team2Name: m.match.team2Name,

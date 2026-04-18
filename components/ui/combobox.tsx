@@ -14,6 +14,10 @@ import {
   type SetStateAction,
 } from "react";
 
+import { cn } from "@/lib/utils";
+
+export type ComboboxLayout = "popover" | "inline";
+
 type ComboboxContextValue = {
   listId: string;
   inputId: string;
@@ -27,6 +31,7 @@ type ComboboxContextValue = {
   setHighlighted: Dispatch<SetStateAction<number>>;
   selected: string | null;
   select: (value: string) => void;
+  layout: ComboboxLayout;
 };
 
 const ComboboxContext = createContext<ComboboxContextValue | null>(null);
@@ -41,11 +46,14 @@ export function Combobox({
   items,
   value,
   onValueChange,
+  layout = "popover",
   children,
 }: {
   items: readonly string[];
   value?: string | null;
   onValueChange?: (value: string) => void;
+  /** `inline`: list flows in document (e.g. sidebar). `popover`: absolute overlay. */
+  layout?: ComboboxLayout;
   children: ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -100,6 +108,7 @@ export function Combobox({
       setHighlighted,
       selected,
       select,
+      layout,
     }),
     [
       listId,
@@ -111,12 +120,13 @@ export function Combobox({
       highlighted,
       selected,
       select,
+      layout,
     ],
   );
 
   return (
     <ComboboxContext.Provider value={ctx}>
-      <div ref={rootRef} className="relative w-full">
+      <div ref={rootRef} className={layout === "popover" ? "relative w-full" : "w-full"}>
         {children}
       </div>
     </ComboboxContext.Provider>
@@ -195,8 +205,24 @@ export function ComboboxInput({
 }
 
 export function ComboboxContent({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const { open, listId } = useComboboxContext("ComboboxContent");
+  const { open, listId, layout } = useComboboxContext("ComboboxContent");
   if (!open) return null;
+
+  if (layout === "inline") {
+    return (
+      <div
+        id={listId}
+        role="listbox"
+        className={cn(
+          "relative z-10 mt-1.5 w-full overflow-y-auto rounded-lg border border-white/[0.06] bg-gradient-to-b from-white/[0.06] to-white/[0.02] shadow-none",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div
       id={listId}
@@ -208,16 +234,26 @@ export function ComboboxContent({ children, className = "" }: { children: ReactN
   );
 }
 
-export function ComboboxEmpty({ children }: { children: ReactNode }) {
+export function ComboboxEmpty({ children, className = "" }: { children: ReactNode; className?: string }) {
   const { filtered } = useComboboxContext("ComboboxEmpty");
   if (filtered.length > 0) return null;
-  return <div className="px-3 py-3 text-sm text-white/45">{children}</div>;
+  return (
+    <div className={`px-2.5 py-2 text-[12px] leading-snug text-white/45 ${className}`}>{children}</div>
+  );
 }
 
-export function ComboboxList({ children }: { children: (item: string) => ReactNode }) {
+export function ComboboxList({
+  children,
+  className = "",
+  itemClassName = "",
+}: {
+  children: (item: string) => ReactNode;
+  className?: string;
+  itemClassName?: string;
+}) {
   const { filtered, highlighted, setHighlighted, select } = useComboboxContext("ComboboxList");
   return (
-    <ul className="py-1">
+    <ul className={`py-0.5 ${className}`}>
       {filtered.map((item, i) => (
         <li
           key={item}
@@ -228,7 +264,7 @@ export function ComboboxList({ children }: { children: (item: string) => ReactNo
         >
           <button
             type="button"
-            className="w-full text-left px-3 py-2.5 text-[15px] text-white/90 hover:bg-white/[0.06]"
+            className={`w-full text-left px-2.5 py-2 text-[12px] leading-snug text-white/90 hover:bg-white/[0.06] ${itemClassName}`}
             onMouseDown={e => e.preventDefault()}
             onClick={() => select(item)}
           >

@@ -11,19 +11,32 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const TEAM_ALL = "__aiguille_all_teams__";
-const STADIUM_ALL = "__aiguille_all_stadiums__";
+import { FilterMultiSelect } from "./filter-multi-select";
+
+const compactInput =
+  "py-2 px-2.5 text-[13px] leading-snug rounded-lg border border-white/[0.08] bg-white/[0.04] text-white backdrop-blur-sm transition-colors focus:border-white/15 focus:bg-white/[0.06] focus:outline-none";
+const inlineListPanel = "max-h-[min(55vh,280px)]";
+
+type ParamValue = string | null | undefined | string[];
 
 function pushParams(
   router: ReturnType<typeof useRouter>,
   pathname: string,
   sp: URLSearchParams,
-  updates: Record<string, string | null | undefined>,
+  updates: Record<string, ParamValue>,
 ) {
   const n = new URLSearchParams(sp.toString());
   n.delete("sortMemories");
   for (const [k, v] of Object.entries(updates)) {
-    if (v === null || v === undefined || v === "") n.delete(k);
+    if (v === undefined) continue;
+    if (Array.isArray(v)) {
+      n.delete(k);
+      for (const item of v) {
+        if (item) n.append(k, item);
+      }
+      continue;
+    }
+    if (v === null || v === "") n.delete(k);
     else n.set(k, v);
   }
   const base = pathname.startsWith("/memories") ? pathname : "/memories";
@@ -34,18 +47,26 @@ function pushParams(
 type Props = {
   footballTeams: string[];
   stadiums: string[];
+  onOpenChange?: (open: boolean) => void;
 };
 
-export function SortMemoriesSidebar({ footballTeams, stadiums }: Props) {
+export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
   const [open, setOpen] = useState(false);
 
   const lang = sp.get("lang") === "fr" ? "fr" : "en";
-  const team = sp.get("team") ?? "";
-  const stadium = sp.get("stadium") ?? "";
+  const teamsSelected = useMemo(() => sp.getAll("team").map(t => t.trim()).filter(Boolean), [sp]);
+  const stadiumsSelected = useMemo(
+    () => sp.getAll("stadium").map(s => s.trim()).filter(Boolean),
+    [sp],
+  );
   const sort = sp.get("sort") === "oldest" ? "oldest" : "recent";
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   const spKey = sp.toString();
   useEffect(() => {
@@ -58,70 +79,59 @@ export function SortMemoriesSidebar({ footballTeams, stadiums }: Props) {
   }, [pathname, router, spKey]);
 
   const push = useCallback(
-    (updates: Record<string, string | null | undefined>) => {
+    (updates: Record<string, ParamValue>) => {
       pushParams(router, pathname ?? "/memories", sp, updates);
     },
     [router, pathname, sp],
   );
 
   const teamItems = useMemo(() => {
-    if (team && !footballTeams.includes(team)) {
-      return [TEAM_ALL, team, ...footballTeams];
-    }
-    return [TEAM_ALL, ...footballTeams];
-  }, [footballTeams, team]);
+    const set = new Set<string>(footballTeams);
+    for (const t of teamsSelected) set.add(t);
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [footballTeams, teamsSelected]);
 
   const stadiumItems = useMemo(() => {
-    if (stadium && !stadiums.includes(stadium)) {
-      return [STADIUM_ALL, stadium, ...stadiums];
-    }
-    return [STADIUM_ALL, ...stadiums];
-  }, [stadium, stadiums]);
+    const set = new Set<string>(stadiums);
+    for (const s of stadiumsSelected) set.add(s);
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [stadiums, stadiumsSelected]);
 
   const t = {
-    filter: "SORT MEMORIES",
-    sort: lang === "fr" ? "Tri" : "Sort",
+    filter: "Sort",
     team: lang === "fr" ? "Équipe" : "Team",
     stadium: lang === "fr" ? "Stade" : "Stadium",
-    teamPh: lang === "fr" ? "Rechercher une équipe…" : "Search a team…",
-    stadiumPh: lang === "fr" ? "Rechercher un stade…" : "Search a stadium…",
-    sortPh: lang === "fr" ? "Ordre d’affichage" : "Display order",
+    teamPh: lang === "fr" ? "Rechercher…" : "Search…",
+    stadiumPh: lang === "fr" ? "Rechercher…" : "Search…",
     allTeams: lang === "fr" ? "Toutes les équipes" : "All teams",
     allStadiums: lang === "fr" ? "Tous les stades" : "All stadiums",
-    mostRecent: lang === "fr" ? "Plus récent d’abord" : "Newest first",
-    oldest: lang === "fr" ? "Plus ancien d’abord" : "Oldest first",
+    mostRecent: lang === "fr" ? "Plus récent" : "Newest first",
+    oldest: lang === "fr" ? "Plus ancien" : "Oldest first",
     empty: lang === "fr" ? "Aucun résultat." : "No matches.",
-    reset: lang === "fr" ? "Réinitialiser les filtres" : "Reset filters",
-    hint:
-      lang === "fr"
-        ? "Affine le fil du souvenir : tri, club, stade."
-        : "Refine your feed: order, club, ground.",
   };
 
   return (
-    <div className="mt-8">
+    <div className="shrink-0 pt-4">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="sort-memories-panel"
         id="sort-memories-trigger"
         onClick={() => setOpen(v => !v)}
-        className="group flex w-full items-center justify-between gap-3 text-left transition-[opacity] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aiguille-green)] rounded-sm py-1 -ml-1 pl-1 pr-1"
+        className="flex w-full items-center justify-between gap-2 rounded-md py-1.5 text-left text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45 transition-colors hover:text-white/75 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
       >
-        <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-white/80 md:text-[11px] md:tracking-[0.24em]">
-          {t.filter}
-        </span>
+        <span>{t.filter}</span>
         <span
-          className={`flex h-6 w-6 shrink-0 items-center justify-center text-white/55 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          className={`flex h-4 w-4 shrink-0 items-center justify-center text-white/35 transition-transform duration-200 ease-out motion-reduce:transition-none ${
             open ? "rotate-180" : ""
           }`}
           aria-hidden
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="opacity-90">
+          <svg width="11" height="11" viewBox="0 0 14 14" fill="none" className="opacity-90">
             <path
               d="M3.5 5.25L7 8.75L10.5 5.25"
               stroke="currentColor"
-              strokeWidth="1.35"
+              strokeWidth="1.25"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -133,98 +143,59 @@ export function SortMemoriesSidebar({ footballTeams, stadiums }: Props) {
         id="sort-memories-panel"
         role="region"
         aria-labelledby="sort-memories-trigger"
-        className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+        className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >
-        <div className="min-h-0 overflow-hidden">
+        <div className={`min-h-0 ${open ? "overflow-visible" : "overflow-hidden"}`}>
           <div
-            className={`space-y-6 border-t border-white/10 pt-5 pb-1 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
-              open ? "opacity-100" : "opacity-0 pointer-events-none"
+            className={`mt-3 space-y-4 border-t border-white/[0.04] pt-4 text-[13px] leading-snug transition-opacity duration-200 motion-reduce:transition-none ${
+              open ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
             inert={!open ? true : undefined}
           >
-            <p className="text-sm leading-snug text-white/55">{t.hint}</p>
-
-            <div className="space-y-2">
-              <p className="text-base font-semibold tracking-tight text-white">{t.sort}</p>
-              <Combobox
-                items={["recent", "oldest"]}
-                value={sort}
-                onValueChange={v => push({ sort: v === "recent" ? null : "oldest" })}
-              >
-                <ComboboxInput
-                  placeholder={t.sortPh}
-                  displayValue={sort === "oldest" ? t.oldest : t.mostRecent}
-                />
-                <ComboboxContent>
-                  <ComboboxEmpty>{t.empty}</ComboboxEmpty>
-                  <ComboboxList>
-                    {item => (
-                      <ComboboxItem key={item} value={item}>
-                        {item === "oldest" ? t.oldest : t.mostRecent}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-base font-semibold tracking-tight text-white">{t.team}</p>
-              <Combobox
-                items={teamItems}
-                value={team || TEAM_ALL}
-                onValueChange={v => push({ team: v === TEAM_ALL ? null : v })}
-              >
-                <ComboboxInput
-                  placeholder={t.teamPh}
-                  displayValue={team || t.allTeams}
-                />
-                <ComboboxContent>
-                  <ComboboxEmpty>{t.empty}</ComboboxEmpty>
-                  <ComboboxList>
-                    {item => (
-                      <ComboboxItem key={item} value={item}>
-                        {item === TEAM_ALL ? t.allTeams : item}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-base font-semibold tracking-tight text-white">{t.stadium}</p>
-              <Combobox
-                items={stadiumItems}
-                value={stadium || STADIUM_ALL}
-                onValueChange={v => push({ stadium: v === STADIUM_ALL ? null : v })}
-              >
-                <ComboboxInput
-                  placeholder={t.stadiumPh}
-                  displayValue={stadium || t.allStadiums}
-                />
-                <ComboboxContent>
-                  <ComboboxEmpty>{t.empty}</ComboboxEmpty>
-                  <ComboboxList>
-                    {item => (
-                      <ComboboxItem key={item} value={item}>
-                        {item === STADIUM_ALL ? t.allStadiums : item}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => push({ team: null, stadium: null, sort: null })}
-              className="text-left text-xs font-medium uppercase tracking-[0.14em] text-white/45 underline decoration-white/25 underline-offset-4 transition-colors duration-200 hover:text-white/75 hover:decoration-white/40"
+            <Combobox
+              layout="inline"
+              items={["recent", "oldest"]}
+              value={sort}
+              onValueChange={v => push({ sort: v === "recent" ? null : "oldest" })}
             >
-              {t.reset}
-            </button>
+              <ComboboxInput
+                placeholder=""
+                displayValue={sort === "oldest" ? t.oldest : t.mostRecent}
+                className={compactInput}
+              />
+              <ComboboxContent className={inlineListPanel}>
+                <ComboboxEmpty className="px-2 py-1.5">{t.empty}</ComboboxEmpty>
+                <ComboboxList>
+                  {item => (
+                    <ComboboxItem key={item} value={item}>
+                      {item === "oldest" ? t.oldest : t.mostRecent}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+
+            <FilterMultiSelect
+              sectionLabel={t.team}
+              items={teamItems}
+              selected={teamsSelected}
+              onChange={next => push({ team: next })}
+              allLabel={t.allTeams}
+              searchPlaceholder={t.teamPh}
+              emptyText={t.empty}
+            />
+
+            <FilterMultiSelect
+              sectionLabel={t.stadium}
+              items={stadiumItems}
+              selected={stadiumsSelected}
+              onChange={next => push({ stadium: next })}
+              allLabel={t.allStadiums}
+              searchPlaceholder={t.stadiumPh}
+              emptyText={t.empty}
+            />
           </div>
         </div>
       </div>

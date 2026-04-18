@@ -31,11 +31,19 @@ export function SidebarAuth() {
   }
 
   return (
-    <Link
-      href="/memories/sign-in"
-      className="text-[10px] uppercase tracking-[0.2em] text-white/90 hover:text-white underline underline-offset-4 decoration-white/30"
-    >
-      Sign in
-    </Link>
+    <div className="flex flex-col gap-2 text-[10px] uppercase tracking-[0.2em]">
+      <Link
+        href="/memories/sign-in?callbackUrl=/memories/new"
+        className="text-white/90 hover:text-white underline underline-offset-4 decoration-white/30"
+      >
+        New memory
+      </Link>
+      <Link
+        href="/memories/sign-in"
+        className="text-white/60 hover:text-white/90 underline underline-offset-4 decoration-white/25"
+      >
+        Sign in
+      </Link>
+    </div>
   );
 }

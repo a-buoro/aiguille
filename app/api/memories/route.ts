@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { auth } from "@/auth";
+import { requireSessionProfile } from "@/lib/auth/require-session-profile";
 import { requireDatabase } from "@/lib/database-unavailable-response";
 import { parseDescription, parseRating } from "@/lib/memories/validate";
 import { prisma } from "@/lib/prisma";
@@ -11,10 +11,8 @@ export async function POST(req: Request) {
   const unavailable = requireDatabase();
   if (unavailable) return unavailable;
 
-  const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
+  const authResult = await requireSessionProfile();
+  if ("response" in authResult) return authResult.response;
 
   let body: unknown;
   try {
@@ -35,6 +33,14 @@ export async function POST(req: Request) {
         .map(v => v.trim())
         .filter(Boolean)
     : [];
+  const photoIds = Array.isArray(o.photoIds)
+    ? [...new Set(
+        o.photoIds
+          .filter((v): v is string => typeof v === "string")
+          .map(v => v.trim())
+          .filter(Boolean),
+      )]
+    : [];
   if (!matchId) {
     return NextResponse.json({ error: "missing_matchId" }, { status: 400 });
   }
@@ -52,12 +58,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_description" }, { status: 400 });
   }
 
-  const profile = await prisma.profile.findUnique({
-    where: { userId: session.user.id },
-  });
-  if (!profile) {
-    return NextResponse.json({ error: "no_profile" }, { status: 400 });
-  }
+  const { profile } = authResult;
 
   const match = await prisma.match.findUnique({ where: { id: matchId } });
   if (!match) {
@@ -73,23 +74,70 @@ export async function POST(req: Request) {
         })
       : [];
 
-  const memory = await prisma.memory.create({
-    data: {
-      profileId: profile.id,
-      matchId: match.id,
-      rating: ratingResult.value,
-      description: descResult.value,
-      coUsers:
-        coProfiles.length > 0
-          ? {
-              create: coProfiles.map(p => ({
-                profileId: p.id,
-              })),
-            }
-          : undefined,
-    },
-    select: { id: true },
-  });
+  if (photoIds.length > 0) {
+    const validMedia = await prisma.memoryMedia.findMany({
+      where: {
+        id: { in: photoIds },
+        profileId: profile.id,
+        status: "READY",
+        memoryId: null,
+      },
+      select: { id: true },
+    });
 
-  return NextResponse.json({ id: memory.id }, { status: 201 });
+    if (validMedia.length !== photoIds.length) {
+      return NextResponse.json({ error: "invalid_photoIds" }, { status: 400 });
+    }
+  }
+
+  try {
+    const memory = await prisma.$transaction(async tx => {
+      const created = await tx.memory.create({
+        data: {
+          profileId: profile.id,
+          matchId: match.id,
+          rating: ratingResult.value,
+          description: descResult.value,
+          coUsers:
+            coProfiles.length > 0
+              ? {
+                  create: coProfiles.map(p => ({
+                    profileId: p.id,
+                  })),
+                }
+              : undefined,
+        },
+        select: { id: true },
+      });
+
+      for (const [index, photoId] of photoIds.entries()) {
+        const updated = await tx.memoryMedia.updateMany({
+          where: {
+            id: photoId,
+            profileId: profile.id,
+            status: "READY",
+            memoryId: null,
+          },
+          data: {
+            memoryId: created.id,
+            sortOrder: index,
+          },
+        });
+
+        if (updated.count !== 1) {
+          throw new Error("invalid_photoIds");
+        }
+      }
+
+      return created;
+    });
+
+    return NextResponse.json({ id: memory.id }, { status: 201 });
+  } catch (error) {
+    if (error instanceof Error && error.message === "invalid_photoIds") {
+      return NextResponse.json({ error: "invalid_photoIds" }, { status: 400 });
+    }
+
+    return NextResponse.json({ error: "could_not_save_memory" }, { status: 500 });
+  }
 }

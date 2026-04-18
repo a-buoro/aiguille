@@ -1,11 +1,8 @@
 import "./globals.css";
 
-import { Cormorant_Garamond, DM_Sans, Inter, Geist } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Inter } from "next/font/google";
 
 import { Providers } from "./providers";
-import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -42,7 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("antialiased", display.variable, sans.variable, ticker.variable, "font-sans", geist.variable)}
+      className={`${display.variable} ${sans.variable} ${ticker.variable} antialiased`}
       suppressHydrationWarning={true}
     >
       <body className="min-h-screen bg-[var(--aiguille-green)] font-sans text-white">

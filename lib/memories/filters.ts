@@ -4,8 +4,10 @@ export type MemorySort = "recent" | "oldest";
 
 export type MemoryFilters = {
   q: string;
-  team: string;
-  stadium: string;
+  /** Match memories where either side is one of these teams (pin / ordering). */
+  teams: string[];
+  /** Match memories where venue is one of these stadiums. */
+  stadiums: string[];
   coUser: string;
   dateMonth: string; // YYYY-MM
   sort: MemorySort;
@@ -17,26 +19,61 @@ function normalize(v: string | undefined): string {
   return (v ?? "").trim();
 }
 
+function getParam(
+  params: URLSearchParams | Record<string, string | string[] | undefined>,
+  key: string,
+): string | undefined {
+  if (params instanceof URLSearchParams) return params.get(key) ?? undefined;
+  const v = params[key];
+  if (v == null) return undefined;
+  return Array.isArray(v) ? v[0] : v;
+}
+
+/** All values for repeated query keys, e.g. `?team=A&team=B`. */
+function getAllParam(
+  params: URLSearchParams | Record<string, string | string[] | undefined>,
+  key: string,
+): string[] {
+  if (params instanceof URLSearchParams) {
+    return [...new Set(params.getAll(key).map(normalize).filter(Boolean))];
+  }
+  const v = params[key];
+  if (v == null) return [];
+  if (Array.isArray(v)) return [...new Set(v.map(normalize).filter(Boolean))];
+  const s = normalize(v);
+  return s ? [s] : [];
+}
+
 export function parseMemoryFilters(
-  params: URLSearchParams | Record<string, string | undefined>,
+  params: URLSearchParams | Record<string, string | string[] | undefined>,
 ): MemoryFilters {
-  const get = (key: string) =>
-    params instanceof URLSearchParams ? params.get(key) ?? undefined : params[key];
-  const sort = get("sort") === "oldest" ? "oldest" : "recent";
-  const lang = get("lang") === "fr" ? "fr" : "en";
-  const rawOrder = normalize(get("sectionOrder"));
+  const sort = getParam(params, "sort") === "oldest" ? "oldest" : "recent";
+  const lang = getParam(params, "lang") === "fr" ? "fr" : "en";
+  const rawOrder = normalize(getParam(params, "sectionOrder"));
   const valid: Array<"football" | "stadium"> = ["football", "stadium"];
   const ordered = rawOrder
     .split(",")
     .map(v => v.trim())
     .filter((v): v is "football" | "stadium" => valid.includes(v as never));
   const sectionOrder = [...ordered, ...valid.filter(v => !ordered.includes(v))];
+
+  let teams = getAllParam(params, "team");
+  let stadiums = getAllParam(params, "stadium");
+  if (teams.length === 0) {
+    const legacy = normalize(getParam(params, "team"));
+    if (legacy) teams = [legacy];
+  }
+  if (stadiums.length === 0) {
+    const legacy = normalize(getParam(params, "stadium"));
+    if (legacy) stadiums = [legacy];
+  }
+
   return {
-    q: normalize(get("q")),
-    team: normalize(get("team")),
-    stadium: normalize(get("stadium")),
-    coUser: normalize(get("co")),
-    dateMonth: normalize(get("date")),
+    q: normalize(getParam(params, "q")),
+    teams,
+    stadiums,
+    coUser: normalize(getParam(params, "co")),
+    dateMonth: normalize(getParam(params, "date")),
     sort,
     lang,
     sectionOrder,
@@ -55,8 +92,6 @@ export function buildMemoryWhere(filters: MemoryFilters): Prisma.MemoryWhereInpu
       ],
     });
   }
-
-  // team/stadium are shortcut priorities for ordering, not hard filters.
 
   if (filters.coUser) {
     and.push({
@@ -77,4 +112,3 @@ export function buildMemoryWhere(filters: MemoryFilters): Prisma.MemoryWhereInpu
 export function memoryOrderBy(sort: MemorySort): Prisma.MemoryOrderByWithRelationInput {
   return sort === "oldest" ? { createdAt: "asc" } : { createdAt: "desc" };
 }
-

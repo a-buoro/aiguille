@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useState } from "react";
+
+import { cn } from "@/lib/utils";
 
 import { SortMemoriesSidebar } from "./sort-memories-sidebar";
+
 type Props = {
   footballTeams: string[];
   rugbyTeams: string[];
@@ -12,7 +16,7 @@ type Props = {
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mt-6 first:mt-0 text-[10px] uppercase tracking-[0.22em] text-white/85 mb-2 font-bold">
+    <h3 className="mb-3.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/85 md:mb-4">
       {children}
     </h3>
   );
@@ -26,19 +30,6 @@ function buildHref(path: string, searchParams: URLSearchParams, key: string, val
   return s ? `${path}?${s}` : path;
 }
 
-function moveSection(
-  order: Array<"football" | "stadium">,
-  section: "football" | "stadium",
-  direction: -1 | 1,
-) {
-  const idx = order.indexOf(section);
-  const next = idx + direction;
-  if (idx < 0 || next < 0 || next >= order.length) return order;
-  const copy = [...order];
-  [copy[idx], copy[next]] = [copy[next], copy[idx]];
-  return copy;
-}
-
 export function AiguilleSidebar({
   footballTeams,
   rugbyTeams: _rugbyTeamsUnused,
@@ -50,8 +41,8 @@ export function AiguilleSidebar({
   const path = pathname?.startsWith("/memories") ? pathname : "/memories";
   const params = new URLSearchParams(sp.toString());
   const lang = sp.get("lang") === "fr" ? "fr" : "en";
-  const selectedTeam = sp.get("team") ?? "";
-  const selectedStadium = sp.get("stadium") ?? "";
+  const teams = sp.getAll("team").map(t => t.trim()).filter(Boolean);
+  const stadiumsSel = sp.getAll("stadium").map(s => s.trim()).filter(Boolean);
   const rawOrder = (sp.get("sectionOrder") ?? "").split(",").filter(Boolean);
   const validOrder: Array<"football" | "stadium"> = ["football", "stadium"];
   const sectionOrder = [
@@ -61,84 +52,93 @@ export function AiguilleSidebar({
     ...validOrder.filter(v => !rawOrder.includes(v)),
   ];
 
+  const [sortPanelOpen, setSortPanelOpen] = useState(false);
+  const onSortOpenChange = useCallback((v: boolean) => setSortPanelOpen(v), []);
+
   const t = {
     team: lang === "fr" ? "<VOS DERNIERS MATCHS FOOT>" : "<YOUR LAST FOOTBALL GAMES>",
     stadiums: lang === "fr" ? "<STADES VISITES>" : "<STADIUMS YOU VISITED>",
     about: lang === "fr" ? "A propos" : "About",
-    reorder: lang === "fr" ? "Ordre" : "Order",
   };
 
   const activeSections = sectionOrder.filter(section => {
-    if (section === "football") return Boolean(selectedTeam);
-    return Boolean(selectedStadium);
+    if (section === "football") return teams.length > 0;
+    return stadiumsSel.length > 0;
   });
 
   return (
-    <aside className="font-ticker w-[min(100%,18rem)] shrink-0 flex flex-col min-h-0 border-r border-white/10 bg-[var(--aiguille-green)] px-5 py-6 md:py-8 md:pl-8 md:pr-6">
-      <Link href="/" className="block group">
-        <p className="text-[1.65rem] md:text-[2rem] leading-[0.95] text-white tracking-tight font-bold">
-          L&apos;Aiguille
-        </p>
-        <p className="mt-2 text-[11px] md:text-xs text-white/70 leading-relaxed">
-          <span className="text-white/45">&lt;</span>
-          The greatest victories, forever
-          <span className="text-white/45">&gt;</span>
-        </p>
-      </Link>
+    <aside className="font-ticker flex h-full min-h-0 w-[min(100%,18rem)] shrink-0 flex-col overflow-y-auto overscroll-y-contain border-r border-white/10 bg-[var(--aiguille-green)] px-5 py-6 md:py-8 md:pl-8 md:pr-6">
+      <div className="shrink-0">
+        <Link href="/" className="group block">
+          <p className="text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
+            L&apos;Aiguille
+          </p>
+          <p className="mt-2 text-[11px] leading-relaxed text-white/70 md:text-xs">
+            <span className="text-white/45">&lt;</span>
+            The greatest victories, forever
+            <span className="text-white/45">&gt;</span>
+          </p>
+        </Link>
+        <div
+          className="mt-5 h-px w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent"
+          aria-hidden
+        />
+      </div>
 
-      <SortMemoriesSidebar footballTeams={footballTeams} stadiums={stadiums} />
+      <SortMemoriesSidebar
+        footballTeams={footballTeams}
+        stadiums={stadiums}
+        onOpenChange={onSortOpenChange}
+      />
 
-      <nav className="flex-1 overflow-y-auto overscroll-contain pr-1 -mr-1 max-h-[calc(100vh-14rem)] md:max-h-[calc(100vh-12rem)] mt-3">
-        {activeSections.map((section, i) => {
-          const title = section === "football" ? t.team : t.stadiums;
-          const value = section === "football" ? selectedTeam : selectedStadium;
-          const upOrder = moveSection(sectionOrder, section, -1).join(",");
-          const downOrder = moveSection(sectionOrder, section, 1).join(",");
+      <nav
+        className={cn(
+          "shrink-0",
+          sortPanelOpen ? "mt-6" : "mt-12",
+        )}
+      >
+        <div className={cn(sortPanelOpen ? "space-y-10" : "space-y-16")}>
+          {activeSections.map((section, idx) => {
+            const title = section === "football" ? t.team : t.stadiums;
+            const values = section === "football" ? teams : stadiumsSel;
 
-          return (
-            <div key={section}>
-              <SectionHeading>{title}</SectionHeading>
-              <p className="text-sm text-white/90 leading-snug">{value}</p>
-              <div className="mt-1 flex items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/55">
-                <span>{t.reorder}</span>
-                <Link
-                  href={buildHref(path, params, "sectionOrder", upOrder)}
-                  className={i === 0 ? "pointer-events-none text-white/25" : "hover:text-white"}
-                >
-                  ↑
-                </Link>
-                <Link
-                  href={buildHref(path, params, "sectionOrder", downOrder)}
-                  className={
-                    i === activeSections.length - 1
-                      ? "pointer-events-none text-white/25"
-                      : "hover:text-white"
-                  }
-                >
-                  ↓
-                </Link>
+            return (
+              <div
+                key={section}
+                className={cn(idx > 0 && "border-t border-white/[0.05] pt-9")}
+              >
+                <SectionHeading>{title}</SectionHeading>
+                <ul className="space-y-3 text-sm leading-relaxed text-white/90">
+                  {values.map(v => (
+                    <li key={v} className="pl-0.5">
+                      {v}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </nav>
 
-      <footer className="mt-8 pt-6 border-t border-white/10 flex flex-wrap gap-x-5 gap-y-2 text-[10px] uppercase tracking-[0.2em] text-white/50">
-        <Link
-          href={buildHref(path, params, "lang", "en")}
-          className={lang === "en" ? "text-white/95" : "hover:text-white/90"}
-        >
-          EN
-        </Link>
-        <Link
-          href={buildHref(path, params, "lang", "fr")}
-          className={lang === "fr" ? "text-white/95" : "hover:text-white/90"}
-        >
-          FR
-        </Link>
-        <Link href="/memories/about" className="hover:text-white/90">
-          {t.about}
-        </Link>
+      <footer className="mt-10 shrink-0 border-t border-white/[0.06] pt-8 text-[10px] uppercase tracking-[0.2em] text-white/50">
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link
+            href={buildHref(path, params, "lang", "en")}
+            className={lang === "en" ? "text-white/95" : "hover:text-white/90"}
+          >
+            EN
+          </Link>
+          <Link
+            href={buildHref(path, params, "lang", "fr")}
+            className={lang === "fr" ? "text-white/95" : "hover:text-white/90"}
+          >
+            FR
+          </Link>
+          <Link href="/memories/about" className="hover:text-white/90">
+            {t.about}
+          </Link>
+        </div>
       </footer>
     </aside>
   );

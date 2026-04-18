@@ -13,10 +13,12 @@ export function SignInForm() {
   const [status, setStatus] = useState<
     "idle" | "sending" | "sent" | "error"
   >("idle");
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
+    setErrorDetail(null);
     try {
       const res = await signIn("nodemailer", {
         email,
@@ -24,11 +26,13 @@ export function SignInForm() {
         callbackUrl,
       });
       if (res?.error) {
+        setErrorDetail(res.error);
         setStatus("error");
         return;
       }
       setStatus("sent");
-    } catch {
+    } catch (e) {
+      setErrorDetail(e instanceof Error ? e.message : "unknown_error");
       setStatus("error");
     }
   }
@@ -76,10 +80,31 @@ export function SignInForm() {
             {status === "sending" ? "Sending…" : "Email me a link"}
           </button>
           {status === "error" ? (
-            <p className="text-xs text-red-300">
-              Could not send the email. Check SMTP settings (EMAIL_SERVER,
-              EMAIL_FROM).
-            </p>
+            <div className="space-y-1 text-xs text-red-300">
+              {errorDetail === "EmailSignin" ||
+              errorDetail === "Configuration" ? (
+                <p>
+                  Could not send the email. Check SMTP settings (EMAIL_SERVER,
+                  EMAIL_FROM) and that Mailpit is running (
+                  <code className="text-red-200/90">npm run mailpit</code>).
+                </p>
+              ) : errorDetail === "AccessDenied" ? (
+                <p>Sign-in was denied. Try again or check the server logs.</p>
+              ) : errorDetail ? (
+                <p>
+                  Something went wrong ({errorDetail}). If you use local email,
+                  run <code className="text-red-200/90">npm run mailpit</code>{" "}
+                  and restart <code className="text-red-200/90">npm run dev</code>
+                  .
+                </p>
+              ) : (
+                <p>
+                  Request failed. For local dev, run Mailpit and confirm
+                  EMAIL_SERVER in <code className="text-red-200/90">.env.local</code>
+                  .
+                </p>
+              )}
+            </div>
           ) : null}
         </form>
       )}

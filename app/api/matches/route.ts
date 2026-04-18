@@ -18,12 +18,13 @@ export async function GET(req: Request) {
   const q = (url.searchParams.get("q") ?? "").trim();
   const season = (url.searchParams.get("season") ?? "").trim();
   const competition = parseCompetition(url.searchParams.get("competition"));
+  const includeAll = url.searchParams.get("mode") === "browse";
   const take = Math.min(
     50,
     Math.max(1, Number(url.searchParams.get("limit") ?? "25") || 25),
   );
 
-  if (q.length < 2) {
+  if (!includeAll && q.length < 2) {
     return NextResponse.json({
       matches: [],
       message: "Type at least 2 characters to search teams.",
@@ -35,12 +36,16 @@ export async function GET(req: Request) {
 
   const where = {
     AND: [
-      {
-        OR: [
-          { team1Name: { contains: q, mode: "insensitive" as const } },
-          { team2Name: { contains: q, mode: "insensitive" as const } },
-        ],
-      },
+      ...(q.length >= 2
+        ? [
+            {
+              OR: [
+                { team1Name: { contains: q, mode: "insensitive" as const } },
+                { team2Name: { contains: q, mode: "insensitive" as const } },
+              ],
+            },
+          ]
+        : []),
       ...(competition ? [{ competition }] : []),
       ...(season ? [{ seasonLabel: season }] : []),
     ],

@@ -58,7 +58,19 @@ export default async function ProfilePage({ params }: Props) {
         include: {
           match: true,
           profile: { select: { handle: true } },
-          media: { orderBy: { sortOrder: "asc" }, take: 1 },
+          media: {
+            where: { status: "READY" },
+            orderBy: { sortOrder: "asc" },
+            take: 4,
+            select: {
+              id: true,
+              url: true,
+              thumbUrl: true,
+              smallUrl: true,
+              mediumUrl: true,
+              caption: true,
+            },
+          },
         },
       },
     },
@@ -73,7 +85,7 @@ export default async function ProfilePage({ params }: Props) {
     description: m.description,
     rating: m.rating,
     profileHandle: m.profile.handle,
-    coverUrl: m.media[0]?.url ?? null,
+    media: m.media,
     match: {
       team1Name: m.match.team1Name,
       team2Name: m.match.team2Name,

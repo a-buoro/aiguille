@@ -10,8 +10,9 @@ export default async function FilterSettingsRedirect({ searchParams }: Props) {
   for (const [key, val] of Object.entries(raw)) {
     if (typeof val === "string" && val.length > 0) next.set(key, val);
     else if (Array.isArray(val)) {
-      const v = val.find(Boolean);
-      if (v) next.set(key, v);
+      for (const v of val) {
+        if (typeof v === "string" && v.length > 0) next.append(key, v);
+      }
     }
   }
   const s = next.toString();

@@ -4,6 +4,8 @@ import Nodemailer from "next-auth/providers/nodemailer";
 import { prisma } from "@/lib/prisma";
 import { ensureProfileForUser } from "@/lib/auth/ensure-profile";
 
+const TWO_DAYS_IN_SECONDS = 2 * 24 * 60 * 60;
+
 const emailServer =
   process.env.EMAIL_SERVER ?? "smtp://127.0.0.1:1025";
 const emailFrom =
@@ -20,7 +22,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: authSecret,
   adapter: PrismaAdapter(prisma),
   trustHost: true,
-  session: { strategy: "database" },
+  // Fixed 48h session lifetime. Matching `updateAge` prevents silent extension
+  // on regular activity so users are asked to sign in again every two days.
+  session: {
+    strategy: "database",
+    maxAge: TWO_DAYS_IN_SECONDS,
+    updateAge: TWO_DAYS_IN_SECONDS,
+  },
   pages: {
     signIn: "/memories/sign-in",
   },
@@ -48,14 +56,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       return session;
     },
-    async signIn({ user }) {
-      if (user.id && user.email) {
-        await ensureProfileForUser({
-          userId: user.id,
-          email: user.email,
-          name: user.name,
-        });
+    async signIn({ user, email }) {
+      // Magic-link step 1: no User row yet.
+      if (email?.verificationRequest === true) {
+        return true;
       }
+      // Magic-link step 2 (callback): Auth.js calls signIn *before* adapter creates
+      // the User. Provisional UUID has no FK target — skip until `createUser` event.
+      if (!user.id || !user.email) {
+        return true;
+      }
+      const userRow = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { id: true },
+      });
+      if (!userRow) {
+        return true;
+      }
+      await ensureProfileForUser({
+        userId: user.id,
+        email: user.email,
+        name: user.name,
+      });
       return true;
     },
   },

@@ -58,6 +58,19 @@ enum Competition {
   CHAMPIONS_LEAGUE
 }
 
+enum PhotoStatus {
+  PROCESSING
+  READY
+  ERROR
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
 model Profile {
   id          String   @id @default(cuid())
   userId      String   @unique
@@ -69,6 +82,7 @@ model Profile {
   updatedAt   DateTime @updatedAt
   memories    Memory[]
   coMemories  MemoryCoUser[]
+  uploadedMedia MemoryMedia[]
 }
 
 model Match {
@@ -125,13 +139,43 @@ model MemoryCoUser {
 }
 
 model MemoryMedia {
-  id        String  @id @default(cuid())
-  memoryId  String
-  memory    Memory  @relation(fields: [memoryId], references: [id], onDelete: Cascade)
-  url       String
-  kind      String
-  caption   String?
-  sortOrder Int     @default(0)
+  id          String      @id @default(cuid())
+  memoryId    String?
+  memory      Memory?     @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  profileId   String
+  profile     Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  status      PhotoStatus @default(PROCESSING)
+  url         String?
+  thumbUrl    String?
+  smallUrl    String?
+  mediumUrl   String?
+  originalKey String
+  kind        String      @default("image")
+  caption     String?
+  sortOrder   Int         @default(0)
+  width       Int?
+  height      Int?
+  sizeBytes   Int?
+  mimeType    String?
+  error       String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  job         ImageJob?
 
-  @@index([memoryId])
+  @@index([memoryId, sortOrder])
+  @@index([profileId])
+  @@index([status])
+}
+
+model ImageJob {
+  id            String    @id @default(cuid())
+  memoryMediaId String    @unique
+  memoryMedia   MemoryMedia @relation(fields: [memoryMediaId], references: [id], onDelete: Cascade)
+  status        JobStatus @default(PENDING)
+  attempts      Int       @default(0)
+  error         String?
+  createdAt     DateTime  @default(now())
+  processedAt   DateTime?
+
+  @@index([status, createdAt])
 }

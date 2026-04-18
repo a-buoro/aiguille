@@ -1,9 +1,4 @@
-import Image from "next/image";
 import Link from "next/link";
-
-/** Editorial hero image — stadium mood (Unsplash). */
-const HERO_SRC =
-  "https://images.unsplash.com/photo-1577223625816-7546cd656c8e?auto=format&fit=crop&w=2400&q=82";
 
 export function LandingHero() {
   return (
@@ -32,13 +27,19 @@ export function LandingHero() {
       </header>
 
       <section className="relative min-h-screen flex flex-col justify-end pb-14 pt-28 md:pb-20 md:pt-32 px-5 md:px-10 lg:px-14">
-        <Image
-          src={HERO_SRC}
-          alt="Stadium lights and stands, atmospheric evening light"
-          fill
-          priority
-          className="object-cover object-[center_40%]"
-          sizes="100vw"
+        <div
+          className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_100%,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,#254330_0%,#1d3426_42%,#14251b_100%)]"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 opacity-70"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
+            backgroundSize: "72px 72px",
+            maskImage: "linear-gradient(to bottom, transparent 8%, black 28%, black 78%, transparent 100%)",
+          }}
+          aria-hidden
         />
         <div
           className="absolute inset-0 bg-gradient-to-t from-[#1b3022] via-[#1b3022]/78 to-[#1b3022]/35"

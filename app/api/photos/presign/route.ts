@@ -1,0 +1,90 @@
+import { NextResponse } from "next/server";
+import { v4 as uuidv4 } from "uuid";
+
+import { requireSessionProfile } from "@/lib/auth/require-session-profile";
+import { requireDatabase } from "@/lib/database-unavailable-response";
+import {
+  MAX_PHOTO_UPLOAD_BYTES,
+  isAllowedPhotoContentType,
+  photoErrorMessage,
+  safeUploadExtension,
+} from "@/lib/photos";
+import { prisma } from "@/lib/prisma";
+import { getPresignedUploadUrl } from "@/lib/r2";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const unavailable = requireDatabase();
+  if (unavailable) return unavailable;
+
+  const authResult = await requireSessionProfile();
+  if ("response" in authResult) return authResult.response;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "invalid_body" }, { status: 400 });
+  }
+
+  const payload = body as Record<string, unknown>;
+  const filename = typeof payload.filename === "string" ? payload.filename.trim() : "";
+  const contentType =
+    typeof payload.contentType === "string" ? payload.contentType.trim() : "";
+  const sizeBytes = typeof payload.sizeBytes === "number" ? payload.sizeBytes : NaN;
+
+  if (!filename) {
+    return NextResponse.json({ error: "missing_filename" }, { status: 400 });
+  }
+
+  if (!isAllowedPhotoContentType(contentType)) {
+    return NextResponse.json({ error: "invalid_content_type" }, { status: 400 });
+  }
+
+  if (
+    !Number.isFinite(sizeBytes) ||
+    sizeBytes <= 0 ||
+    sizeBytes > MAX_PHOTO_UPLOAD_BYTES
+  ) {
+    return NextResponse.json({ error: "invalid_size_bytes" }, { status: 400 });
+  }
+
+  try {
+    const extension = safeUploadExtension(filename, contentType);
+    const key = `uploads/${authResult.userId}/${uuidv4()}.${extension}`;
+
+    const media = await prisma.memoryMedia.create({
+      data: {
+        profileId: authResult.profile.id,
+        status: "PROCESSING",
+        originalKey: key,
+        mimeType: contentType,
+        sizeBytes,
+        kind: "image",
+      },
+      select: { id: true },
+    });
+
+    const uploadUrl = await getPresignedUploadUrl(
+      key,
+      contentType,
+      MAX_PHOTO_UPLOAD_BYTES,
+    );
+
+    return NextResponse.json({
+      uploadUrl,
+      photoId: media.id,
+      key,
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: photoErrorMessage(error, "could_not_presign_upload") },
+      { status: 500 },
+    );
+  }
+}
