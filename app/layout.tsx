@@ -4,6 +4,10 @@ import { Cormorant_Garamond, DM_Sans, Inter } from "next/font/google";
 
 import { Providers } from "./providers";
 
+import { Analytics } from "@vercel/analytics/react";
+// ...
+<Analytics />
+
 const display = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-aiguille-display",
