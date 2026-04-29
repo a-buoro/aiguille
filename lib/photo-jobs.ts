@@ -94,8 +94,6 @@ export async function processPendingPhotoJobs(
 }
 
 export function triggerDevPhotoProcessing(photoId: string) {
-  if (process.env.NODE_ENV === "production") return;
-
   setTimeout(() => {
     void processPhotoJobByMediaId(photoId).catch(error => {
       console.error("[photo-processing:dev]", error);
