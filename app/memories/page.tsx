@@ -309,7 +309,7 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
           </span>
         </p>
       ) : null}
-      <FeedStream initialPosts={cards} lang={lang} />
+      <FeedStream initialPosts={cards} lang={lang} enabled={Boolean(currentUserProfile)} />
     </>
   );
 }

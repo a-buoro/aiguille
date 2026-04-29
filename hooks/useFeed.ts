@@ -11,12 +11,14 @@ type UseFeedOptions = {
   userId?: string;
   queryParams?: URLSearchParams;
   limit?: number;
+  enabled?: boolean;
 };
 
 type UseFeedReturn = {
   posts: FeedPost[];
   isLoading: boolean;
   isFetching: boolean;
+  error: string | null;
   hasNextPage: boolean;
   fetchNextPage: () => void;
   refresh: () => void;
@@ -29,12 +31,13 @@ type FeedResponse = {
 };
 
 export function useFeed(options: UseFeedOptions = {}): UseFeedReturn {
-  const { eventId, userId, queryParams, limit = 20 } = options;
+  const { eventId, userId, queryParams, limit = 20, enabled = true } = options;
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasNextPage, setHasNextPage] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -72,32 +75,45 @@ export function useFeed(options: UseFeedOptions = {}): UseFeedReturn {
   );
 
   const refresh = useCallback(() => {
+    if (!enabled) {
+      setIsLoading(false);
+      setIsFetching(false);
+      return;
+    }
     setIsLoading(true);
     setIsFetching(true);
+    setError(null);
     void (async () => {
       try {
-        await fetch("/api/feed/refresh", { method: "POST" });
+        await fetch("/api/feed/refresh", { method: "POST" }).catch(() => undefined);
         await fetchPage(null, "replace");
+      } catch (caught) {
+        if (!isMountedRef.current) return;
+        setError(caught instanceof Error ? caught.message : "feed_refresh_failed");
       } finally {
         if (!isMountedRef.current) return;
         setIsLoading(false);
         setIsFetching(false);
       }
     })();
-  }, [fetchPage]);
+  }, [enabled, fetchPage]);
 
   const fetchNextPage = useCallback(() => {
-    if (!hasNextPage || isFetching || !nextCursor) return;
+    if (!enabled || !hasNextPage || isFetching || !nextCursor) return;
     setIsFetching(true);
+    setError(null);
     void (async () => {
       try {
         await fetchPage(nextCursor, "append");
+      } catch (caught) {
+        if (!isMountedRef.current) return;
+        setError(caught instanceof Error ? caught.message : "feed_fetch_failed");
       } finally {
         if (!isMountedRef.current) return;
         setIsFetching(false);
       }
     })();
-  }, [fetchPage, hasNextPage, isFetching, nextCursor]);
+  }, [enabled, fetchPage, hasNextPage, isFetching, nextCursor]);
 
   useEffect(() => {
     refresh();
@@ -107,6 +123,7 @@ export function useFeed(options: UseFeedOptions = {}): UseFeedReturn {
     posts,
     isLoading,
     isFetching,
+    error,
     hasNextPage,
     fetchNextPage,
     refresh,
