@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/photos/process",
-      "schedule": "* * * * *"
+      "schedule": "0 * * * *"
     }
   ]
 }
