@@ -1,12 +1,10 @@
 import "./globals.css";
 
 import { Cormorant_Garamond, DM_Sans, Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { Providers } from "./providers";
-
-import { Analytics } from "@vercel/analytics/react";
-// ...
-<Analytics />
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -48,6 +46,8 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[var(--aiguille-green)] font-sans text-white">
         <Providers>{children}</Providers>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
