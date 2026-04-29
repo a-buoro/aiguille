@@ -7,6 +7,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 function isAuthorized(request: Request): boolean {
+  if (request.headers.get("x-vercel-cron") === "1") {
+    return true;
+  }
+
   const auth = request.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return false;
 
