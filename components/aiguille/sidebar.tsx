@@ -72,7 +72,7 @@ export function AiguilleSidebar({
   });
 
   return (
-    <aside className="font-ticker flex h-full min-h-0 w-[min(100%,18rem)] shrink-0 flex-col overflow-y-auto overscroll-y-contain border-r border-white/10 bg-[var(--aiguille-green)] px-5 py-6 md:py-8 md:pl-8 md:pr-6">
+    <aside className="font-ticker flex h-full min-h-0 w-full shrink-0 flex-col overflow-y-auto overflow-x-hidden overscroll-y-contain border-r border-white/10 bg-[var(--aiguille-green)] px-5 py-6 md:w-[20rem] md:py-8 md:pl-8 md:pr-6 lg:w-[22rem]">
       <div className="shrink-0">
         <Link href="/" className="group block">
           <p className="text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">

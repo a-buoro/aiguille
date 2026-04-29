@@ -872,7 +872,7 @@ export function NewMemoryForm() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-white/[0.04]" />
                 <div className="relative flex h-full flex-col justify-end">
-                  <p className="font-display text-xl font-semibold leading-tight tracking-tight text-white/82 md:text-2xl">
+                  <p className="font-ticker text-xl font-bold leading-[0.95] tracking-tight text-white/82 md:text-2xl">
                     {card.title}
                   </p>
                   <p className="mt-1.5 font-ticker text-[9px] font-semibold uppercase tracking-[0.2em] text-white/58">

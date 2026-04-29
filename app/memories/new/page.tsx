@@ -32,7 +32,9 @@ export default async function NewMemoryPage({
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">
             {t.create}
           </p>
-          <h1 className="font-display text-3xl text-white">{t.title}</h1>
+          <h1 className="font-ticker text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
+            {t.title}
+          </h1>
         </header>
         <LocalSetupHint />
       </div>

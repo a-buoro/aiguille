@@ -34,7 +34,7 @@ export function LocalSetupHint() {
 
   return (
     <div className="mb-8 rounded-xl border border-amber-400/35 bg-amber-950/40 px-5 py-4 text-sm text-amber-100/95">
-      <p className="font-display text-lg text-white mb-2">
+      <p className="mb-2 font-ticker text-lg font-bold leading-[0.95] tracking-tight text-white">
         {t.title}
       </p>
       <p className="text-white/75 leading-relaxed mb-3">

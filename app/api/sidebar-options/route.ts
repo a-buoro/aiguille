@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
+import { auth } from "@/auth";
 import { buildMemoryWhere, parseMemoryFilters } from "@/lib/memories/filters";
 import {
-  matchesSidebarSelections,
   resolvedMemoryStadium,
 } from "@/lib/memories/sidebar-filtering";
 import { prisma } from "@/lib/prisma";
@@ -27,12 +27,25 @@ function monthLabel(ym: string, lang: "en" | "fr") {
 }
 
 export async function GET(req: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({
+      footballTeams: [],
+      rugbyTeams: PLACEHOLDER_RUGBY,
+      stadiums: [],
+      coUsers: [],
+      dates: [],
+    });
+  }
+
   const url = new URL(req.url);
   const filters = parseMemoryFilters(url.searchParams);
   const where = buildMemoryWhere(filters);
 
   const memories = await prisma.memory.findMany({
-    where,
+    where: {
+      AND: [where, { profile: { userId: session.user.id } }],
+    },
     include: {
       match: {
         select: {
@@ -48,18 +61,11 @@ export async function GET(req: Request) {
     take: 200,
   });
 
-  const filteredMemories = memories.filter(memory =>
-    matchesSidebarSelections(memory, {
-      teams: filters.teams,
-      stadiums: filters.stadiums,
-    }),
-  );
-
   const teams = new Set<string>();
   const stadiums = new Set<string>();
   const dates = new Set<string>();
 
-  for (const m of filteredMemories) {
+  for (const m of memories) {
     if (m.match) {
       teams.add(m.match.team1Name);
       teams.add(m.match.team2Name);

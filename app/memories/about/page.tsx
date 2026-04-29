@@ -29,7 +29,9 @@ export default async function AboutPage({
 
   return (
     <article className="max-w-2xl space-y-5 text-sm text-white/85 leading-relaxed">
-      <h1 className="font-display text-4xl text-white">{t.title}</h1>
+      <h1 className="font-ticker text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
+        {t.title}
+      </h1>
       <p>{t.p1}</p>
       <p>{t.p2}</p>
       <p className="text-white/60">{t.p3}</p>

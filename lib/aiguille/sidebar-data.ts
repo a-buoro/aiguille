@@ -8,8 +8,15 @@ const PLACEHOLDER_RUGBY = [
   "Super League XIII",
 ];
 
-export async function getSidebarContext(_userId: string | null | undefined) {
+export async function getSidebarContext(userId: string | null | undefined) {
+  if (!userId) {
+    return placeholderSidebar();
+  }
+
   const memories = await prisma.memory.findMany({
+    where: {
+      profile: { userId },
+    },
     take: 200,
     orderBy: { createdAt: "desc" },
     include: {

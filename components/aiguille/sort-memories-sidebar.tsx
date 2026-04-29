@@ -14,8 +14,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FilterMultiSelect } from "./filter-multi-select";
 
 const compactInput =
-  "py-2 px-2.5 text-[13px] leading-snug rounded-lg border border-white/[0.08] bg-white/[0.04] text-white backdrop-blur-sm transition-colors focus:border-white/15 focus:bg-white/[0.06] focus:outline-none";
-const inlineListPanel = "max-h-[min(55vh,280px)]";
+  "w-full py-2 px-2.5 text-[13px] leading-snug rounded-lg border border-white/[0.08] bg-white/[0.04] text-white backdrop-blur-sm transition-colors focus:border-white/15 focus:bg-white/[0.06] focus:outline-none";
+const inlineListPanel = "max-h-[min(55vh,280px)] max-w-full";
 
 type ParamValue = string | null | undefined | string[];
 
@@ -147,7 +147,7 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
   };
 
   return (
-    <div className="shrink-0 pt-4">
+    <div className="min-w-0 shrink-0 pt-4">
       <button
         type="button"
         aria-expanded={open}
@@ -179,13 +179,13 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
         id="sort-memories-panel"
         role="region"
         aria-labelledby="sort-memories-trigger"
-        className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
+        className={`grid min-w-0 transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >
-        <div className={`min-h-0 ${open ? "overflow-visible" : "overflow-hidden"}`}>
+        <div className={`min-h-0 min-w-0 ${open ? "overflow-visible" : "overflow-hidden"}`}>
           <div
-            className={`mt-3 space-y-4 border-t border-white/[0.04] pt-4 text-[13px] leading-snug transition-opacity duration-200 motion-reduce:transition-none ${
+            className={`mt-3 min-w-0 space-y-4 border-t border-white/[0.04] pt-4 text-[13px] leading-snug transition-opacity duration-200 motion-reduce:transition-none ${
               open ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
             inert={!open ? true : undefined}

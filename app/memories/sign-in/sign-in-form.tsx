@@ -92,7 +92,9 @@ export function SignInForm() {
         <p className="text-[10px] uppercase tracking-[0.3em] text-white/45 mb-2">
           {t.account}
         </p>
-        <h1 className="font-display text-3xl text-white">{t.title}</h1>
+        <h1 className="font-ticker text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
+          {t.title}
+        </h1>
         <p className="mt-2 text-white/65 leading-relaxed">
           {t.intro}
         </p>

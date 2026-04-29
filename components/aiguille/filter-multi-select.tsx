@@ -50,7 +50,7 @@ export function FilterMultiSelect({
   };
 
   return (
-    <div className="w-full space-y-2">
+    <div className="w-full min-w-0 space-y-2">
       {sectionLabel ? (
         <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/38">
           {sectionLabel}
@@ -69,9 +69,9 @@ export function FilterMultiSelect({
           type="button"
           onClick={onAllClick}
           disabled={items.length === 0}
-          className="flex w-full items-center justify-between gap-2 border-b border-white/[0.04] px-2.5 py-2 text-left text-[13px] text-white/85 transition-colors hover:bg-white/[0.04] active:bg-white/[0.06] disabled:pointer-events-none disabled:opacity-40"
+          className="flex w-full min-w-0 items-center justify-between gap-2 border-b border-white/[0.04] px-2.5 py-2 text-left text-[13px] text-white/85 transition-colors hover:bg-white/[0.04] active:bg-white/[0.06] disabled:pointer-events-none disabled:opacity-40"
         >
-          <span className="min-w-0 flex-1 truncate">{allLabel}</span>
+          <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">{allLabel}</span>
           <RowCheck checked={allSelected} />
         </button>
         <div className="max-h-[min(55vh,260px)] overflow-y-auto overscroll-contain">
@@ -82,9 +82,9 @@ export function FilterMultiSelect({
                 key={item}
                 type="button"
                 onClick={() => toggle(item)}
-                className="flex w-full items-center justify-between gap-2 border-b border-white/[0.04] px-2.5 py-2 text-left text-[13px] text-white/82 transition-colors last:border-b-0 hover:bg-white/[0.03] active:bg-white/[0.05]"
+                className="flex w-full min-w-0 items-center justify-between gap-2 border-b border-white/[0.04] px-2.5 py-2 text-left text-[13px] text-white/82 transition-colors last:border-b-0 hover:bg-white/[0.03] active:bg-white/[0.05]"
               >
-                <span className="min-w-0 flex-1 truncate">{item}</span>
+                <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">{item}</span>
                 <RowCheck checked={on} />
               </button>
             );
