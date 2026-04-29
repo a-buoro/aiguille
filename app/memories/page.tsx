@@ -182,6 +182,33 @@ function applyDiscoveryQuota<T extends FeedMemory>(
   return result;
 }
 
+function prioritizeOwnSidebarMatches<T extends FeedMemory & Parameters<typeof matchesSidebarSelections>[0]>(
+  memories: T[],
+  currentProfileId: string | null,
+  filters: { teams: string[]; stadiums: string[] },
+) {
+  const hasSidebarFilters = filters.teams.length > 0 || filters.stadiums.length > 0;
+  if (!currentProfileId || !hasSidebarFilters) {
+    return {
+      prioritized: [] as T[],
+      remaining: memories,
+    };
+  }
+
+  const prioritized: T[] = [];
+  const remaining: T[] = [];
+
+  for (const memory of memories) {
+    if (memory.profileId === currentProfileId && matchesSidebarSelections(memory, filters)) {
+      prioritized.push(memory);
+    } else {
+      remaining.push(memory);
+    }
+  }
+
+  return { prioritized, remaining };
+}
+
 export default async function MemoriesHomePage({ searchParams }: Props) {
   const session = await auth();
   const resolvedSearchParams = await searchParams;
@@ -252,25 +279,25 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
     },
   });
 
-  const filteredMemories = memories.filter(memory =>
-    matchesSidebarSelections(memory, {
+  const { prioritized: filterMatchedOwnMemories, remaining: feedCandidateMemories } =
+    prioritizeOwnSidebarMatches(memories, currentUserProfile?.id ?? null, {
       teams: filters.teams,
       stadiums: filters.stadiums,
-    }),
-  );
+    });
 
   const rankedMemories =
     filters.sort === "recent"
-      ? rankFeedMemories(filteredMemories, followedProfileIds, currentUserProfile?.id ?? null)
-      : filteredMemories;
+      ? rankFeedMemories(feedCandidateMemories, followedProfileIds, currentUserProfile?.id ?? null)
+      : feedCandidateMemories;
   const quotaMemories =
     filters.sort === "recent"
       ? applyDiscoveryQuota(rankedMemories, followedProfileIds, currentUserProfile?.id ?? null, 5, 1)
       : rankedMemories;
-  const displayMemories = quotaMemories.slice(0, 60);
-  const totalCount = quotaMemories.length;
+  const feedMemories = [...filterMatchedOwnMemories, ...quotaMemories];
+  const displayMemories = feedMemories.slice(0, 60);
+  const totalCount = feedMemories.length;
   const headerMemoryCount = currentUserProfile
-    ? filteredMemories.filter(memory => memory.profileId === currentUserProfile.id).length
+    ? memories.filter(memory => memory.profileId === currentUserProfile.id).length
     : totalCount;
 
   const cards: MemoryCardModel[] = displayMemories.map(m => toMemoryCardModel(m, lang));

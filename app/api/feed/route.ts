@@ -18,6 +18,41 @@ function parseLimit(raw: string | null): number {
   return Math.min(50, Math.max(1, Math.floor(parsed)));
 }
 
+type FeedMemory = {
+  id: string;
+  profileId: string;
+  profile: { userId: string };
+  match: Parameters<typeof matchesSidebarSelections>[0]["match"];
+  locationName?: string | null;
+};
+
+function prioritizeOwnSidebarMatches<T extends FeedMemory>(
+  memories: T[],
+  viewerUserId: string,
+  filters: { teams: string[]; stadiums: string[] },
+) {
+  const hasSidebarFilters = filters.teams.length > 0 || filters.stadiums.length > 0;
+  if (!hasSidebarFilters) {
+    return {
+      prioritized: [] as T[],
+      remaining: memories,
+    };
+  }
+
+  const prioritized: T[] = [];
+  const remaining: T[] = [];
+
+  for (const memory of memories) {
+    if (memory.profile.userId === viewerUserId && matchesSidebarSelections(memory, filters)) {
+      prioritized.push(memory);
+    } else {
+      remaining.push(memory);
+    }
+  }
+
+  return { prioritized, remaining };
+}
+
 export async function GET(request: Request) {
   const unavailable = requireDatabase();
   if (unavailable) return unavailable;
@@ -67,7 +102,7 @@ export async function GET(request: Request) {
   const memories = await prisma.memory.findMany({
     where: whereClause,
     orderBy: [{ feedScore: "desc" }, { createdAt: "desc" }],
-    take: Math.max(limit + 1, 120),
+    take: cursor ? Math.max(limit + 1, 120) : Math.max(limit + 1, 500),
     include: {
       match: true,
       profile: { select: { id: true, handle: true, userId: true } },
@@ -87,16 +122,18 @@ export async function GET(request: Request) {
     },
   });
 
-  const filteredMemories = memories.filter(memory =>
-    matchesSidebarSelections(memory, {
-      teams: filters.teams,
-      stadiums: filters.stadiums,
-    }),
-  );
-
-  const diversified = diversifyFeed(filteredMemories, 2);
-  const hasNextPage = diversified.length > limit;
-  const items = hasNextPage ? diversified.slice(0, limit) : diversified;
+  const { prioritized: filterMatchedOwnMemories, remaining: feedCandidateMemories } =
+    cursor
+      ? { prioritized: [] as typeof memories, remaining: memories }
+      : prioritizeOwnSidebarMatches(memories, session.user.id, {
+          teams: filters.teams,
+          stadiums: filters.stadiums,
+        });
+  const prioritizedIds = new Set(filterMatchedOwnMemories.map(item => item.id));
+  const diversified = diversifyFeed(feedCandidateMemories.filter(item => !prioritizedIds.has(item.id)), 2);
+  const feedItems = [...filterMatchedOwnMemories, ...diversified];
+  const hasNextPage = feedItems.length > limit;
+  const items = hasNextPage ? feedItems.slice(0, limit) : feedItems;
   const nextCursor = hasNextPage ? items[items.length - 1]?.id ?? null : null;
 
   return NextResponse.json({
