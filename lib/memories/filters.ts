@@ -87,6 +87,11 @@ export function buildMemoryWhere(filters: MemoryFilters): Prisma.MemoryWhereInpu
     and.push({
       OR: [
         { description: { contains: filters.q, mode: "insensitive" } },
+        { title: { contains: filters.q, mode: "insensitive" } },
+        { subtitle: { contains: filters.q, mode: "insensitive" } },
+        { locationName: { contains: filters.q, mode: "insensitive" } },
+        { locationCity: { contains: filters.q, mode: "insensitive" } },
+        { locationCountry: { contains: filters.q, mode: "insensitive" } },
         { match: { team1Name: { contains: filters.q, mode: "insensitive" } } },
         { match: { team2Name: { contains: filters.q, mode: "insensitive" } } },
       ],
@@ -103,7 +108,12 @@ export function buildMemoryWhere(filters: MemoryFilters): Prisma.MemoryWhereInpu
     const [y, m] = filters.dateMonth.split("-").map(Number);
     const start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0));
     const end = new Date(Date.UTC(y, m, 1, 0, 0, 0));
-    and.push({ match: { playAt: { gte: start, lt: end } } });
+    and.push({
+      OR: [
+        { match: { playAt: { gte: start, lt: end } } },
+        { occurredAt: { gte: start, lt: end } },
+      ],
+    });
   }
 
   return and.length ? { AND: and } : {};

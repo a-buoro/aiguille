@@ -7,12 +7,20 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 function isAuthorized(request: Request): boolean {
-  const processSecret = process.env.PROCESS_SECRET?.trim();
   const auth = request.headers.get("authorization");
-  if (processSecret && auth === `Bearer ${processSecret}`) {
-    return true;
-  }
-  return request.headers.get("x-vercel-cron") === "1";
+  if (!auth?.startsWith("Bearer ")) return false;
+
+  const token = auth.slice("Bearer ".length).trim();
+  if (!token) return false;
+
+  const configuredSecrets = [
+    process.env.PROCESS_SECRET?.trim(),
+    process.env.CRON_SECRET?.trim(),
+  ].filter((value): value is string => Boolean(value));
+
+  if (configuredSecrets.length === 0) return false;
+
+  return configuredSecrets.includes(token);
 }
 
 async function run(request: Request) {

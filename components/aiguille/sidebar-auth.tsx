@@ -2,9 +2,26 @@
 
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 export function SidebarAuth() {
   const { status } = useSession();
+  const searchParams = useSearchParams();
+  const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
+  const buildSignInHref = (params: Record<string, string>) => {
+    const next = new URLSearchParams(params);
+    return `/memories/sign-in?${next.toString()}`;
+  };
+  const t = {
+    signOut: lang === "fr" ? "Déconnexion" : "Sign out",
+    signIn: lang === "fr" ? "Connexion" : "Sign in",
+  };
+  const signInHref = buildSignInHref(
+    lang === "fr"
+      ? { lang: "fr", returnTo: "/memories?lang=fr" }
+      : { returnTo: "/memories" },
+  );
+  const signOutCallbackUrl = lang === "fr" ? "/memories?lang=fr" : "/memories";
 
   if (status === "loading") {
     return <span className="text-white/40 text-[10px] uppercase tracking-widest">…</span>;
@@ -12,37 +29,25 @@ export function SidebarAuth() {
 
   if (status === "authenticated") {
     return (
-      <div className="flex flex-col gap-2 text-[10px] uppercase tracking-[0.2em]">
-        <Link
-          href="/memories/new"
-          className="text-white/90 hover:text-white underline underline-offset-4 decoration-white/30"
-        >
-          New memory
-        </Link>
+      <div className="flex items-center">
         <button
           type="button"
-          onClick={() => signOut({ callbackUrl: "/memories" })}
-          className="text-left text-white/60 hover:text-white/90"
+          onClick={() => signOut({ callbackUrl: signOutCallbackUrl })}
+          className="text-white/60 hover:text-white/90"
         >
-          Sign out
+          {t.signOut}
         </button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2 text-[10px] uppercase tracking-[0.2em]">
+    <div className="flex items-center">
       <Link
-        href="/memories/sign-in?callbackUrl=/memories/new"
-        className="text-white/90 hover:text-white underline underline-offset-4 decoration-white/30"
+        href={signInHref}
+        className="text-white/60 hover:text-white/90"
       >
-        New memory
-      </Link>
-      <Link
-        href="/memories/sign-in"
-        className="text-white/60 hover:text-white/90 underline underline-offset-4 decoration-white/25"
-      >
-        Sign in
+        {t.signIn}
       </Link>
     </div>
   );

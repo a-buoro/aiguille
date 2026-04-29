@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import type { Competition } from "@prisma/client";
+import { findHomeClubStadium } from "@/lib/football/club-stadiums";
 import { prisma } from "@/lib/prisma";
 import type { OpenFootballFile, OpenFootballMatch } from "./openfootball-types";
 import {
@@ -47,6 +48,11 @@ function scores(m: OpenFootballMatch): { s1: number | null; s2: number | null } 
   };
 }
 
+function venueName(m: OpenFootballMatch): string | null {
+  const value = m.ground?.trim();
+  return value ? value : null;
+}
+
 async function upsertSeason(
   competition: Competition,
   seasonLabel: string,
@@ -58,6 +64,13 @@ async function upsertSeason(
     const playAt = parsePlayAt(m.date);
     if (!playAt || !m.team1?.trim() || !m.team2?.trim()) continue;
     const { s1, s2 } = scores(m);
+    const homeTeam = m.team1.trim();
+    const venue =
+      venueName(m) ??
+      findHomeClubStadium({
+        competition,
+        teamName: homeTeam,
+      });
     const key = externalKey(competition, seasonLabel, m);
     await prisma.match.upsert({
       where: { externalKey: key },
@@ -67,10 +80,11 @@ async function upsertSeason(
         eventKey: data.name ?? null,
         roundTitle: m.round ?? null,
         playAt,
-        team1Name: m.team1.trim(),
+        team1Name: homeTeam,
         team2Name: m.team2.trim(),
         score1: s1,
         score2: s2,
+        venue,
         externalKey: key,
       },
       update: {
@@ -78,10 +92,11 @@ async function upsertSeason(
         eventKey: data.name ?? null,
         roundTitle: m.round ?? null,
         playAt,
-        team1Name: m.team1.trim(),
+        team1Name: homeTeam,
         team2Name: m.team2.trim(),
         score1: s1,
         score2: s2,
+        venue,
       },
     });
     n += 1;

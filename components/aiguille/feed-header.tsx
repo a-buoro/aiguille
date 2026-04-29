@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -67,9 +68,28 @@ function useCountUp(target: number) {
   return displayed;
 }
 
-export function FeedHeader({ memoryCount }: { memoryCount: number }) {
+type CurrentUserSummary = {
+  handle: string;
+  displayName: string;
+  image: string | null;
+};
+
+function initialsFromName(value: string) {
+  const parts = value.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase();
+  return value.slice(0, 2).toUpperCase();
+}
+
+export function FeedHeader({
+  memoryCount,
+  currentUser,
+}: {
+  memoryCount: number;
+  currentUser?: CurrentUserSummary | null;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [searchOpen, setSearchOpen] = useState(() => Boolean(searchParams.get("q")?.trim()));
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -105,6 +125,22 @@ export function FeedHeader({ memoryCount }: { memoryCount: number }) {
     router.push(s ? `/memories?${s}` : "/memories");
   }, [q, router, searchParams]);
 
+  const t = {
+    searchLabel: lang === "fr" ? "Rechercher des souvenirs" : "Search memories",
+    placeholder: lang === "fr" ? "Rechercher…" : "Search…",
+    go: lang === "fr" ? "Aller" : "Go",
+    closeSearch: lang === "fr" ? "Fermer la recherche" : "Close search",
+    openSearch: lang === "fr" ? "Ouvrir la recherche" : "Open search",
+    title: lang === "fr" ? "Souvenirs" : "Memories",
+    saved: lang === "fr" ? "souvenirs enregistrés" : "memories saved",
+    yourProfile: lang === "fr" ? "Votre profil" : "Your profile",
+  };
+  const profileHref = currentUser
+    ? lang === "fr"
+      ? `/profiles/${currentUser.handle}?lang=fr`
+      : `/profiles/${currentUser.handle}`
+    : null;
+
   return (
     <header className="mb-12 flex flex-col gap-6 md:mb-16 lg:mb-20 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
       <div
@@ -124,7 +160,7 @@ export function FeedHeader({ memoryCount }: { memoryCount: number }) {
             }}
           >
             <label htmlFor="feed-search" className="sr-only">
-              Search memories
+              {t.searchLabel}
             </label>
             <input
               ref={inputRef}
@@ -138,14 +174,14 @@ export function FeedHeader({ memoryCount }: { memoryCount: number }) {
                   setSearchOpen(false);
                 }
               }}
-              placeholder="Search…"
+              placeholder={t.placeholder}
               className="w-[min(20rem,calc(100vw-6rem))] border-0 border-b border-white/25 bg-transparent pb-1.5 font-sans text-sm text-white placeholder:text-white/35 transition-[border-color] duration-200 focus:border-white/60 focus:outline-none"
             />
             <button
               type="submit"
               className="mb-0.5 shrink-0 font-ticker text-[9px] font-semibold uppercase tracking-[0.2em] text-white/50 transition-colors hover:text-white/90"
             >
-              Go
+              {t.go}
             </button>
           </form>
         </div>
@@ -153,7 +189,7 @@ export function FeedHeader({ memoryCount }: { memoryCount: number }) {
           type="button"
           aria-expanded={searchOpen}
           aria-controls="feed-search"
-          aria-label={searchOpen ? "Close search" : "Open search"}
+          aria-label={searchOpen ? t.closeSearch : t.openSearch}
           onClick={() => setSearchOpen(v => !v)}
           className="flex size-10 shrink-0 items-center justify-center rounded-full text-white/55 transition-[color,background-color] duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
         >
@@ -163,7 +199,7 @@ export function FeedHeader({ memoryCount }: { memoryCount: number }) {
 
       <div className="shrink-0 self-end text-right sm:self-start">
         <h1 className="font-ticker text-[1.25rem] font-bold leading-[0.95] tracking-tight text-white sm:text-[1.35rem] md:text-[1.5rem]">
-          Memories
+          {t.title}
         </h1>
         <p
           className="mt-2 font-ticker text-[11px] font-medium uppercase tracking-[0.18em] text-white/50 md:text-xs"
@@ -171,8 +207,31 @@ export function FeedHeader({ memoryCount }: { memoryCount: number }) {
         >
           <span className="tabular-nums text-white/75">{countShown}</span>
           <span className="mx-1.5 text-white/25">·</span>
-          <span>memories saved</span>
+          <span>{t.saved}</span>
         </p>
+        {currentUser && profileHref ? (
+          <Link
+            href={profileHref}
+            className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-white/78 transition-colors hover:border-white/14 hover:bg-white/[0.05] hover:text-white"
+          >
+            {currentUser.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={currentUser.image}
+                alt={currentUser.displayName}
+                className="h-6 w-6 rounded-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85">
+                {initialsFromName(currentUser.displayName)}
+              </span>
+            )}
+            <span className="font-ticker text-[10px] font-semibold uppercase tracking-[0.18em]">
+              {currentUser.displayName}
+            </span>
+          </Link>
+        ) : null}
       </div>
     </header>
   );

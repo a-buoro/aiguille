@@ -1,3 +1,4 @@
+import { findHomeClubStadium } from "@/lib/football/club-stadiums";
 import { prisma } from "@/lib/prisma";
 
 const PLACEHOLDER_RUGBY = [
@@ -7,73 +8,51 @@ const PLACEHOLDER_RUGBY = [
   "Super League XIII",
 ];
 
-const PLACEHOLDER_STADIUMS = [
-  "Juventus Stadium",
-  "Camp Nou",
-  "Parc des Princes",
-  "Old Trafford",
-  "Allianz Arena",
-  "San Siro",
-  "Stade de France",
-];
-
-export async function getSidebarContext(userId: string | null | undefined) {
-  const footballTeams: string[] = [];
-  if (userId) {
-    const profile = await prisma.profile.findUnique({
-      where: { userId },
-      include: {
-        memories: {
-          take: 16,
-          orderBy: { createdAt: "desc" },
-          include: {
-            match: { select: { team1Name: true, team2Name: true } },
-          },
+export async function getSidebarContext(_userId: string | null | undefined) {
+  const memories = await prisma.memory.findMany({
+    take: 200,
+    orderBy: { createdAt: "desc" },
+    include: {
+      match: {
+        select: {
+          competition: true,
+          team1Name: true,
+          team2Name: true,
+          venue: true,
         },
       },
-    });
-    if (profile) {
-      const seen = new Set<string>();
-      outer: for (const mem of profile.memories) {
-        for (const name of [mem.match.team1Name, mem.match.team2Name]) {
-          if (seen.has(name)) continue;
-          seen.add(name);
-          footballTeams.push(name);
-          if (footballTeams.length >= 10) break outer;
-        }
-      }
+    },
+  });
+
+  const teams = new Set<string>();
+  const stadiums = new Set<string>();
+
+  for (const memory of memories) {
+    if (memory.match) {
+      teams.add(memory.match.team1Name);
+      teams.add(memory.match.team2Name);
+      const stadium =
+        memory.match.venue ??
+        findHomeClubStadium({
+          competition: memory.match.competition,
+          teamName: memory.match.team1Name,
+        });
+      if (stadium) stadiums.add(stadium);
     }
+    if (memory.locationName) stadiums.add(memory.locationName);
   }
 
   return {
-    footballTeams:
-      footballTeams.length > 0
-        ? footballTeams
-        : [
-            "Paris SG",
-            "Olympique Lyonnais",
-            "Olympique Marseille",
-            "AS Monaco",
-            "LOSC",
-          ],
+    footballTeams: [...teams].sort((a, b) => a.localeCompare(b)),
     rugbyTeams: PLACEHOLDER_RUGBY,
-    stadiums: PLACEHOLDER_STADIUMS,
+    stadiums: [...stadiums].sort((a, b) => a.localeCompare(b)),
   };
 }
 
 export function placeholderSidebar() {
   return {
-    footballTeams: [
-      "Juventus Turin",
-      "Toulouse FC",
-      "Paris SG",
-      "Olympique Lyonnais",
-      "Hertha Berlin",
-      "Fiorentina",
-      "Man City",
-      "Limoux FC",
-    ],
+    footballTeams: [],
     rugbyTeams: PLACEHOLDER_RUGBY,
-    stadiums: PLACEHOLDER_STADIUMS,
+    stadiums: [],
   };
 }

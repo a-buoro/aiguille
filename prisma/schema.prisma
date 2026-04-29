@@ -58,6 +58,12 @@ enum Competition {
   CHAMPIONS_LEAGUE
 }
 
+enum MemoryCategory {
+  GAMEDAY
+  STADIUM_TOUR
+  FITNESS
+}
+
 enum PhotoStatus {
   PROCESSING
   READY
@@ -78,11 +84,32 @@ model Profile {
   handle      String   @unique
   displayName String?
   bio         String?
+  favoriteClub String?
+  onboardingCompletedAt DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   memories    Memory[]
   coMemories  MemoryCoUser[]
   uploadedMedia MemoryMedia[]
+  reposts     MemoryRepost[]
+  followers   Follow[] @relation("ProfileFollowers")
+  following   Follow[] @relation("ProfileFollowing")
+  followedMatches ProfileFollowedMatch[]
+  memoryLikes MemoryLike[]
+  memoryViews MemoryView[]
+}
+
+model Follow {
+  id                 String   @id @default(cuid())
+  followerProfileId  String
+  followingProfileId String
+  createdAt          DateTime @default(now())
+  follower           Profile  @relation("ProfileFollowing", fields: [followerProfileId], references: [id], onDelete: Cascade)
+  following          Profile  @relation("ProfileFollowers", fields: [followingProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([followerProfileId, followingProfileId])
+  @@index([followerProfileId, createdAt])
+  @@index([followingProfileId, createdAt])
 }
 
 model Match {
@@ -103,27 +130,94 @@ model Match {
   externalKey String      @unique
 
   memories Memory[]
+  followedByProfiles ProfileFollowedMatch[]
 
   @@index([competition, seasonLabel])
   @@index([playAt])
 }
 
 model Memory {
-  id          String   @id @default(cuid())
-  profileId   String
-  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  matchId     String
-  match       Match    @relation(fields: [matchId], references: [id], onDelete: Restrict)
-  rating      Float
-  description String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  media       MemoryMedia[]
-  coUsers     MemoryCoUser[]
+  id              String         @id @default(cuid())
+  profileId       String
+  profile         Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  category        MemoryCategory @default(GAMEDAY)
+  matchId         String?
+  match           Match?         @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  title           String?
+  subtitle        String?
+  occurredAt      DateTime?
+  locationName    String?
+  locationCity    String?
+  locationCountry String?
+  rating          Float
+  description     String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  likeCount       Int            @default(0)
+  viewCount       Int            @default(0)
+  feedScore       Float          @default(0)
+  media           MemoryMedia[]
+  coUsers         MemoryCoUser[]
+  reposts         MemoryRepost[]
+  likes           MemoryLike[]
+  views           MemoryView[]
 
   @@index([profileId])
   @@index([matchId])
+  @@index([category])
+  @@index([occurredAt])
   @@index([createdAt])
+}
+
+model MemoryLike {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  memoryId  String
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([profileId, memoryId])
+  @@index([memoryId])
+  @@index([profileId])
+}
+
+model MemoryView {
+  id        String   @id @default(cuid())
+  profileId String?
+  profile   Profile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  memoryId  String
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  viewedAt  DateTime @default(now())
+
+  @@index([memoryId])
+  @@index([profileId])
+}
+
+model ProfileFollowedMatch {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([profileId, matchId])
+  @@index([profileId])
+  @@index([matchId])
+}
+
+model MemoryRepost {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  memoryId  String
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([profileId, memoryId])
+  @@index([profileId, createdAt])
+  @@index([memoryId, createdAt])
 }
 
 model MemoryCoUser {

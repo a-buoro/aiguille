@@ -1,26 +1,7 @@
 import { CtaMemoryCard } from "./cta-card";
+import { bentoLayout } from "./feed-grid-layout";
 import { MemoryCard } from "./memory-card";
 import type { BentoSize, MemoryCardModel } from "./memory-types";
-
-/** Repeating bento rhythm for the feed (after optional CTA). */
-function bentoLayout(index: number): { span: string; size: BentoSize } {
-  const mod = index % 8;
-  switch (mod) {
-    case 0:
-      return { span: "sm:col-span-2 sm:row-span-2", size: "featured" };
-    case 1:
-    case 2:
-    case 5:
-    case 6:
-      return { span: "sm:col-span-1 sm:row-span-1", size: "default" };
-    case 3:
-      return { span: "sm:col-span-2 sm:row-span-1", size: "wide" };
-    case 4:
-      return { span: "sm:col-span-1 sm:row-span-2", size: "tall" };
-    default:
-      return { span: "sm:col-span-2 sm:row-span-1", size: "wide" };
-  }
-}
 
 export function MemoryMasonry({
   memories,
@@ -31,7 +12,7 @@ export function MemoryMasonry({
 }) {
   return (
     <div
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:auto-rows-[minmax(160px,auto)] sm:gap-5 lg:grid-cols-4 lg:gap-6"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:auto-rows-[minmax(160px,auto)] sm:gap-5 lg:grid-cols-3 lg:gap-6"
       style={{ gridAutoFlow: "dense" }}
     >
       {showCta ? (

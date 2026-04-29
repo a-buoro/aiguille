@@ -1,3 +1,4 @@
+import { MemoryCategory } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { requireSessionProfile } from "@/lib/auth/require-session-profile";
@@ -6,6 +7,33 @@ import { parseDescription, parseRating } from "@/lib/memories/validate";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+
+function optionalText(raw: unknown, maxLength = 160) {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (!value) return null;
+  return value.slice(0, maxLength);
+}
+
+function parseCategory(raw: unknown): MemoryCategory | null {
+  if (
+    raw === MemoryCategory.GAMEDAY ||
+    raw === MemoryCategory.STADIUM_TOUR ||
+    raw === MemoryCategory.FITNESS
+  ) {
+    return raw;
+  }
+  return null;
+}
+
+function parseOccurredAt(raw: unknown): Date | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (!value) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
 
 export async function POST(req: Request) {
   const unavailable = requireDatabase();
@@ -26,7 +54,14 @@ export async function POST(req: Request) {
   }
 
   const o = body as Record<string, unknown>;
+  const category = parseCategory(o.category) ?? MemoryCategory.GAMEDAY;
   const matchId = typeof o.matchId === "string" ? o.matchId.trim() : "";
+  const title = optionalText(o.title, 180);
+  const subtitle = optionalText(o.subtitle, 180);
+  const locationName = optionalText(o.locationName, 180);
+  const locationCity = optionalText(o.locationCity, 120);
+  const locationCountry = optionalText(o.locationCountry, 120);
+  const occurredAt = parseOccurredAt(o.occurredAt);
   const coUserHandles = Array.isArray(o.coUserHandles)
     ? o.coUserHandles
         .filter((v): v is string => typeof v === "string")
@@ -41,8 +76,18 @@ export async function POST(req: Request) {
           .filter(Boolean),
       )]
     : [];
-  if (!matchId) {
+
+  const nonMatchHeadline =
+    title ?? locationName ?? subtitle ?? (category === MemoryCategory.FITNESS ? "Fitness event" : "Stadium tour");
+
+  if (category === MemoryCategory.GAMEDAY && !matchId) {
     return NextResponse.json({ error: "missing_matchId" }, { status: 400 });
+  }
+  if (category === MemoryCategory.STADIUM_TOUR && !locationName) {
+    return NextResponse.json({ error: "missing_locationName" }, { status: 400 });
+  }
+  if (category === MemoryCategory.FITNESS && !nonMatchHeadline) {
+    return NextResponse.json({ error: "missing_title" }, { status: 400 });
   }
 
   const ratingResult = parseRating(o.rating);
@@ -60,8 +105,11 @@ export async function POST(req: Request) {
 
   const { profile } = authResult;
 
-  const match = await prisma.match.findUnique({ where: { id: matchId } });
-  if (!match) {
+  const match =
+    category === MemoryCategory.GAMEDAY
+      ? await prisma.match.findUnique({ where: { id: matchId } })
+      : null;
+  if (category === MemoryCategory.GAMEDAY && !match) {
     return NextResponse.json({ error: "unknown_match" }, { status: 400 });
   }
 
@@ -95,7 +143,14 @@ export async function POST(req: Request) {
       const created = await tx.memory.create({
         data: {
           profileId: profile.id,
-          matchId: match.id,
+          category,
+          matchId: match?.id ?? null,
+          title: category === MemoryCategory.GAMEDAY ? null : nonMatchHeadline,
+          subtitle: category === MemoryCategory.FITNESS ? subtitle : null,
+          occurredAt: category === MemoryCategory.GAMEDAY ? null : occurredAt,
+          locationName: category === MemoryCategory.STADIUM_TOUR ? locationName : null,
+          locationCity: category === MemoryCategory.FITNESS ? locationCity : null,
+          locationCountry: category === MemoryCategory.FITNESS ? locationCountry : null,
           rating: ratingResult.value,
           description: descResult.value,
           coUsers:

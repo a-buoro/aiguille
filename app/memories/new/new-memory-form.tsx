@@ -1,11 +1,13 @@
 "use client";
 
-import { ChevronDown, Star, X } from "lucide-react";
+import { ChevronDown, Star } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { usePhotoUpload } from "@/hooks/usePhotoUpload";
+import { PhotoUploadGrid } from "@/components/aiguille/photo-upload-grid";
+import { memoriesLocale, type MemoriesLang } from "@/lib/memories/lang";
 import { cn } from "@/lib/utils";
 
 type MatchRow = {
@@ -27,34 +29,15 @@ type TeamCompetitionSummary = {
   competitions: MatchRow["competition"][] | null;
 };
 
-const EVENT_CATEGORY_OPTIONS: Array<{
-  value: EventCategory;
-  label: string;
-}> = [
-  { value: "stadium_tour", label: "Stadium tour" },
-  { value: "gameday", label: "GameDay" },
-  { value: "fitness", label: "Fitness event" },
-];
-
 const DRAFT_KEY = "aiguille-memory-draft-v1";
+
+const ALL_GAMEDAY_COMPETITIONS: Array<"LIGUE_1" | "CHAMPIONS_LEAGUE"> = [
+  "LIGUE_1",
+  "CHAMPIONS_LEAGUE",
+];
 
 const STAR_RATING_OPTIONS = [1, 2, 3, 4, 5] as const;
 const GLOBAL_COMPETITION_SCOPE_KEY = "__global__";
-
-const MONTH_INDEX = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
 
 const FEED_PREVIEW_CARDS = [
   {
@@ -101,13 +84,14 @@ const FEED_PREVIEW_CARDS = [
   },
 ] as const;
 
-function competitionLabel(c: MatchRow["competition"]) {
-  return c === "LIGUE_1" ? "Ligue 1" : "Champions League";
+function competitionLabel(c: MatchRow["competition"], lang: MemoriesLang) {
+  if (c === "LIGUE_1") return "Ligue 1";
+  return lang === "fr" ? "Ligue des champions" : "Champions League";
 }
 
-function formatKickoff(iso: string) {
+function formatKickoff(iso: string, lang: MemoriesLang) {
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(memoriesLocale(lang), {
       dateStyle: "medium",
     }).format(new Date(iso));
   } catch {
@@ -115,21 +99,21 @@ function formatKickoff(iso: string) {
   }
 }
 
-function scoreLine(m: MatchRow) {
-  if (m.score1 == null || m.score2 == null) return "vs";
+function scoreLine(m: MatchRow, lang: MemoriesLang) {
+  if (m.score1 == null || m.score2 == null) return lang === "fr" ? "contre" : "vs";
   return `${m.score1}–${m.score2}`;
 }
 
-function shortGameLabel(m: MatchRow) {
+function shortGameLabel(m: MatchRow, lang: MemoriesLang) {
   const a = m.team1Name.slice(0, 4);
   const b = m.team2Name.slice(0, 4);
-  return `${a}. vs ${b}. · ${competitionLabel(m.competition)}`;
+  return `${a}. ${lang === "fr" ? "c." : "vs"} ${b}. · ${competitionLabel(m.competition, lang)}`;
 }
 
-function categoryTitle(category: EventCategory) {
-  if (category === "stadium_tour") return "Stadium tour details";
-  if (category === "fitness") return "Fitness event details";
-  return "GameDay details";
+function categoryTitle(category: EventCategory, lang: MemoriesLang) {
+  if (category === "stadium_tour") return lang === "fr" ? "Détails de la visite du stade" : "Stadium tour details";
+  if (category === "fitness") return lang === "fr" ? "Détails de l'événement sportif" : "Fitness event details";
+  return lang === "fr" ? "Détails du match" : "GameDay details";
 }
 
 function parseCompetitionValue(value: string): CompetitionValue {
@@ -144,14 +128,6 @@ function normalizeStarRating(value: string) {
 
 function normalizeTeamSearch(value: string) {
   return value.trim().toLowerCase();
-}
-
-function isPhotoUploadBusy(status: string) {
-  return (
-    status === "compressing" ||
-    status === "uploading" ||
-    status === "processing"
-  );
 }
 
 function buildCompetitionScopeKey(teamQuery: string) {
@@ -170,17 +146,17 @@ type DraftPayload = {
   selected: MatchRow | null;
   rating: string;
   description: string;
+  fitnessDate?: string;
+  fitnessCity?: string;
+  fitnessCountry?: string;
+  fitnessEventName?: string;
 };
 
 export function NewMemoryForm() {
   const router = useRouter();
-  const fileInputs = useRef<(HTMLInputElement | null)[]>([]);
+  const searchParams = useSearchParams();
+  const lang: MemoriesLang = searchParams.get("lang") === "fr" ? "fr" : "en";
   const gamePanelRef = useRef<HTMLDivElement>(null);
-  const photoUpload0 = usePhotoUpload();
-  const photoUpload1 = usePhotoUpload();
-  const photoUpload2 = usePhotoUpload();
-  const photoUpload3 = usePhotoUpload();
-  const photoUploads = [photoUpload0, photoUpload1, photoUpload2, photoUpload3] as const;
 
   const [category, setCategory] = useState<EventCategory>("gameday");
   const [seasons, setSeasons] = useState<string[]>([]);
@@ -208,9 +184,205 @@ export function NewMemoryForm() {
   const [rating, setRating] = useState<string>("4");
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const [description, setDescription] = useState("");
+  const [fitnessDate, setFitnessDate] = useState("");
+  const [fitnessCity, setFitnessCity] = useState("");
+  const [fitnessCountry, setFitnessCountry] = useState("");
+  const [fitnessEventName, setFitnessEventName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draftNotice, setDraftNotice] = useState<string | null>(null);
+  const [photoGridState, setPhotoGridState] = useState({
+    readyPhotoIds: [] as string[],
+    hasBusy: false,
+    hasErrored: false,
+  });
+  const [photoGridResetKey, setPhotoGridResetKey] = useState(0);
+  const EVENT_CATEGORY_OPTIONS: Array<{ value: EventCategory; label: string }> = [
+    {
+      value: "stadium_tour",
+      label: lang === "fr" ? "Visite de stade" : "Stadium tour",
+    },
+    { value: "gameday", label: lang === "fr" ? "Jour de match" : "GameDay" },
+    {
+      value: "fitness",
+      label: lang === "fr" ? "Événement sportif" : "Fitness event",
+    },
+  ];
+  const monthLabels = Array.from({ length: 12 }, (_, index) =>
+    new Intl.DateTimeFormat(memoriesLocale(lang), { month: "long" }).format(
+      new Date(Date.UTC(2024, index, 1)),
+    ),
+  );
+  const t = {
+    previewMemories: lang === "fr" ? "Souvenirs" : "Memories",
+    headerTitle: lang === "fr" ? "Nouveau souvenir" : "New memory",
+    headerIntro:
+      lang === "fr"
+        ? "Trouve le match, note la journée et écris ce dont tu te souviens."
+        : "Find the fixture, rate the day, and write what you remember.",
+    delete: lang === "fr" ? "Supprimer" : "Delete",
+    eventCategory: lang === "fr" ? "Catégorie d'événement" : "Event category",
+    team: lang === "fr" ? "Club" : "Team",
+    teamPlaceholder:
+      lang === "fr"
+        ? "Recherche un club déjà synchronisé dans la base"
+        : "Search a club already synced in the database",
+    competition: lang === "fr" ? "Compétition" : "Competition",
+    any: lang === "fr" ? "Toutes" : "Any",
+    competitionLoading:
+      lang === "fr" ? "Chargement des compétitions…" : "Loading competitions…",
+    noCompetitionsInDb:
+      lang === "fr"
+        ? "Aucun match de ce club n’est synchronisé pour l’instant — ajuste la recherche du club."
+        : "No matches for this club in the database yet — try adjusting the club name.",
+    season: lang === "fr" ? "Saison" : "Season",
+    month: lang === "fr" ? "Mois" : "Month",
+    game: lang === "fr" ? "Match" : "Game",
+    chooseFixture: lang === "fr" ? "Choisir un match" : "Choose a fixture",
+    searching: lang === "fr" ? "Recherche..." : "Searching…",
+    noMatchYet:
+      lang === "fr"
+        ? "Aucun match synchronisé pour ce filtre pour l'instant."
+        : "No synced match for this filter yet.",
+    stadium: lang === "fr" ? "Stade" : "Stadium",
+    stadiumPlaceholder:
+      lang === "fr"
+        ? "ex. Stadium de Toulouse, Parc des Princes"
+        : "e.g. Parc des Princes, Allianz Arena",
+    companions: lang === "fr" ? "Accompagnateurs" : "Companions",
+    companionsPlaceholder:
+      lang === "fr" ? "Qui est venu avec toi ?" : "Who came with you?",
+    discipline: lang === "fr" ? "Discipline" : "Discipline",
+    disciplinePlaceholder:
+      lang === "fr" ? "Course, salle, yoga, randonnée..." : "Run, gym session, yoga, hike…",
+    date: lang === "fr" ? "Date" : "Date",
+    city: lang === "fr" ? "Ville" : "City",
+    cityPlaceholder:
+      lang === "fr" ? "Paris, Madrid, Berlin..." : "Paris, Madrid, Berlin…",
+    country: lang === "fr" ? "Pays" : "Country",
+    countryPlaceholder:
+      lang === "fr" ? "France, Espagne, Allemagne..." : "France, Spain, Germany…",
+    workoutName:
+      lang === "fr" ? "Nom de la séance ou de l'événement" : "Workout or event name",
+    workoutPlaceholder:
+      lang === "fr"
+        ? "Marathon du matin, cours de boxe, etc."
+        : "Morning marathon, boxing class, etc.",
+    shots: lang === "fr" ? "Photos" : "Shots",
+    shotsHelp: lang === "fr" ? "Ajoute jusqu'à quatre aperçus." : "Add up to four previews.",
+    shotsProcessing:
+      lang === "fr"
+        ? "Les photos sont encore en cours de traitement. Le partage se débloque une fois chaque photo prête."
+        : "Photos are still processing. Share unlocks once every selected photo is ready.",
+    shotsFailed:
+      lang === "fr"
+        ? "Une ou plusieurs photos ont échoué. Réessaie-les ou supprime-les avant de publier."
+        : "One or more photos failed. Retry them or remove them before publishing.",
+    add: lang === "fr" ? "Ajouter" : "Add",
+    compressing: lang === "fr" ? "Compression" : "Compressing",
+    uploading: lang === "fr" ? "Envoi" : "Uploading",
+    processing: lang === "fr" ? "Traitement" : "Processing",
+    responsiveVariants:
+      lang === "fr"
+        ? "Préparation des variantes responsives pour le feed."
+        : "Preparing responsive variants for the feed.",
+    photoUploadFailed:
+      lang === "fr" ? "L'envoi de la photo a échoué." : "Photo upload failed.",
+    retry: lang === "fr" ? "Réessayer" : "Retry",
+    ready: lang === "fr" ? "Prête" : "Ready",
+    readyBody:
+      lang === "fr"
+        ? "Cette photo apparaîtra sur la carte souvenir après le partage."
+        : "This photo will appear on the memory card after sharing.",
+    wordsTitle:
+      lang === "fr"
+        ? "Quelques mots pour décrire ce moment magique"
+        : "Few words to describe this magic moment",
+    wordsHelp:
+      lang === "fr"
+        ? "Capture l'atmosphère, le moment clé et pourquoi ce souvenir mérite une place dans ton archive."
+        : "Capture the atmosphere, the key moment, and why this memory deserves a place in your archive.",
+    stars: lang === "fr" ? "Étoiles" : "Stars",
+    wordsPlaceholder:
+      lang === "fr" ? "<Des mots qui durent toujours>" : "<Words that last forever>",
+    saveDraft: lang === "fr" ? "Sauvegarder le brouillon" : "Save draft",
+    shareBusy: lang === "fr" ? "Partage..." : "Sharing…",
+    share: lang === "fr" ? "Partager" : "Share",
+    back: lang === "fr" ? "← Souvenirs" : "← Memories",
+    draftSaved:
+      lang === "fr" ? "Brouillon enregistré sur cet appareil." : "Draft saved on this device.",
+    draftFailed:
+      lang === "fr" ? "Impossible d'enregistrer le brouillon." : "Could not save draft.",
+    errorDb:
+      lang === "fr" ? "La base de données n'est pas configurée." : "Database is not configured.",
+    errorSearch: lang === "fr" ? "La recherche a échoué." : "Search failed.",
+    errorChooseMatch:
+      lang === "fr" ? "Choisis un match dans la liste." : "Choose a match from the list.",
+    errorEnterStadium:
+      lang === "fr" ? "Entre le stade ou le lieu de cette visite." : "Enter the stadium or venue for this tour.",
+    errorAddDiscipline:
+      lang === "fr"
+        ? "Ajoute au moins une discipline ou un nom d'événement."
+        : "Add at least a discipline or an event name.",
+    errorWaitPhotos:
+      lang === "fr"
+        ? "Attends que toutes les photos sélectionnées aient fini leur traitement avant de partager."
+        : "Wait for every selected photo to finish processing before sharing.",
+    errorRetryPhotos:
+      lang === "fr"
+        ? "Réessaie ou supprime les photos en échec avant de partager ce souvenir."
+        : "Retry or remove failed photos before sharing this memory.",
+    errorSignIn:
+      lang === "fr"
+        ? "Connecte-toi pour publier. Tu peux quand même remplir le formulaire et utiliser la sauvegarde du brouillon sur cet appareil."
+        : "Sign in to publish. You can still fill the form and use Save draft on this device.",
+    errorCouldNotSave:
+      lang === "fr" ? "Impossible d'enregistrer." : "Could not save.",
+    errorUnexpected:
+      lang === "fr" ? "Réponse inattendue." : "Unexpected response.",
+    errorNetwork: lang === "fr" ? "Erreur réseau." : "Network error.",
+    star: lang === "fr" ? "étoile" : "star",
+    starsPlural: lang === "fr" ? "étoiles" : "stars",
+    removePhoto: lang === "fr" ? "Supprimer la photo" : "Remove photo",
+  };
+  const previewCards = useMemo(
+    () =>
+      lang === "fr"
+        ? [
+            {
+              ...FEED_PREVIEW_CARDS[0],
+              meta: "AVR. 2025",
+              body: "But tardif. Projecteurs. Tout le virage sautait ensemble.",
+            },
+            {
+              ...FEED_PREVIEW_CARDS[1],
+              meta: "FÉV. 2025",
+              body: "Nuit froide, énorme ambiance, écharpes relevées partout.",
+            },
+            {
+              ...FEED_PREVIEW_CARDS[2],
+              meta: "NOV. 2024",
+              body: "Un nul tendu qui avait quand même quelque chose de cinématographique.",
+            },
+            {
+              ...FEED_PREVIEW_CARDS[3],
+              meta: "MAR. 2025",
+              body: "Grands moments, transitions rapides, chants sans fin derrière le but.",
+            },
+            {
+              ...FEED_PREVIEW_CARDS[4],
+              meta: "JANV. 2025",
+              body: "Une de ces soirées où chaque tacle semblait plus fort que d'habitude.",
+            },
+            {
+              ...FEED_PREVIEW_CARDS[5],
+              meta: "MAI 2025",
+              body: "Toit ouvert, retournement tardif, le genre de fin que l'on rejoue pendant des années.",
+            },
+          ]
+        : FEED_PREVIEW_CARDS,
+    [lang],
+  );
 
   const draftRestored = useRef(false);
 
@@ -230,16 +402,23 @@ export function NewMemoryForm() {
     competitionScopeKey && teamCompetitionSummary.scopeKey === competitionScopeKey
       ? teamCompetitionSummary.competitions
       : null;
-  const teamHasLigue1History =
-    syncedCompetitionsForTeam?.includes("LIGUE_1") ?? false;
-  const teamHasChampionsLeagueHistory =
-    syncedCompetitionsForTeam?.includes("CHAMPIONS_LEAGUE") ?? false;
-  const championsLeagueDisabled =
-    category === "gameday" &&
-    competitionScopeKey !== null &&
-    syncedCompetitionsForTeam !== null &&
-    teamHasLigue1History &&
-    !teamHasChampionsLeagueHistory;
+
+  const gamedayCompetitionOptions = useMemo((): Array<"LIGUE_1" | "CHAMPIONS_LEAGUE"> => {
+    if (category !== "gameday") return ALL_GAMEDAY_COMPETITIONS;
+    if (!competitionScopeKey) return ALL_GAMEDAY_COMPETITIONS;
+    if (syncedCompetitionsForTeam === null) return [];
+    return syncedCompetitionsForTeam;
+  }, [category, competitionScopeKey, syncedCompetitionsForTeam]);
+
+  const competitionSelectLoading =
+    category === "gameday" && Boolean(competitionScopeKey) && syncedCompetitionsForTeam === null;
+
+  const gamedayCompetitionSelectValue = useMemo(() => {
+    if (competitionSelectLoading) return "";
+    if (!effectiveCompetition) return "";
+    if (gamedayCompetitionOptions.length === 0) return "";
+    return gamedayCompetitionOptions.includes(effectiveCompetition) ? effectiveCompetition : "";
+  }, [competitionSelectLoading, effectiveCompetition, gamedayCompetitionOptions]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQ(q), 320);
@@ -287,12 +466,19 @@ export function NewMemoryForm() {
       setSelected(d.selected ?? null);
       setRating(normalizeStarRating(d.rating ?? "4"));
       setDescription(d.description ?? "");
+      setFitnessDate(typeof d.fitnessDate === "string" ? d.fitnessDate : "");
+      setFitnessCity(typeof d.fitnessCity === "string" ? d.fitnessCity : "");
+      setFitnessCountry(typeof d.fitnessCountry === "string" ? d.fitnessCountry : "");
+      setFitnessEventName(
+        typeof d.fitnessEventName === "string" ? d.fitnessEventName : "",
+      );
     } catch {
       /* ignore */
     }
   }, []);
 
   const searchUrl = useMemo(() => {
+    if (category !== "gameday") return null;
     const params = new URLSearchParams();
     if (debouncedQ.length >= 2) {
       params.set("q", debouncedQ);
@@ -302,9 +488,14 @@ export function NewMemoryForm() {
     params.set("mode", "browse");
     params.set("limit", "40");
     return `/api/matches?${params.toString()}`;
-  }, [debouncedQ, effectiveCompetition, season]);
+  }, [category, debouncedQ, effectiveCompetition, season]);
 
   const runSearch = useCallback(async () => {
+    if (category !== "gameday" || !searchUrl) {
+      setMatches([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -315,18 +506,18 @@ export function NewMemoryForm() {
       };
       if (res.status === 503 && data.error === "database_not_configured") {
         setMatches([]);
-        setError("Database is not configured.");
+        setError(t.errorDb);
         return;
       }
       const nextMatches = Array.isArray(data.matches) ? (data.matches as MatchRow[]) : [];
       setMatches(nextMatches);
     } catch {
       setMatches([]);
-      setError("Search failed.");
+      setError(t.errorSearch);
     } finally {
       setLoading(false);
     }
-  }, [searchUrl, debouncedQ.length]);
+  }, [category, searchUrl, t.errorDb, t.errorSearch]);
 
   useEffect(() => {
     void runSearch();
@@ -379,30 +570,11 @@ export function NewMemoryForm() {
           : [];
         setTeamCompetitionSummary({ scopeKey: competitionScopeKey, competitions });
 
-        const hasChampionsLeague = competitions.includes("CHAMPIONS_LEAGUE");
-        const hasLigue1 = competitions.includes("LIGUE_1");
-        const shouldAutoSelectLigue1 = hasLigue1 && !hasChampionsLeague;
-        const manualCompetitionForCurrentClub =
-          manualCompetitionScopeKey === competitionScopeKey;
-
-        if (competition === "CHAMPIONS_LEAGUE" && shouldAutoSelectLigue1) {
-          setCompetition("LIGUE_1");
-          setManualCompetitionScopeKey(null);
-          if (autoCompetitionScopeKey !== competitionScopeKey) {
-            setAutoCompetitionScopeKey(competitionScopeKey);
-          }
-          return;
-        }
-
-        if (shouldAutoSelectLigue1 && !manualCompetitionForCurrentClub) {
-          if (competition !== "LIGUE_1") setCompetition("LIGUE_1");
-          if (autoCompetitionScopeKey !== competitionScopeKey) {
-            setAutoCompetitionScopeKey(competitionScopeKey);
-          }
-          return;
-        }
-
-        if (competition !== "") setCompetition("");
+        setCompetition(prev => {
+          if (competitions.length === 0) return "";
+          if (prev && !competitions.includes(prev)) return "";
+          return prev;
+        });
         if (autoCompetitionScopeKey !== null) setAutoCompetitionScopeKey(null);
       })
       .catch(() => {});
@@ -481,13 +653,17 @@ export function NewMemoryForm() {
       selected,
       rating,
       description,
+      fitnessDate,
+      fitnessCity,
+      fitnessCountry,
+      fitnessEventName,
     };
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
-      setDraftNotice("Draft saved on this device.");
+      setDraftNotice(t.draftSaved);
       setTimeout(() => setDraftNotice(null), 3200);
     } catch {
-      setDraftNotice("Could not save draft.");
+      setDraftNotice(t.draftFailed);
       setTimeout(() => setDraftNotice(null), 3200);
     }
   }
@@ -501,7 +677,6 @@ export function NewMemoryForm() {
   }
 
   function handleDelete() {
-    photoUploads.forEach(upload => upload.reset());
     setCategory("gameday");
     setSeason("");
     setCompetition("");
@@ -514,65 +689,104 @@ export function NewMemoryForm() {
     setSelected(null);
     setRating("4");
     setDescription("");
+    setFitnessDate("");
+    setFitnessCity("");
+    setFitnessCountry("");
+    setFitnessEventName("");
     setError(null);
+    setPhotoGridResetKey(value => value + 1);
     clearDraftStorage();
-    router.push("/memories");
+    router.push(lang === "fr" ? "/memories?lang=fr" : "/memories");
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (category !== "gameday") {
-      setError(
-        "Stadium tour and fitness categories are now available in the form, but publishing is still limited to GameDay for now.",
-      );
+    const trimmedQuery = q.trim();
+    const trimmedFitnessEventName = fitnessEventName.trim();
+    const trimmedFitnessCity = fitnessCity.trim();
+    const trimmedFitnessCountry = fitnessCountry.trim();
+
+    if (category === "gameday" && !selected) {
+      setError(t.errorChooseMatch);
       return;
     }
-    if (!selected) {
-      setError("Choose a match from the list.");
+    if (category === "stadium_tour" && !trimmedQuery) {
+      setError(t.errorEnterStadium);
       return;
     }
-    if (hasBusyPhotoUploads) {
-      setError("Wait for every selected photo to finish processing before sharing.");
+    if (category === "fitness" && !trimmedQuery && !trimmedFitnessEventName) {
+      setError(t.errorAddDiscipline);
       return;
     }
-    if (hasErroredPhotoUploads) {
-      setError("Retry or remove failed photos before sharing this memory.");
+    if (photoGridState.hasBusy) {
+      setError(t.errorWaitPhotos);
+      return;
+    }
+    if (photoGridState.hasErrored) {
+      setError(t.errorRetryPhotos);
       return;
     }
     setSubmitting(true);
     try {
+      const payload =
+        category === "gameday"
+          ? {
+              category: "GAMEDAY" as const,
+              matchId: selected?.id,
+              rating: selectedRating,
+              description,
+              photoIds: photoGridState.readyPhotoIds,
+            }
+          : category === "stadium_tour"
+            ? {
+                category: "STADIUM_TOUR" as const,
+                locationName: trimmedQuery,
+                rating: selectedRating,
+                description,
+                photoIds: photoGridState.readyPhotoIds,
+              }
+            : {
+                category: "FITNESS" as const,
+                title: trimmedFitnessEventName || trimmedQuery,
+                subtitle:
+                  trimmedFitnessEventName &&
+                  trimmedQuery &&
+                  trimmedFitnessEventName !== trimmedQuery
+                    ? trimmedQuery
+                    : null,
+                occurredAt: fitnessDate || null,
+                locationCity: trimmedFitnessCity || null,
+                locationCountry: trimmedFitnessCountry || null,
+                rating: selectedRating,
+                description,
+                photoIds: photoGridState.readyPhotoIds,
+              };
+
       const res = await fetch("/api/memories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          matchId: selected.id,
-          rating: selectedRating,
-          description,
-          photoIds: readyPhotoIds,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 401) {
-          setError(
-            "Sign in to publish. You can still fill the form and use Save draft on this device.",
-          );
+          setError(t.errorSignIn);
           return;
         }
         setError(
-          typeof data.error === "string" ? data.error : "Could not save.",
+          typeof data.error === "string" ? data.error : t.errorCouldNotSave,
         );
         return;
       }
       if (data.id) {
         clearDraftStorage();
-        router.push(`/memories/${data.id}`);
+        router.push(lang === "fr" ? `/memories/${data.id}?lang=fr` : `/memories/${data.id}`);
         return;
       }
-      setError("Unexpected response.");
+      setError(t.errorUnexpected);
     } catch {
-      setError("Network error.");
+      setError(t.errorNetwork);
     } finally {
       setSubmitting(false);
     }
@@ -604,15 +818,12 @@ export function NewMemoryForm() {
 
   const selectedRating = Number.parseInt(normalizeStarRating(rating), 10);
   const previewRating = hoveredRating ?? selectedRating;
-  const readyPhotoIds = photoUploads.flatMap(upload =>
-    upload.state.status === "ready" && upload.state.photoId ? [upload.state.photoId] : [],
-  );
-  const hasBusyPhotoUploads = photoUploads.some(upload =>
-    isPhotoUploadBusy(upload.state.status),
-  );
-  const hasErroredPhotoUploads = photoUploads.some(
-    upload => upload.state.status === "error",
-  );
+  const canShareCurrentCategory =
+    category === "gameday"
+      ? Boolean(selected)
+      : category === "stadium_tour"
+        ? q.trim().length > 0
+        : q.trim().length > 0 || fitnessEventName.trim().length > 0;
 
   return (
     <div className="relative isolate mx-auto flex min-h-[min(100vh,920px)] w-full max-w-[1120px] flex-col items-stretch pb-10 md:pb-14">
@@ -635,7 +846,7 @@ export function NewMemoryForm() {
             </div>
             <div className="space-y-2 text-right">
               <p className="font-ticker text-[1.35rem] font-bold leading-none tracking-tight text-white/70">
-                Memories
+                {t.previewMemories}
               </p>
               <div className="ml-auto h-2.5 w-28 rounded-full bg-white/10" />
             </div>
@@ -645,7 +856,7 @@ export function NewMemoryForm() {
             className="grid grid-cols-1 gap-4 px-6 sm:grid-cols-2 sm:auto-rows-[minmax(160px,auto)] md:px-10 lg:grid-cols-4"
             style={{ gridAutoFlow: "dense" }}
           >
-            {FEED_PREVIEW_CARDS.map(card => (
+            {previewCards.map(card => (
               <div
                 key={card.title}
                 className={cn(
@@ -680,10 +891,10 @@ export function NewMemoryForm() {
 
       <header className="relative z-10 mb-8 max-w-lg space-y-2 text-left">
         <h1 className="font-ticker text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
-          New memory
+          {t.headerTitle}
         </h1>
         <p className="text-sm leading-relaxed text-white/65">
-          Find the fixture, rate the day, and write what you remember.
+          {t.headerIntro}
         </p>
       </header>
 
@@ -700,7 +911,7 @@ export function NewMemoryForm() {
               onClick={handleDelete}
               className="text-[10px] uppercase tracking-[0.2em] text-white/55 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white"
             >
-              Delete
+              {t.delete}
             </button>
             {draftNotice ? (
               <p className="text-xs text-white/50">{draftNotice}</p>
@@ -710,7 +921,7 @@ export function NewMemoryForm() {
           <div className="grid flex-1 gap-8 p-5 md:gap-10 md:p-8 lg:grid-cols-[1fr_min(380px,42%)] lg:gap-12">
             <div className="flex min-w-0 flex-col gap-8">
               <section className="space-y-3">
-                <h2 className={sectionEyebrow}>Event category</h2>
+                <h2 className={sectionEyebrow}>{t.eventCategory}</h2>
                 <div className="flex flex-wrap gap-2">
                   {EVENT_CATEGORY_OPTIONS.map(option => (
                     <button
@@ -727,16 +938,16 @@ export function NewMemoryForm() {
 
               {category === "gameday" ? (
                 <section className="space-y-4">
-                  <h2 className={sectionEyebrow}>{categoryTitle(category)}</h2>
+                  <h2 className={sectionEyebrow}>{categoryTitle(category, lang)}</h2>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.45fr)_minmax(15rem,0.95fr)]">
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Team</span>
+                      <span className={labelEyebrow}>{t.team}</span>
                       <input
                         type="search"
                         list="gameday-team-options"
                         value={q}
                         onChange={e => setQ(e.target.value)}
-                        placeholder="Search a club already synced in the database"
+                        placeholder={t.teamPlaceholder}
                         className={control}
                       />
                       <datalist id="gameday-team-options">
@@ -746,10 +957,13 @@ export function NewMemoryForm() {
                       </datalist>
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Competition</span>
+                      <span className={labelEyebrow}>{t.competition}</span>
                       <div className="relative">
                         <select
-                          value={effectiveCompetition}
+                          value={gamedayCompetitionSelectValue}
+                          disabled={competitionSelectLoading}
+                          title={competitionSelectLoading ? t.competitionLoading : undefined}
+                          aria-busy={competitionSelectLoading}
                           onChange={e => {
                             const nextCompetition = e.target.value as CompetitionValue;
                             setCompetition(nextCompetition);
@@ -763,38 +977,37 @@ export function NewMemoryForm() {
                           }}
                           className={cn(control, "appearance-none pr-10")}
                         >
-                          <option value="">Any</option>
-                          <option value="LIGUE_1">Ligue 1</option>
-                          <option
-                            value="CHAMPIONS_LEAGUE"
-                            disabled={championsLeagueDisabled}
-                          >
-                            {championsLeagueDisabled
-                              ? "Champions League (unavailable)"
-                              : "Champions League"}
+                          <option value="">
+                            {competitionSelectLoading ? t.competitionLoading : t.any}
                           </option>
+                          {gamedayCompetitionOptions.map(c => (
+                            <option key={c} value={c}>
+                              {competitionLabel(c, lang)}
+                            </option>
+                          ))}
                         </select>
                         <ChevronDown
                           className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40"
                           aria-hidden
                         />
                       </div>
-                      {championsLeagueDisabled ? (
+                      {competitionScopeKey &&
+                      syncedCompetitionsForTeam &&
+                      syncedCompetitionsForTeam.length === 0 ? (
                         <span className="block text-[11px] leading-relaxed text-white/35">
-                          Unlocks automatically after a season sync where this club
-                          appears in the Champions League.
+                          {t.noCompetitionsInDb}
                         </span>
                       ) : null}
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Season</span>
+                      <span className={labelEyebrow}>{t.season}</span>
                       <div className="relative">
                         <select
                           value={season}
                           onChange={e => setSeason(e.target.value)}
                           className={cn(control, "appearance-none pr-10")}
                         >
-                          <option value="">Any</option>
+                          <option value="">{t.any}</option>
                           {seasons.map(s => (
                             <option key={s} value={s}>
                               {s}
@@ -808,7 +1021,7 @@ export function NewMemoryForm() {
                       </div>
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Month</span>
+                      <span className={labelEyebrow}>{t.month}</span>
                       <div className="relative">
                         <select
                           value={monthIndex === null ? "" : String(monthIndex)}
@@ -818,8 +1031,8 @@ export function NewMemoryForm() {
                           }}
                           className={cn(control, "appearance-none pr-10")}
                         >
-                          <option value="">Any</option>
-                          {MONTH_INDEX.map((name, i) => (
+                          <option value="">{t.any}</option>
+                          {monthLabels.map((name, i) => (
                             <option key={name} value={String(i)}>
                               {name}
                             </option>
@@ -835,7 +1048,7 @@ export function NewMemoryForm() {
                       ref={gamePanelRef}
                       className="space-y-1.5 sm:col-span-2"
                     >
-                      <span className={labelEyebrow}>Game</span>
+                      <span className={labelEyebrow}>{t.game}</span>
                       <div className="relative">
                         <button
                           type="button"
@@ -855,8 +1068,8 @@ export function NewMemoryForm() {
                             }
                           >
                             {selected
-                              ? shortGameLabel(selected)
-                              : "Choose a fixture"}
+                              ? shortGameLabel(selected, lang)
+                              : t.chooseFixture}
                           </span>
                           <ChevronDown
                             className={cn(
@@ -873,11 +1086,11 @@ export function NewMemoryForm() {
                           >
                             {loading ? (
                               <li className="px-3 py-2 text-xs text-white/45">
-                                Searching…
+                                {t.searching}
                               </li>
                             ) : filteredMatches.length === 0 ? (
                               <li className="px-3 py-2 text-xs text-white/45">
-                                No synced match for this filter yet.
+                                {t.noMatchYet}
                               </li>
                             ) : (
                               filteredMatches.map(m => {
@@ -902,13 +1115,13 @@ export function NewMemoryForm() {
                                       <div className="text-white">
                                         {m.team1Name}{" "}
                                         <span className="font-normal text-white/50">
-                                          {scoreLine(m)}
+                                          {scoreLine(m, lang)}
                                         </span>{" "}
                                         {m.team2Name}
                                       </div>
                                       <div className="mt-0.5 text-[11px] text-white/45">
-                                        {formatKickoff(m.playAt)} ·{" "}
-                                        {competitionLabel(m.competition)} ·{" "}
+                                        {formatKickoff(m.playAt, lang)} ·{" "}
+                                        {competitionLabel(m.competition, lang)} ·{" "}
                                         {m.seasonLabel}
                                         {m.roundTitle ? ` · ${m.roundTitle}` : ""}
                                       </div>
@@ -927,20 +1140,20 @@ export function NewMemoryForm() {
 
               {category === "stadium_tour" ? (
                 <section className="space-y-4">
-                  <h2 className={labelEyebrow}>{categoryTitle(category)}</h2>
+                  <h2 className={sectionEyebrow}>{categoryTitle(category, lang)}</h2>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="space-y-1.5 sm:col-span-2">
-                      <span className={labelEyebrow}>Stadium</span>
+                      <span className={labelEyebrow}>{t.stadium}</span>
                       <input
                         type="text"
                         value={q}
                         onChange={e => setQ(e.target.value)}
-                        placeholder="e.g. Parc des Princes, Allianz Arena"
+                        placeholder={t.stadiumPlaceholder}
                         className={control}
                       />
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Month</span>
+                      <span className={labelEyebrow}>{t.month}</span>
                       <div className="relative">
                         <select
                           value={monthIndex === null ? "" : String(monthIndex)}
@@ -950,8 +1163,8 @@ export function NewMemoryForm() {
                           }}
                           className={cn(control, "appearance-none pr-10")}
                         >
-                          <option value="">Any</option>
-                          {MONTH_INDEX.map((name, i) => (
+                          <option value="">{t.any}</option>
+                          {monthLabels.map((name, i) => (
                             <option key={name} value={String(i)}>
                               {name}
                             </option>
@@ -964,10 +1177,10 @@ export function NewMemoryForm() {
                       </div>
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Companions</span>
+                      <span className={labelEyebrow}>{t.companions}</span>
                       <input
                         type="text"
-                        placeholder="Who came with you?"
+                        placeholder={t.companionsPlaceholder}
                         className={control}
                       />
                     </label>
@@ -977,47 +1190,56 @@ export function NewMemoryForm() {
 
               {category === "fitness" ? (
                 <section className="space-y-4">
-                  <h2 className={labelEyebrow}>{categoryTitle(category)}</h2>
+                  <h2 className={sectionEyebrow}>{categoryTitle(category, lang)}</h2>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Discipline</span>
+                      <span className={labelEyebrow}>{t.discipline}</span>
                       <input
                         type="text"
                         value={q}
                         onChange={e => setQ(e.target.value)}
-                        placeholder="Run, gym session, yoga, hike…"
+                        placeholder={t.disciplinePlaceholder}
                         className={control}
                       />
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>Month</span>
-                      <div className="relative">
-                        <select
-                          value={monthIndex === null ? "" : String(monthIndex)}
-                          onChange={e => {
-                            const v = e.target.value;
-                            setMonthIndex(v === "" ? null : Number(v));
-                          }}
-                          className={cn(control, "appearance-none pr-10")}
-                        >
-                          <option value="">Any</option>
-                          {MONTH_INDEX.map((name, i) => (
-                            <option key={name} value={String(i)}>
-                              {name}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40"
-                          aria-hidden
-                        />
-                      </div>
+                      <span className={labelEyebrow}>{t.date}</span>
+                      <input
+                        type="date"
+                        value={fitnessDate}
+                        onChange={e => setFitnessDate(e.target.value)}
+                        className={cn(control, "[color-scheme:dark]")}
+                      />
                     </label>
-                    <label className="space-y-1.5 sm:col-span-2">
-                      <span className={labelEyebrow}>Workout or event name</span>
+                    <label className="space-y-1.5">
+                      <span className={labelEyebrow}>{t.city}</span>
                       <input
                         type="text"
-                        placeholder="Morning marathon, boxing class, etc."
+                        value={fitnessCity}
+                        onChange={e => setFitnessCity(e.target.value)}
+                        placeholder={t.cityPlaceholder}
+                        autoComplete="address-level2"
+                        className={control}
+                      />
+                    </label>
+                    <label className="space-y-1.5">
+                      <span className={labelEyebrow}>{t.country}</span>
+                      <input
+                        type="text"
+                        value={fitnessCountry}
+                        onChange={e => setFitnessCountry(e.target.value)}
+                        placeholder={t.countryPlaceholder}
+                        autoComplete="country-name"
+                        className={control}
+                      />
+                    </label>
+                    <label className="space-y-1.5 sm:col-span-2">
+                      <span className={labelEyebrow}>{t.workoutName}</span>
+                      <input
+                        type="text"
+                        value={fitnessEventName}
+                        onChange={e => setFitnessEventName(e.target.value)}
+                        placeholder={t.workoutPlaceholder}
                         className={control}
                       />
                     </label>
@@ -1034,159 +1256,12 @@ export function NewMemoryForm() {
 
             <aside className="flex min-w-0 self-start flex-col gap-6 lg:border-l lg:border-white/10 lg:pl-10">
               <section className="space-y-4">
-                <h2 className={sectionEyebrow}>Shots</h2>
-                <p className="text-xs leading-relaxed text-white/50">
-                  Add up to four previews.
-                </p>
-                {hasBusyPhotoUploads ? (
-                  <p className="text-[11px] leading-relaxed text-white/42">
-                    Photos are still processing. Share unlocks once every selected
-                    photo is ready.
-                  </p>
-                ) : null}
-                {hasErroredPhotoUploads ? (
-                  <p className="text-[11px] leading-relaxed text-red-200/80">
-                    One or more photos failed. Retry them or remove them before
-                    publishing.
-                  </p>
-                ) : null}
-                <div className="grid grid-cols-2 gap-3">
-                  {photoUploads.map((upload, i) => {
-                    const slot = upload.state;
-                    const isUploadingState =
-                      slot.status === "compressing" || slot.status === "uploading";
-                    const isProcessingState = slot.status === "processing";
-                    const isReadyState = slot.status === "ready";
-                    const displaySrc =
-                      slot.status === "ready"
-                        ? slot.mediumUrl ?? slot.smallUrl ?? slot.thumbUrl ?? slot.previewUrl
-                        : slot.previewUrl;
-                    const srcSet = [slot.smallUrl ? `${slot.smallUrl} 600w` : null, slot.mediumUrl ? `${slot.mediumUrl} 1200w` : null]
-                      .filter(Boolean)
-                      .join(", ");
-
-                    return (
-                      <div
-                        key={i}
-                        className="group relative aspect-square overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-inner"
-                      >
-                        <input
-                          ref={el => {
-                            fileInputs.current[i] = el;
-                          }}
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={e => {
-                            const f = e.target.files?.[0];
-                            if (f) {
-                              void upload.upload(f);
-                            } else {
-                              upload.reset();
-                            }
-                            e.target.value = "";
-                          }}
-                        />
-
-                        {slot.status === "idle" ? (
-                          <button
-                            type="button"
-                            onClick={() => fileInputs.current[i]?.click()}
-                            className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-white/35 transition-colors hover:text-white/55"
-                          >
-                            <span className="text-lg font-light leading-none text-white/25">
-                              +
-                            </span>
-                            Add
-                          </button>
-                        ) : (
-                          <>
-                            {displaySrc ? (
-                              // eslint-disable-next-line @next/next/no-img-element -- preview / uploaded media
-                              <img
-                                src={displaySrc}
-                                srcSet={srcSet || undefined}
-                                sizes="(max-width: 768px) 50vw, 25vw"
-                                alt=""
-                                className="h-full w-full object-cover"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="h-full w-full bg-white/[0.04]" />
-                            )}
-
-                            {isUploadingState ? (
-                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-3">
-                                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/78">
-                                  {slot.status === "compressing"
-                                    ? "Compressing"
-                                    : "Uploading"}
-                                </p>
-                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                                  <div
-                                    className="h-full rounded-full bg-white/75 transition-[width] duration-200"
-                                    style={{
-                                      width: `${slot.status === "compressing" ? 18 : slot.progress}%`,
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            ) : null}
-
-                            {isProcessingState ? (
-                              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/38 px-4 text-center backdrop-blur-[2px]">
-                                <div className="h-12 w-12 rounded-full border border-white/10 bg-white/[0.05] animate-pulse" />
-                                <div className="space-y-1">
-                                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/78">
-                                    Processing
-                                  </p>
-                                  <p className="text-[11px] leading-relaxed text-white/52">
-                                    Preparing responsive variants for the feed.
-                                  </p>
-                                </div>
-                              </div>
-                            ) : null}
-
-                            {slot.status === "error" ? (
-                              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-4 text-center backdrop-blur-sm">
-                                <p className="text-[11px] leading-relaxed text-red-100/90">
-                                  {slot.error ?? "Photo upload failed."}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => void upload.retry()}
-                                  className="rounded-full border border-white/18 bg-white/10 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/15"
-                                >
-                                  Retry
-                                </button>
-                              </div>
-                            ) : null}
-
-                            {isReadyState ? (
-                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3">
-                                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-100/90">
-                                  Ready
-                                </p>
-                                <p className="mt-1 text-[11px] leading-relaxed text-white/62">
-                                  This photo will appear on the memory card after sharing.
-                                </p>
-                              </div>
-                            ) : null}
-
-                            <button
-                              type="button"
-                              onClick={() => upload.reset()}
-                              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
-                              aria-label={`Remove photo ${i + 1}`}
-                            >
-                              <X className="h-3.5 w-3.5" strokeWidth={2.5} />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                <h2 className={sectionEyebrow}>{t.shots}</h2>
+                <PhotoUploadGrid
+                  lang={lang}
+                  resetKey={photoGridResetKey}
+                  onStateChange={setPhotoGridState}
+                />
               </section>
             </aside>
 
@@ -1194,17 +1269,16 @@ export function NewMemoryForm() {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <label className="block space-y-1.5" htmlFor="memory-desc">
                   <span className={sectionEyebrow}>
-                    Few words to describe this magic moment
+                    {t.wordsTitle}
                   </span>
                   <span className="block max-w-3xl text-sm leading-relaxed text-white/58">
-                    Capture the atmosphere, the key moment, and why this memory
-                    deserves a place in your archive.
+                    {t.wordsHelp}
                   </span>
                 </label>
 
                 <div className="space-y-1 lg:min-w-[11.5rem] lg:text-right">
                   <span id="memory-rating-label" className={sectionEyebrow}>
-                    Stars
+                    {t.stars}
                   </span>
                   <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                     <div
@@ -1223,7 +1297,7 @@ export function NewMemoryForm() {
                             type="button"
                             role="radio"
                             aria-checked={selected}
-                            aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
+                            aria-label={`${value} ${value === 1 ? t.star : t.starsPlural}`}
                             onClick={() => setRating(String(value))}
                             onMouseEnter={() => setHoveredRating(value)}
                             onFocus={() => setHoveredRating(value)}
@@ -1254,7 +1328,7 @@ export function NewMemoryForm() {
                 rows={7}
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                placeholder="<Words that last forever>"
+                placeholder={t.wordsPlaceholder}
                 className={cn(
                   control,
                   "min-h-[14rem] resize-y font-sans leading-relaxed md:min-h-[16rem]",
@@ -1269,33 +1343,24 @@ export function NewMemoryForm() {
               onClick={persistDraft}
               className="text-xs text-white/45 underline decoration-white/30 underline-offset-[6px] transition-colors hover:text-white/80"
             >
-              Save draft
+              {t.saveDraft}
             </button>
             <button
               type="submit"
               disabled={
                 submitting ||
-                hasBusyPhotoUploads ||
-                hasErroredPhotoUploads ||
-                (category === "gameday" && !selected) ||
-                category !== "gameday"
+                photoGridState.hasBusy ||
+                photoGridState.hasErrored ||
+                !canShareCurrentCategory
               }
               className="rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-[#1b3022] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]"
             >
-              {submitting ? "Sharing…" : "Share"}
+              {submitting ? t.shareBusy : t.share}
             </button>
           </div>
         </form>
       </div>
 
-      <p className="relative z-10 mt-8 text-xs text-white/45">
-        <Link
-          href="/memories"
-          className="underline underline-offset-4 decoration-white/30 transition-colors hover:text-white/80"
-        >
-          ← Memories
-        </Link>
-      </p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { SidebarAuth } from "./sidebar-auth";
 import { SortMemoriesSidebar } from "./sort-memories-sidebar";
 
 type Props = {
@@ -59,6 +60,10 @@ export function AiguilleSidebar({
     team: lang === "fr" ? "<VOS DERNIERS MATCHS FOOT>" : "<YOUR LAST FOOTBALL GAMES>",
     stadiums: lang === "fr" ? "<STADES VISITES>" : "<STADIUMS YOU VISITED>",
     about: lang === "fr" ? "A propos" : "About",
+    slogan:
+      lang === "fr"
+        ? "Les plus grandes victoires, pour toujours"
+        : "The greatest victories, forever",
   };
 
   const activeSections = sectionOrder.filter(section => {
@@ -75,7 +80,7 @@ export function AiguilleSidebar({
           </p>
           <p className="mt-2 text-[11px] leading-relaxed text-white/70 md:text-xs">
             <span className="text-white/45">&lt;</span>
-            The greatest victories, forever
+            {t.slogan}
             <span className="text-white/45">&gt;</span>
           </p>
         </Link>
@@ -122,7 +127,7 @@ export function AiguilleSidebar({
       </nav>
 
       <footer className="mt-10 shrink-0 border-t border-white/[0.06] pt-8 text-[10px] uppercase tracking-[0.2em] text-white/50">
-        <div className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
             href={buildHref(path, params, "lang", "en")}
             className={lang === "en" ? "text-white/95" : "hover:text-white/90"}
@@ -135,9 +140,13 @@ export function AiguilleSidebar({
           >
             FR
           </Link>
-          <Link href="/memories/about" className="hover:text-white/90">
+          <Link href={buildHref("/memories/about", params, "lang", lang)} className="hover:text-white/90">
             {t.about}
           </Link>
+          <span className="text-white/30" aria-hidden>
+            ·
+          </span>
+          <SidebarAuth />
         </div>
       </footer>
     </aside>

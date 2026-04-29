@@ -55,6 +55,8 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
   const pathname = usePathname();
   const sp = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [availableTeams, setAvailableTeams] = useState(footballTeams);
+  const [availableStadiums, setAvailableStadiums] = useState(stadiums);
 
   const lang = sp.get("lang") === "fr" ? "fr" : "en";
   const teamsSelected = useMemo(() => sp.getAll("team").map(t => t.trim()).filter(Boolean), [sp]);
@@ -70,6 +72,14 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
 
   const spKey = sp.toString();
   useEffect(() => {
+    setAvailableTeams(footballTeams);
+  }, [footballTeams]);
+
+  useEffect(() => {
+    setAvailableStadiums(stadiums);
+  }, [stadiums]);
+
+  useEffect(() => {
     const n = new URLSearchParams(spKey);
     if (n.get("sortMemories") !== "1") return;
     n.delete("sortMemories");
@@ -77,6 +87,32 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
     const s = n.toString();
     router.replace(s ? `${base}?${s}` : base);
   }, [pathname, router, spKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = spKey ? `?${spKey}` : "";
+
+    fetch(`/api/sidebar-options${query}`, {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then(async response => {
+        if (!response.ok) throw new Error(`sidebar-options ${response.status}`);
+        return response.json() as Promise<{
+          footballTeams?: string[];
+          stadiums?: string[];
+        }>;
+      })
+      .then(data => {
+        setAvailableTeams(data.footballTeams ?? []);
+        setAvailableStadiums(data.stadiums ?? []);
+      })
+      .catch(error => {
+        if ((error as Error).name === "AbortError") return;
+      });
+
+    return () => controller.abort();
+  }, [spKey]);
 
   const push = useCallback(
     (updates: Record<string, ParamValue>) => {
@@ -86,19 +122,19 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
   );
 
   const teamItems = useMemo(() => {
-    const set = new Set<string>(footballTeams);
+    const set = new Set<string>(availableTeams);
     for (const t of teamsSelected) set.add(t);
     return [...set].sort((a, b) => a.localeCompare(b));
-  }, [footballTeams, teamsSelected]);
+  }, [availableTeams, teamsSelected]);
 
   const stadiumItems = useMemo(() => {
-    const set = new Set<string>(stadiums);
+    const set = new Set<string>(availableStadiums);
     for (const s of stadiumsSelected) set.add(s);
     return [...set].sort((a, b) => a.localeCompare(b));
-  }, [stadiums, stadiumsSelected]);
+  }, [availableStadiums, stadiumsSelected]);
 
   const t = {
-    filter: "Sort",
+    filter: lang === "fr" ? "Trier" : "Sort",
     team: lang === "fr" ? "Équipe" : "Team",
     stadium: lang === "fr" ? "Stade" : "Stadium",
     teamPh: lang === "fr" ? "Rechercher…" : "Search…",

@@ -1,25 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { auth } from "@/auth";
+import { MemoryDetailActions } from "@/components/aiguille/memory-detail-actions";
 import { LocalSetupHint } from "@/components/aiguille/local-setup-hint";
 import { MemoryMediaCarousel } from "@/components/aiguille/memory-media-carousel";
 import { RatingStars } from "@/components/aiguille/rating-stars";
+import { findHomeClubStadium } from "@/lib/football/club-stadiums";
 import { isDatabaseConfigured } from "@/lib/is-database-configured";
+import { getMemoriesLang, memoriesLocale } from "@/lib/memories/lang";
+import {
+  memoryHeaderMeta,
+  memoryHeadline,
+  memoryLocationLabel,
+  memorySecondaryLine,
+} from "@/lib/memories/presentation";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
-
-function competitionLabel(c: "LIGUE_1" | "CHAMPIONS_LEAGUE") {
-  return c === "LIGUE_1" ? "Ligue 1" : "Champions League";
-}
-
-function formatKickoff(iso: Date) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-    iso,
-  );
-}
 
 function profileMonogram(value: string) {
   const cleaned = value.replace(/^@/, "").trim();
@@ -30,8 +30,45 @@ function profileMonogram(value: string) {
   return cleaned.slice(0, 2).toUpperCase();
 }
 
-function memoryCountLabel(count: number) {
-  return `${count} ${count === 1 ? "memory" : "memories"}`;
+function formatPublishedAt(value: Date, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+  }).format(value);
+}
+
+function AuthorAvatar({
+  name,
+  imageUrl,
+  className,
+}: {
+  name: string;
+  imageUrl: string | null;
+  className: string;
+}) {
+  if (imageUrl) {
+    return (
+      <span
+        className={`inline-flex shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03] ${className}`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl}
+          alt={name}
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] font-ticker font-bold uppercase tracking-[0.14em] text-white ${className}`}
+      aria-hidden
+    >
+      {profileMonogram(name)}
+    </span>
+  );
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -42,33 +79,45 @@ export async function generateMetadata({ params }: Props) {
   const memory = await prisma.memory.findUnique({
     where: { id },
     include: {
-      match: {
-        select: { team1Name: true, team2Name: true },
-      },
+      match: true,
     },
   });
   if (!memory) return { title: "Memory" };
   return {
-    title: `${memory.match.team1Name} vs ${memory.match.team2Name}`,
+    title:
+      memory.category === "GAMEDAY" && memory.match
+        ? `${memory.match.team1Name} vs ${memory.match.team2Name}`
+        : memory.title ?? memory.locationName ?? memory.subtitle ?? "Memory",
   };
 }
 
-export default async function MemoryDetailPage({ params }: Props) {
+export default async function MemoryDetailPage({
+  params,
+  searchParams,
+}: Props & { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const resolvedSearchParams = await searchParams;
+  const lang = getMemoriesLang(resolvedSearchParams);
+  const locale = memoriesLocale(lang);
+  const t = {
+    fallbackTitle: lang === "fr" ? "Souvenir" : "Memory",
+    back: lang === "fr" ? "Souvenirs" : "Memories",
+  };
   if (!isDatabaseConfigured()) {
     return (
       <div className="space-y-6">
         <LocalSetupHint />
         <Link
-          href="/memories"
+          href={lang === "fr" ? "/memories?lang=fr" : "/memories"}
           className="text-xs uppercase tracking-[0.2em] text-white/50 hover:text-white/80"
         >
-          ← Memories
+          ← {t.back}
         </Link>
       </div>
     );
   }
 
   const { id } = await params;
+  const session = await auth();
   const memory = await prisma.memory.findUnique({
     where: { id },
     include: {
@@ -87,10 +136,14 @@ export default async function MemoryDetailPage({ params }: Props) {
       },
       profile: {
         select: {
+          id: true,
           handle: true,
           displayName: true,
-          bio: true,
-          _count: { select: { memories: true } },
+          user: {
+            select: {
+              image: true,
+            },
+          },
         },
       },
     },
@@ -98,112 +151,150 @@ export default async function MemoryDetailPage({ params }: Props) {
 
   if (!memory) notFound();
 
-  const m = memory.match;
-  const score =
-    m.score1 != null && m.score2 != null
-      ? `${m.score1}–${m.score2}`
-      : "vs";
   const authorName = memory.profile.displayName ?? `@${memory.profile.handle}`;
   const authorHandle = `@${memory.profile.handle}`;
-  const detailCards = [
-    { label: "Competition", value: competitionLabel(m.competition) },
-    { label: "Season", value: m.seasonLabel },
-    { label: "Played", value: formatKickoff(m.playAt) },
-    { label: m.roundTitle ? "Round" : "Result", value: m.roundTitle ?? score },
-  ];
+  const authorHref =
+    lang === "fr"
+      ? `/profiles/${memory.profile.handle}?lang=fr`
+      : `/profiles/${memory.profile.handle}`;
+  const authorImage = memory.profile.user.image ?? null;
+  const headline = memoryHeadline(memory, lang);
+  const headerMeta = memoryHeaderMeta(memory, lang);
+  const secondaryLine = memorySecondaryLine(memory, lang);
+  const locationLine = memoryLocationLabel(memory);
+  const stadiumLine =
+    memory.category === "GAMEDAY" && memory.match
+      ? memory.match.venue?.trim() ??
+        findHomeClubStadium({
+          competition: memory.match.competition,
+          teamName: memory.match.team1Name,
+        })
+      : null;
+  const publishedAtLabel = formatPublishedAt(memory.createdAt, locale);
+  const shareTitle = headline;
+  const viewerProfile =
+    session?.user?.id
+      ? await prisma.profile.findUnique({
+          where: { userId: session.user.id },
+          select: { id: true },
+        })
+      : null;
+  const canEdit = viewerProfile?.id === memory.profile.id;
+  const viewerLike = viewerProfile
+    ? await prisma.memoryLike.findUnique({
+        where: {
+          profileId_memoryId: {
+            profileId: viewerProfile.id,
+            memoryId: memory.id,
+          },
+        },
+        select: { id: true },
+      })
+    : null;
+  const headlineContent =
+    memory.category === "GAMEDAY" && memory.match && memory.match.score1 != null && memory.match.score2 != null ? (
+      <>
+        {memory.match.team1Name} <span className="tabular-nums">{memory.match.score1}</span>
+        <span className="mx-[0.18em] align-[0.05em] text-[0.68em] text-white/80">–</span>
+        <span className="tabular-nums">{memory.match.score2}</span> {memory.match.team2Name}
+      </>
+    ) : (
+      headline
+    );
 
   return (
     <article className="max-w-5xl space-y-8 text-sm">
-      <header className="space-y-5">
+      <header className="space-y-4">
         <div>
           <Link
-            href="/memories"
-            className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/68 transition-colors hover:border-white/18 hover:text-white"
+            href={lang === "fr" ? "/memories?lang=fr" : "/memories"}
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/68 transition-colors hover:border-white/14 hover:bg-white/[0.04] hover:text-white"
           >
             <span aria-hidden>←</span>
-            <span>Memories</span>
+            <span>{t.back}</span>
           </Link>
         </div>
-        <p className="text-[10px] uppercase tracking-[0.25em] text-white/45">
-          {formatKickoff(m.playAt)} · {competitionLabel(m.competition)} ·{" "}
-          {m.seasonLabel}
-        </p>
+        {headerMeta ? (
+          <p className="text-[10px] uppercase tracking-[0.25em] text-white/45">
+            {headerMeta}
+          </p>
+        ) : null}
         <h1 className="font-ticker text-[clamp(2.1rem,4vw,3.65rem)] font-bold leading-[0.95] tracking-tight text-white">
-          {m.team1Name} {score} {m.team2Name}
+          {headlineContent}
         </h1>
+        {stadiumLine ? (
+          <p className="text-[10px] uppercase tracking-[0.25em] text-white/45">
+            {stadiumLine}
+          </p>
+        ) : null}
+        {secondaryLine ? (
+          <p className="max-w-2xl text-sm leading-relaxed text-white/60">
+            {secondaryLine}
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-3">
-          <RatingStars rating={memory.rating} />
-          <span className="text-white/20">·</span>
           <Link
-            href={`/profiles/${memory.profile.handle}`}
-            className="text-sm text-white/75 underline underline-offset-4 decoration-white/20 transition-colors hover:text-white"
+            href={authorHref}
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm text-white/78 transition-colors hover:border-white/14 hover:bg-white/[0.04] hover:text-white"
           >
-            {authorHandle}
+            <AuthorAvatar
+              name={authorName}
+              imageUrl={authorImage}
+              className="h-8 w-8 text-[10px]"
+            />
+            <span>{authorHandle}</span>
           </Link>
+          <RatingStars rating={memory.rating} size="compact" />
         </div>
       </header>
 
       {memory.media.length > 0 ? <MemoryMediaCarousel media={memory.media} /> : null}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.95fr)]">
-        <section className="rounded-[30px] border border-white/12 bg-white/[0.04] p-6 backdrop-blur-md md:p-7">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">
-            Description
-          </p>
-          <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-white/85 md:text-[1.02rem]">
-            {memory.description}
-          </p>
-        </section>
-
-        <Link
-          href={`/profiles/${memory.profile.handle}`}
-          className="group block rounded-[28px] border border-white/12 bg-white/[0.04] p-5 backdrop-blur-md transition-[border-color,background-color,transform] duration-300 hover:border-white/20 hover:bg-white/[0.06] hover:translate-y-[-1px]"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] font-ticker text-sm font-bold uppercase tracking-[0.14em] text-white">
-                {profileMonogram(authorName)}
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">
-                  Profile
-                </p>
-                <p className="mt-2 font-ticker text-xl font-bold leading-none tracking-tight text-white">
-                  {authorName}
-                </p>
-                <p className="mt-1 text-sm text-white/58">
-                  {authorHandle} · {memoryCountLabel(memory.profile._count.memories)}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-white/70">
-                  {memory.profile.bio?.trim()
-                    ? memory.profile.bio
-                    : "Open this profile to browse every memory published by this supporter."}
-                </p>
-              </div>
+      <section
+        id="memory-description"
+        className="rounded-[30px] border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md md:p-6"
+      >
+        <MemoryDetailActions
+          memoryId={memory.id}
+          shareTitle={shareTitle}
+          commentHref="#memory-description"
+          authorHandle={authorHandle}
+          canEdit={canEdit}
+          description={memory.description}
+          media={memory.media}
+          initialLiked={Boolean(viewerLike)}
+          initialLikeCount={memory.likeCount}
+        />
+        <div className="mt-5 h-px bg-white/10" />
+        <div className="mt-5 flex items-start gap-3 md:gap-4">
+          <Link href={authorHref} className="shrink-0 transition-opacity hover:opacity-90">
+            <AuthorAvatar
+              name={authorName}
+              imageUrl={authorImage}
+              className="h-11 w-11 text-sm"
+            />
+          </Link>
+          <div className="min-w-0 flex-1 pt-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Link
+                href={authorHref}
+                className="inline-flex items-center text-sm font-semibold leading-none text-white transition-colors hover:text-white/75"
+              >
+                {authorHandle}
+              </Link>
+              <span className="text-xs uppercase tracking-[0.16em] text-white/42">
+                {publishedAtLabel}
+              </span>
             </div>
-            <span className="mt-1 text-[11px] uppercase tracking-[0.18em] text-white/45 transition-colors group-hover:text-white/80">
-              Open
-            </span>
+            {locationLine && !secondaryLine ? (
+              <span className="text-sm text-white/48">{locationLine}</span>
+            ) : null}
+            <p className="mt-2 whitespace-pre-wrap text-base leading-relaxed text-white/85 md:text-[1.02rem]">
+              {memory.description}
+            </p>
           </div>
-        </Link>
-
-        <section className="grid gap-3 sm:grid-cols-2 xl:col-span-2">
-          {detailCards.map(card => (
-            <div
-              key={card.label}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm"
-            >
-              <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">
-                {card.label}
-              </p>
-              <p className="mt-2 font-ticker text-sm font-bold leading-tight text-white md:text-base">
-                {card.value}
-              </p>
-            </div>
-          ))}
-        </section>
-      </div>
-
+        </div>
+      </section>
     </article>
   );
 }

@@ -1,0 +1,2334 @@
+[
+  {
+    "club": "Paris Saint-Germain",
+    "stadium": "Parc des Princes",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Paris Saint-Germain",
+      "PSG",
+      "Les Parisiens",
+      "Le Club de la Capitale"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Olympique de Marseille",
+    "stadium": "Orange Vélodrome",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Olympique de Marseille",
+      "OM",
+      "Les Phocéens",
+      "Les Marseillais"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Olympique Lyonnais",
+    "stadium": "Groupama Stadium",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Olympique Lyonnais",
+      "OL",
+      "Les Gones",
+      "Les Rhodaniens"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "AS Monaco",
+    "stadium": "Stade Louis-II",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "AS Monaco",
+      "ASM",
+      "Les Monégasques",
+      "Le Rocher"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "LOSC Lille",
+    "stadium": "Stade Pierre-Mauroy (Decathlon Arena)",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "LOSC Lille",
+      "LOSC",
+      "Les Dogues"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Stade Rennais FC",
+    "stadium": "Roazhon Park",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Stade Rennais FC",
+      "SRFC",
+      "Les Rouge et Noir",
+      "Les Bretons"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "RC Lens",
+    "stadium": "Stade Bollaert-Delelis",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "RC Lens",
+      "RCL",
+      "Les Sang et Or",
+      "Les Mineurs"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "OGC Nice",
+    "stadium": "Allianz Riviera",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "OGC Nice",
+      "OGCN",
+      "Les Aiglons",
+      "Les Niçois"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Montpellier HSC",
+    "stadium": "Stade de la Mosson",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Montpellier HSC",
+      "MHSC",
+      "La Paillade",
+      "Les Héraultais"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Stade de Reims",
+    "stadium": "Stade Auguste-Delaune",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Stade de Reims",
+      "SDR",
+      "Les Rouges et Blancs",
+      "Les Champenois"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "FC Nantes",
+    "stadium": "Stade de la Beaujoire – Louis Fonteneau",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Nantes",
+      "FCN",
+      "Les Canaris",
+      "Les Jaunes et Verts"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "RC Strasbourg Alsace",
+    "stadium": "Stade de la Meinau",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "RC Strasbourg Alsace",
+      "RCSA",
+      "Le Racing",
+      "Les Alsaciens"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Girondins de Bordeaux",
+    "stadium": "Stade Matmut Atlantique",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Girondins de Bordeaux",
+      "FCGB",
+      "Les Girondins",
+      "Les Marine et Blanc"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Toulouse FC",
+    "stadium": "Stadium de Toulouse",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Toulouse FC",
+      "TFC",
+      "Les Violets",
+      "Les Pitchouns"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Clermont Foot 63",
+    "stadium": "Stade Gabriel-Montpied",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Clermont Foot 63",
+      "CF63",
+      "Les Lanciers",
+      "Les Auvergnats"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Angers SCO",
+    "stadium": "Stade Raymond-Kopa",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Angers SCO",
+      "SCO",
+      "Les Angevins"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "FC Metz",
+    "stadium": "Stade Saint-Symphorien",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Metz",
+      "Les Grenats",
+      "Les Messins"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "ES Troyes AC",
+    "stadium": "Stade de l'Aube",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "ES Troyes AC",
+      "ESTAC",
+      "Les Aubois"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "AS Saint-Étienne",
+    "stadium": "Stade Geoffroy-Guichard",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "AS Saint-Étienne",
+      "ASSE",
+      "Les Verts",
+      "Les Stéphanois"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Dijon FCO",
+    "stadium": "Stade Gaston-Gérard",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Dijon FCO",
+      "DFCO",
+      "Les Rouges",
+      "Les Dijonnais"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "FC Lorient",
+    "stadium": "Stade du Moustoir",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Lorient",
+      "FCL",
+      "Les Merlus"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Stade Brestois 29",
+    "stadium": "Stade Francis-Le Blé",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Stade Brestois 29",
+      "SB29",
+      "Les Pirates",
+      "Les Brestois"
+    ],
+    "competitions": [
+      "LIGUE_1",
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Nîmes Olympique",
+    "stadium": "Stade des Costières",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Nîmes Olympique",
+      "NO",
+      "Les Crocos",
+      "Les Gardois"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "AJ Auxerre",
+    "stadium": "Stade Abbé-Deschamps",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "AJ Auxerre",
+      "AJA",
+      "Les Abbés",
+      "Les Bourguignons"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "AC Ajaccio",
+    "stadium": "Stade François-Coty",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "AC Ajaccio",
+      "ACA",
+      "Les Insulaires",
+      "Les Ajacciens"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Le Havre AC",
+    "stadium": "Stade Océane",
+    "sourceLeague": "Ligue 1",
+    "countryOrLeague": null,
+    "aliases": [
+      "Le Havre AC",
+      "HAC",
+      "Les Ciel et Marine",
+      "Les Havrais"
+    ],
+    "competitions": [
+      "LIGUE_1"
+    ]
+  },
+  {
+    "club": "Real Madrid CF",
+    "stadium": "Estadio Santiago Bernabéu",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Real Madrid CF",
+      "RM",
+      "Los Blancos",
+      "Los Merengues",
+      "La Casa Blanca"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Barcelona",
+    "stadium": "Estadi Olímpic Lluís Companys (en travaux, ex-Camp Nou)",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Barcelona",
+      "Barça",
+      "Els Blaugrana",
+      "El Més Gran"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Atlético de Madrid",
+    "stadium": "Estadio Cívitas Metropolitano",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Atlético de Madrid",
+      "ATM",
+      "Los Colchoneros",
+      "Los Rojiblancos"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Sevilla FC",
+    "stadium": "Estadio Ramón Sánchez-Pizjuán",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Sevilla FC",
+      "SFC",
+      "Los Nervionenses",
+      "El Gran Derbi"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Real Betis Balompié",
+    "stadium": "Estadio Benito Villamarín",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Real Betis Balompié",
+      "Real Betis",
+      "Los Verdiblancos",
+      "Los Béticos"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Real Sociedad",
+    "stadium": "Reale Arena (Estadio Anoeta)",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Real Sociedad",
+      "La Real",
+      "Los Txuri-urdin",
+      "Los Donostiarras"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Athletic Club",
+    "stadium": "Estadio San Mamés",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Athletic Club",
+      "Athletic de Bilbao",
+      "Los Leones",
+      "Los Rojiblancos"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Villarreal CF",
+    "stadium": "Estadio de la Cerámica",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Villarreal CF",
+      "El Submarino Amarillo",
+      "El Groguet"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Valencia CF",
+    "stadium": "Estadio Mestalla",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Valencia CF",
+      "Los Che",
+      "Los Murciélagos",
+      "El Centenari"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Celta de Vigo",
+    "stadium": "Estadio Abanca-Balaídos",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Celta de Vigo",
+      "RC Celta",
+      "Los Celestes",
+      "Los Gallegos"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "RCD Espanyol",
+    "stadium": "Estadio RCDE (Cornellà-El Prat)",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "RCD Espanyol",
+      "Pericos",
+      "Los Periquitos",
+      "Els Blanc-i-blaus"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Getafe CF",
+    "stadium": "Coliseum Alfonso Pérez",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Getafe CF",
+      "Los Azulones",
+      "El Getafe"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "CA Osasuna",
+    "stadium": "Estadio El Sadar",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "CA Osasuna",
+      "Los Rojillos",
+      "Los Navarros"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "UD Levante",
+    "stadium": "Estadio Ciudad de Valencia",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "UD Levante",
+      "Los Granoters",
+      "El Levante"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Cádiz CF",
+    "stadium": "Estadio Nuevo Mirandilla",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Cádiz CF",
+      "Los Gaditanos",
+      "Los Amarillos"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Elche CF",
+    "stadium": "Estadio Martínez Valero",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Elche CF",
+      "Los Franjiverdes",
+      "Els Il",
+      "licitans"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "SD Eibar",
+    "stadium": "Estadio Ipurua",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "SD Eibar",
+      "Los Armeros",
+      "Los Azulgranas"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "SD Huesca",
+    "stadium": "El Alcoraz",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "SD Huesca",
+      "Los Azulgranas",
+      "Los Oscenses"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Valladolid CF",
+    "stadium": "Estadio José Zorrilla",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Valladolid CF",
+      "El Pucela",
+      "Los Blanquivioletas"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Rayo Vallecano",
+    "stadium": "Campo de Fútbol de Vallecas",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Rayo Vallecano",
+      "Los Franjirrojos",
+      "Los Rayistas"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Mallorca RCD",
+    "stadium": "Visit Mallorca Estadi (Son Moix)",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Mallorca RCD",
+      "Los Bermellones",
+      "Los Mallorquines"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Granada CF",
+    "stadium": "Estadio Nuevo Los Cármenes",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Granada CF",
+      "Los Nazaríes",
+      "Los Rojiblancos"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Deportivo Alavés",
+    "stadium": "Estadio de Mendizorroza",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Deportivo Alavés",
+      "Glorioso",
+      "Los Babazorros"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "UD Almería",
+    "stadium": "Estadio de los Juegos Mediterráneos (Power Horse Stadium)",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "UD Almería",
+      "Los Rojiblancos",
+      "Los Indálicos"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Girona FC",
+    "stadium": "Estadio Municipal de Montilivi",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Girona FC",
+      "Els Gironins",
+      "Los Blanquirrojos"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Las Palmas UD",
+    "stadium": "Estadio Gran Canaria",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Las Palmas UD",
+      "Los Amarillos",
+      "Los Canarios"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Leganés CD",
+    "stadium": "Estadio Municipal de Butarque",
+    "sourceLeague": "La Liga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Leganés CD",
+      "Los Pepineros",
+      "El Lega"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "FC Internazionale Milano",
+    "stadium": "Stadio Giuseppe Meazza (San Siro)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Internazionale Milano",
+      "Inter Milan",
+      "La Beneamata",
+      "I Nerazzurri"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "AC Milan",
+    "stadium": "Stadio Giuseppe Meazza (San Siro)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "AC Milan",
+      "Rossoneri",
+      "Il Diavolo",
+      "La Madonnina"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Juventus FC",
+    "stadium": "Allianz Stadium (Juventus Stadium)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Juventus FC",
+      "La Juve",
+      "La Vecchia Signora",
+      "I Bianconeri"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "SSC Napoli",
+    "stadium": "Stadio Diego Armando Maradona",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "SSC Napoli",
+      "Gli Azzurri",
+      "I Partenopei",
+      "Il Ciuccio"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "AS Roma",
+    "stadium": "Stadio Olimpico",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "AS Roma",
+      "I Giallorossi",
+      "La Lupa",
+      "I Capitolini"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "SS Lazio",
+    "stadium": "Stadio Olimpico",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "SS Lazio",
+      "I Biancocelesti",
+      "Le Aquile",
+      "La Capitale"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Atalanta BC",
+    "stadium": "Gewiss Stadium (ex-Atleti Azzurri d'Italia)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Atalanta BC",
+      "La Dea",
+      "Gli Orobici",
+      "I Nerazzurri di Bergamo"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "ACF Fiorentina",
+    "stadium": "Stadio Artemio Franchi",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "ACF Fiorentina",
+      "La Viola",
+      "I Gigliati",
+      "La Vecchia Signora di Firenze"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Torino FC",
+    "stadium": "Stadio Olimpico Grande Torino",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Torino FC",
+      "Il Toro",
+      "Il Grande Torino",
+      "I Granata"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "UC Sampdoria",
+    "stadium": "Stadio Luigi Ferraris",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "UC Sampdoria",
+      "La Samp",
+      "I Blucerchiati"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Bologna FC 1909",
+    "stadium": "Stadio Renato Dall'Ara",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Bologna FC 1909",
+      "I Rossoblù",
+      "Il Grifone"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Udinese Calcio",
+    "stadium": "Stadio Friuli (Dacia Arena)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Udinese Calcio",
+      "I Bianconeri friulani",
+      "Le Zebrette"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Hellas Verona FC",
+    "stadium": "Stadio Marcantonio Bentegodi",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Hellas Verona FC",
+      "Il Bentegodi",
+      "I Gialloblu"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Genoa CFC",
+    "stadium": "Stadio Luigi Ferraris",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Genoa CFC",
+      "Il Grifone",
+      "I Rossoblu"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Cagliari Calcio",
+    "stadium": "Unipol Domus (Sardegna Arena)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Cagliari Calcio",
+      "I Rossoblù",
+      "Il Casteddu"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Spezia Calcio",
+    "stadium": "Stadio Alberto Picco",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Spezia Calcio",
+      "Aquilotti",
+      "I Bianconeri spezzini"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Benevento Calcio",
+    "stadium": "Stadio Ciro Vigorito",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Benevento Calcio",
+      "Le Streghe",
+      "I Giallorossi sanniti"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Crotone FC",
+    "stadium": "Stadio Ezio Scida",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Crotone FC",
+      "I Pitagorici",
+      "Gli Squali"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Empoli FC",
+    "stadium": "Stadio Carlo Castellani",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Empoli FC",
+      "Gli Azzurri",
+      "I Toscani"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Venezia FC",
+    "stadium": "Stadio Pier Luigi Penzo",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Venezia FC",
+      "I Lagunari",
+      "Gli Arancioneroverdi"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Salernitana US",
+    "stadium": "Stadio Arechi",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Salernitana US",
+      "I Granata campani",
+      "L'Arechi"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "AC Monza",
+    "stadium": "Stadio Brianteo (U-Power Stadium)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "AC Monza",
+      "I Biancorossi",
+      "Il Brianzolo"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "US Cremonese",
+    "stadium": "Stadio Giovanni Zini",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "US Cremonese",
+      "I Grigiorossi",
+      "Le Anguille"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "US Lecce",
+    "stadium": "Stadio Via del Mare (Ettore Giardiniero)",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "US Lecce",
+      "I Giallorossi",
+      "I Salentini"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Frosinone Calcio",
+    "stadium": "Stadio Benito Stirpe",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Frosinone Calcio",
+      "I Canarini",
+      "I Ciociari"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Como 1907",
+    "stadium": "Stadio Giuseppe Sinigaglia",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Como 1907",
+      "I Lariani",
+      "Gli Azzurri del Lago"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Parma Calcio 1913",
+    "stadium": "Stadio Ennio Tardini",
+    "sourceLeague": "Serie A",
+    "countryOrLeague": null,
+    "aliases": [
+      "Parma Calcio 1913",
+      "I Crociati",
+      "I Ducali"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Manchester City FC",
+    "stadium": "Etihad Stadium (City of Manchester Stadium)",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Manchester City FC",
+      "Man City",
+      "The Citizens",
+      "The Sky Blues"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Liverpool FC",
+    "stadium": "Anfield",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Liverpool FC",
+      "The Reds",
+      "The Merseysiders",
+      "Pool"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Chelsea FC",
+    "stadium": "Stamford Bridge",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Chelsea FC",
+      "The Blues",
+      "The Pensioners",
+      "CFC"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Arsenal FC",
+    "stadium": "Emirates Stadium",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Arsenal FC",
+      "The Gunners",
+      "The Gooners",
+      "The Reds and Whites"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Manchester United FC",
+    "stadium": "Old Trafford",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Manchester United FC",
+      "Man Utd",
+      "The Red Devils",
+      "The Theatre of Dreams"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Tottenham Hotspur FC",
+    "stadium": "Tottenham Hotspur Stadium",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Tottenham Hotspur FC",
+      "Spurs",
+      "The Lilywhites",
+      "The Cockerels"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "West Ham United FC",
+    "stadium": "London Stadium",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "West Ham United FC",
+      "The Hammers",
+      "The Irons",
+      "Claret and Blue Army"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Leicester City FC",
+    "stadium": "King Power Stadium",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Leicester City FC",
+      "The Foxes",
+      "The Blues",
+      "LCFC"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Everton FC",
+    "stadium": "Goodison Park / Everton Stadium (2024-25)",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Everton FC",
+      "The Toffees",
+      "The Blues",
+      "The School of Science"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Aston Villa FC",
+    "stadium": "Villa Park",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Aston Villa FC",
+      "The Villans",
+      "Villa",
+      "The Claret and Blues"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Leeds United FC",
+    "stadium": "Elland Road",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Leeds United FC",
+      "The Whites",
+      "The Peacocks",
+      "Marching On Together"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Newcastle United FC",
+    "stadium": "St. James' Park",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Newcastle United FC",
+      "The Magpies",
+      "The Toon",
+      "NUFC"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Wolverhampton Wanderers FC",
+    "stadium": "Molineux Stadium",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Wolverhampton Wanderers FC",
+      "Wolves",
+      "The Old Gold",
+      "Wanderers"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Crystal Palace FC",
+    "stadium": "Selhurst Park",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Crystal Palace FC",
+      "The Eagles",
+      "The Glaziers",
+      "Palace"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Southampton FC",
+    "stadium": "St. Mary's Stadium",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Southampton FC",
+      "The Saints",
+      "The Reds and Whites",
+      "Saints"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Brighton & Hove Albion FC",
+    "stadium": "Amex Stadium (Falmer Stadium)",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Brighton & Hove Albion FC",
+      "Brighton",
+      "The Seagulls",
+      "The Albion"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Burnley FC",
+    "stadium": "Turf Moor",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Burnley FC",
+      "The Clarets",
+      "The Turfites",
+      "BFC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Fulham FC",
+    "stadium": "Craven Cottage",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Fulham FC",
+      "The Cottagers",
+      "The Whites",
+      "FFC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "West Bromwich Albion FC",
+    "stadium": "The Hawthorns",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "West Bromwich Albion FC",
+      "West Brom",
+      "The Baggies",
+      "The Throstles"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Sheffield United FC",
+    "stadium": "Bramall Lane",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Sheffield United FC",
+      "The Blades",
+      "The Bramall Lane Boys"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Brentford FC",
+    "stadium": "Brentford Community Stadium (GTech Community Stadium)",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Brentford FC",
+      "The Bees",
+      "BFC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Norwich City FC",
+    "stadium": "Carrow Road",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Norwich City FC",
+      "The Canaries",
+      "The Citizens",
+      "NCFC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Watford FC",
+    "stadium": "Vicarage Road",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Watford FC",
+      "The Hornets",
+      "The Golden Boys",
+      "WFC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Nottingham Forest FC",
+    "stadium": "City Ground",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Nottingham Forest FC",
+      "Forest",
+      "The Reds",
+      "The Tricky Trees"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "AFC Bournemouth",
+    "stadium": "Vitality Stadium (Dean Court)",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "AFC Bournemouth",
+      "The Cherries",
+      "AFCB"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Luton Town FC",
+    "stadium": "Kenilworth Road",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Luton Town FC",
+      "The Hatters",
+      "LTFC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Sheffield Wednesday FC",
+    "stadium": "Hillsborough Stadium",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Sheffield Wednesday FC",
+      "The Owls",
+      "Wednesday"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Burnley FC (retour)",
+    "stadium": "Turf Moor",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Burnley FC (retour)",
+      "The Clarets"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Ipswich Town FC",
+    "stadium": "Portman Road",
+    "sourceLeague": "Premier League",
+    "countryOrLeague": null,
+    "aliases": [
+      "Ipswich Town FC",
+      "The Tractor Boys",
+      "The Blues",
+      "Town"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "FC Bayern München",
+    "stadium": "Allianz Arena",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Bayern München",
+      "Bayern Munich",
+      "FCB",
+      "Der Rekordmeister",
+      "Die Roten"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Borussia Dortmund",
+    "stadium": "Signal Iduna Park (BVB Stadion Dortmund)",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Borussia Dortmund",
+      "BVB",
+      "Die Schwarzgelben",
+      "Der BVB"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "RB Leipzig",
+    "stadium": "Red Bull Arena",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "RB Leipzig",
+      "Die Roten Bullen",
+      "The Red Bulls",
+      "RBL"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Bayer 04 Leverkusen",
+    "stadium": "BayArena",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Bayer 04 Leverkusen",
+      "Leverkusen",
+      "Die Werkself",
+      "Neverkusen"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Borussia Mönchengladbach",
+    "stadium": "Borussia-Park",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Borussia Mönchengladbach",
+      "BMG",
+      "Die Fohlen",
+      "Die Borussen"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Eintracht Frankfurt",
+    "stadium": "Deutsche Bank Park (Waldstadion)",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Eintracht Frankfurt",
+      "SGE",
+      "Die Adler",
+      "Die Hessen"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "VfL Wolfsburg",
+    "stadium": "Volkswagen Arena",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "VfL Wolfsburg",
+      "Die Wölfe",
+      "WOB"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "SC Freiburg",
+    "stadium": "Europa-Park Stadion",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "SC Freiburg",
+      "Der SC",
+      "Die Breisgauer",
+      "Breisgau-Brasilianer"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "TSG 1899 Hoffenheim",
+    "stadium": "PreZero Arena",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "TSG 1899 Hoffenheim",
+      "Hoffenheim",
+      "Die Kraichgauer",
+      "TSG"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Hertha BSC",
+    "stadium": "Olympiastadion Berlin",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Hertha BSC",
+      "Die Alte Dame",
+      "Hertha",
+      "BSC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "1. FC Köln",
+    "stadium": "RheinEnergieStadion",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "1. FC Köln",
+      "Der FC",
+      "Die Geißböcke",
+      "FC"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "FC Augsburg",
+    "stadium": "WWK ARENA",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Augsburg",
+      "FCA",
+      "Die Fuggerstädter",
+      "Die Rothosen"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Werder Bremen",
+    "stadium": "wohninvest WESERSTADION",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Werder Bremen",
+      "SVW",
+      "Die Werderaner",
+      "Grün-Weiß"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Union Berlin",
+    "stadium": "An der Alten Försterei",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Union Berlin",
+      "1. FC Union Berlin",
+      "Die Eisernen",
+      "Union"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Arminia Bielefeld",
+    "stadium": "SchücoArena (Bielefelder Alm)",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Arminia Bielefeld",
+      "DSC",
+      "Die Arminen",
+      "Ostwestfalen"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "VfB Stuttgart",
+    "stadium": "MHPArena (Mercedes-Benz Arena)",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "VfB Stuttgart",
+      "Die Schwaben",
+      "Die Roten",
+      "VfB"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Schalke 04",
+    "stadium": "Veltins-Arena",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Schalke 04",
+      "FC Schalke",
+      "Die Knappen",
+      "S04"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "SpVgg Greuther Fürth",
+    "stadium": "Sportpark Ronhof Thomas Sommer",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "SpVgg Greuther Fürth",
+      "Kleeblatt",
+      "Die Fürther"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "VfL Bochum",
+    "stadium": "Vonovia Ruhrstadion",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "VfL Bochum",
+      "Der VfL",
+      "Die Unabsteigbaren",
+      "Bochum"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Mainz 05",
+    "stadium": "MEWA ARENA (Opel Arena)",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Mainz 05",
+      "1. FSV Mainz",
+      "Die Nullfünfer",
+      "Karnevalsverein"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Darmstadt 98",
+    "stadium": "Merck-Stadion am Böllenfalltor",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Darmstadt 98",
+      "SV Darmstadt",
+      "Die Lilien",
+      "Lilien"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "FC Heidenheim 1846",
+    "stadium": "Voith-Arena",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC Heidenheim 1846",
+      "FCH",
+      "Die Schnatterenten"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "Holstein Kiel",
+    "stadium": "Holstein-Stadion",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "Holstein Kiel",
+      "KSV Holstein",
+      "Die Störche",
+      "Kiel"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "FC St. Pauli",
+    "stadium": "Millerntor-Stadion",
+    "sourceLeague": "Bundesliga",
+    "countryOrLeague": null,
+    "aliases": [
+      "FC St. Pauli",
+      "Der FC",
+      "Die Kiezkicker",
+      "FCSP"
+    ],
+    "competitions": []
+  },
+  {
+    "club": "FC Red Bull Salzburg",
+    "stadium": "Red Bull Arena Salzburg",
+    "sourceLeague": "Autriche — Bundesliga",
+    "countryOrLeague": "Autriche — Bundesliga",
+    "aliases": [
+      "FC Red Bull Salzburg",
+      "Salzburg",
+      "Die Bullen",
+      "Die Roten Bullen"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Club Brugge KV",
+    "stadium": "Jan Breydel Stadion",
+    "sourceLeague": "Belgique — Pro League",
+    "countryOrLeague": "Belgique — Pro League",
+    "aliases": [
+      "Club Brugge KV",
+      "Club Brugge",
+      "Blauw-Zwart",
+      "De Bruggelingen"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "RSC Anderlecht",
+    "stadium": "Lotto Park",
+    "sourceLeague": "Belgique — Pro League",
+    "countryOrLeague": "Belgique — Pro League",
+    "aliases": [
+      "RSC Anderlecht",
+      "Anderlecht",
+      "Paars-Wit",
+      "Les Mauves et Blancs"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "BATE Borisov",
+    "stadium": "Borisov Arena",
+    "sourceLeague": "Biélorussie (exclu depuis 2022)",
+    "countryOrLeague": "Biélorussie (exclu depuis 2022)",
+    "aliases": [
+      "BATE Borisov",
+      "BATE",
+      "Les Jaunes et Bleus"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "AEK Larnaca FC",
+    "stadium": "AEK Arena (GSZ Stadium)",
+    "sourceLeague": "Chypre — 1. División",
+    "countryOrLeague": "Chypre — 1. División",
+    "aliases": [
+      "AEK Larnaca FC",
+      "AEK",
+      "Les Jaunes et Noirs"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "GNK Dinamo Zagreb",
+    "stadium": "Stadion Maksimir",
+    "sourceLeague": "Croatie — HNL",
+    "countryOrLeague": "Croatie — HNL",
+    "aliases": [
+      "GNK Dinamo Zagreb",
+      "Dinamo",
+      "Modri",
+      "Les Bleus de Zagreb"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Copenhague",
+    "stadium": "Parken Stadium",
+    "sourceLeague": "Danemark — Superliga",
+    "countryOrLeague": "Danemark — Superliga",
+    "aliases": [
+      "FC Copenhague",
+      "FCK",
+      "Løverne",
+      "De Hvide"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Midtjylland",
+    "stadium": "MCH Arena",
+    "sourceLeague": "Danemark — Superliga",
+    "countryOrLeague": "Danemark — Superliga",
+    "aliases": [
+      "FC Midtjylland",
+      "FCM",
+      "Ulvene",
+      "The Wolves"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Olympiacos FC",
+    "stadium": "Georgios Karaiskakis Stadium",
+    "sourceLeague": "Grèce — Super League",
+    "countryOrLeague": "Grèce — Super League",
+    "aliases": [
+      "Olympiacos FC",
+      "Olympiacos",
+      "Ερυθρόλευκοι",
+      "Les Rouge et Blanc"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "PAOK FC",
+    "stadium": "Toumba Stadium",
+    "sourceLeague": "Grèce — Super League",
+    "countryOrLeague": "Grèce — Super League",
+    "aliases": [
+      "PAOK FC",
+      "PAOK",
+      "Δικέφαλος του Βορρά"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Ferencváros TC",
+    "stadium": "Groupama Aréna",
+    "sourceLeague": "Hongrie — OTP Bank Liga",
+    "countryOrLeague": "Hongrie — OTP Bank Liga",
+    "aliases": [
+      "Ferencváros TC",
+      "Fradi",
+      "Les Verts et Blancs"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Maccabi Tel Aviv FC",
+    "stadium": "Bloomfield Stadium",
+    "sourceLeague": "Israël — Ligat ha'Al",
+    "countryOrLeague": "Israël — Ligat ha'Al",
+    "aliases": [
+      "Maccabi Tel Aviv FC",
+      "Maccabi",
+      "Yellow and Blue"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Maccabi Haifa FC",
+    "stadium": "Sammy Ofer Stadium",
+    "sourceLeague": "Israël — Ligat ha'Al",
+    "countryOrLeague": "Israël — Ligat ha'Al",
+    "aliases": [
+      "Maccabi Haifa FC",
+      "Maccabi Haifa",
+      "The Greens"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Astana",
+    "stadium": "Astana Arena",
+    "sourceLeague": "Kazakhstan — Premier League",
+    "countryOrLeague": "Kazakhstan — Premier League",
+    "aliases": [
+      "FC Astana",
+      "Astana",
+      "Les Jaunes"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Sheriff Tiraspol",
+    "stadium": "Sheriff Stadium",
+    "sourceLeague": "Moldavie — Liga Națională",
+    "countryOrLeague": "Moldavie — Liga Națională",
+    "aliases": [
+      "FC Sheriff Tiraspol",
+      "Sheriff",
+      "Les Jaunes et Noirs"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "AFC Ajax",
+    "stadium": "Johan Cruijff ArenA",
+    "sourceLeague": "Pays-Bas — Eredivisie",
+    "countryOrLeague": "Pays-Bas — Eredivisie",
+    "aliases": [
+      "AFC Ajax",
+      "Ajax",
+      "De Godenzonen",
+      "De Amsterdammers"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "PSV Eindhoven",
+    "stadium": "Philips Stadion",
+    "sourceLeague": "Pays-Bas — Eredivisie",
+    "countryOrLeague": "Pays-Bas — Eredivisie",
+    "aliases": [
+      "PSV Eindhoven",
+      "PSV",
+      "Boeren",
+      "De Rood-Witten"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Feyenoord Rotterdam",
+    "stadium": "De Kuip (Feyenoord Stadion)",
+    "sourceLeague": "Pays-Bas — Eredivisie",
+    "countryOrLeague": "Pays-Bas — Eredivisie",
+    "aliases": [
+      "Feyenoord Rotterdam",
+      "Feyenoord",
+      "De Rotterdammers",
+      "De Club aan de Maas"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Porto",
+    "stadium": "Estádio do Dragão",
+    "sourceLeague": "Portugal — Primeira Liga",
+    "countryOrLeague": "Portugal — Primeira Liga",
+    "aliases": [
+      "FC Porto",
+      "FCP",
+      "Os Dragões",
+      "Os Azuis e Brancos"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "SL Benfica",
+    "stadium": "Estádio da Luz",
+    "sourceLeague": "Portugal — Primeira Liga",
+    "countryOrLeague": "Portugal — Primeira Liga",
+    "aliases": [
+      "SL Benfica",
+      "Benfica",
+      "As Águias",
+      "Os Encarnados"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Sporting CP",
+    "stadium": "Estádio José Alvalade",
+    "sourceLeague": "Portugal — Primeira Liga",
+    "countryOrLeague": "Portugal — Primeira Liga",
+    "aliases": [
+      "Sporting CP",
+      "Sporting",
+      "Os Leões",
+      "Os Verdade"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "SC Braga",
+    "stadium": "Estádio Municipal de Braga",
+    "sourceLeague": "Portugal — Primeira Liga",
+    "countryOrLeague": "Portugal — Primeira Liga",
+    "aliases": [
+      "SC Braga",
+      "Os Guerreiros do Minho",
+      "Braga"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Zenit Saint-Pétersbourg",
+    "stadium": "Gazprom Arena",
+    "sourceLeague": "Russie — Premier Liga (suspendu depuis 2022)",
+    "countryOrLeague": "Russie — Premier Liga (suspendu depuis 2022)",
+    "aliases": [
+      "FC Zenit Saint-Pétersbourg",
+      "Zenit",
+      "Сине-бело-голубые"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Lokomotiv Moscou",
+    "stadium": "RZD Arena (Lokomotiv Stadium)",
+    "sourceLeague": "Russie — Premier Liga (suspendu depuis 2022)",
+    "countryOrLeague": "Russie — Premier Liga (suspendu depuis 2022)",
+    "aliases": [
+      "FC Lokomotiv Moscou",
+      "Lokomotiv",
+      "Паровозы"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "AC Sparta Prague",
+    "stadium": "Letná (Generali Česká pojišťovna Arena)",
+    "sourceLeague": "Rép. Tchèque — HET Liga",
+    "countryOrLeague": "Rép. Tchèque — HET Liga",
+    "aliases": [
+      "AC Sparta Prague",
+      "Sparta",
+      "Letenští",
+      "Dukla"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FK Étoile Rouge de Belgrade",
+    "stadium": "Rajko Mitić Stadium (Marakana)",
+    "sourceLeague": "Serbie — SuperLiga",
+    "countryOrLeague": "Serbie — SuperLiga",
+    "aliases": [
+      "FK Étoile Rouge de Belgrade",
+      "Red Star Belgrade",
+      "Crvena zvezda",
+      "Les Rouge et Blanc"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "ŠK Slovan Bratislava",
+    "stadium": "Tehelné Pole (National Football Stadium)",
+    "sourceLeague": "Slovaquie — Fortuna Liga",
+    "countryOrLeague": "Slovaquie — Fortuna Liga",
+    "aliases": [
+      "ŠK Slovan Bratislava",
+      "Slovan",
+      "Belasí",
+      "Les Bleu-Blanc"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "BSC Young Boys",
+    "stadium": "Wankdorf Stadion (Stade de Suisse)",
+    "sourceLeague": "Suisse — Super League",
+    "countryOrLeague": "Suisse — Super League",
+    "aliases": [
+      "BSC Young Boys",
+      "YB",
+      "Die Berner",
+      "Les Bernois"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Beşiktaş JK",
+    "stadium": "Vodafone Park",
+    "sourceLeague": "Turquie — Süper Lig",
+    "countryOrLeague": "Turquie — Süper Lig",
+    "aliases": [
+      "Beşiktaş JK",
+      "Beşiktaş",
+      "Kartal",
+      "Les Aigles Noirs"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Galatasaray SK",
+    "stadium": "Rams Park (Türk Telekom Stadium)",
+    "sourceLeague": "Turquie — Süper Lig",
+    "countryOrLeague": "Turquie — Süper Lig",
+    "aliases": [
+      "Galatasaray SK",
+      "Galatasaray",
+      "Cimbom",
+      "Les Lions"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Fenerbahçe SK",
+    "stadium": "Şükrü Saracoğlu Stadyumu (Ülker Stadium)",
+    "sourceLeague": "Turquie — Süper Lig",
+    "countryOrLeague": "Turquie — Süper Lig",
+    "aliases": [
+      "Fenerbahçe SK",
+      "Fenerbahçe",
+      "Sarı Kanaryalar",
+      "Les Canaris"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Shakhtar Donetsk",
+    "stadium": "Olimpiyskiy (Kyiv) — stade de guerre",
+    "sourceLeague": "Ukraine — Premier Liha",
+    "countryOrLeague": "Ukraine — Premier Liha",
+    "aliases": [
+      "FC Shakhtar Donetsk",
+      "Shakhtar",
+      "Гірники"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "FC Dynamo Kyiv",
+    "stadium": "Olimpiyskiy (NSC Olimpiyskiy)",
+    "sourceLeague": "Ukraine — Premier Liha",
+    "countryOrLeague": "Ukraine — Premier Liha",
+    "aliases": [
+      "FC Dynamo Kyiv",
+      "Dynamo",
+      "Біло-сині"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Celtic FC",
+    "stadium": "Celtic Park (Parkhead)",
+    "sourceLeague": "Écosse — Scottish Premiership",
+    "countryOrLeague": "Écosse — Scottish Premiership",
+    "aliases": [
+      "Celtic FC",
+      "The Bhoys",
+      "The Hoops",
+      "The Green and Whites"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  },
+  {
+    "club": "Rangers FC",
+    "stadium": "Ibrox Stadium",
+    "sourceLeague": "Écosse — Scottish Premiership",
+    "countryOrLeague": "Écosse — Scottish Premiership",
+    "aliases": [
+      "Rangers FC",
+      "The Gers",
+      "The Light Blues",
+      "The Ibrox men"
+    ],
+    "competitions": [
+      "CHAMPIONS_LEAGUE"
+    ]
+  }
+]

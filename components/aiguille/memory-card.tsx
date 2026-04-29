@@ -1,20 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { CardImageCarousel } from "./card-image-carousel";
 import type { BentoSize, MemoryCardModel } from "./memory-types";
-
-function formatMonthYear(d: Date) {
-  return new Intl.DateTimeFormat("en-GB", {
-    month: "short",
-    year: "numeric",
-  })
-    .format(d)
-    .toUpperCase()
-    .replace(" ", ". ");
-}
 
 const innerShell: Record<BentoSize, string> = {
   featured:
@@ -25,36 +17,83 @@ const innerShell: Record<BentoSize, string> = {
 };
 
 const headlineCls: Record<BentoSize, string> = {
-  featured: "text-2xl md:text-3xl lg:text-4xl",
-  wide: "text-xl md:text-2xl line-clamp-2",
-  tall: "text-xl md:text-2xl lg:text-3xl",
-  default: "text-xl md:text-2xl",
+  featured: "text-[1.55rem] md:text-[1.95rem] lg:text-[2.35rem]",
+  wide: "text-[1.08rem] md:text-[1.3rem] lg:text-[1.55rem] line-clamp-2",
+  tall: "text-[1rem] md:text-[1.2rem] lg:text-[1.45rem] line-clamp-3",
+  default: "text-[0.96rem] md:text-[1.08rem] line-clamp-3",
 };
 
 const bodyCls: Record<BentoSize, string> = {
-  featured: "line-clamp-4 md:line-clamp-5",
+  featured: "line-clamp-3 md:line-clamp-4",
   wide: "line-clamp-2 md:line-clamp-3",
-  tall: "line-clamp-4",
-  default: "line-clamp-3",
+  tall: "line-clamp-2",
+  default: "line-clamp-2",
 };
+
+const contentShellCls: Record<BentoSize, string> = {
+  featured: "p-4 pt-20 md:p-5 md:pt-24 lg:p-6 lg:pt-28",
+  wide: "p-4 pt-14 md:p-5 md:pt-16",
+  tall: "p-4 pt-18 md:p-5 md:pt-20",
+  default: "p-3.5 pt-14 md:p-4 md:pt-16",
+};
+
+const metaCls: Record<BentoSize, string> = {
+  featured: "mt-1 text-[8px] md:text-[9px]",
+  wide: "mt-1 text-[8px] md:text-[9px]",
+  tall: "mt-1 text-[8px] md:text-[9px]",
+  default: "mt-1 text-[8px]",
+};
+
+const bodyTextCls: Record<BentoSize, string> = {
+  featured: "mt-1.5 text-[0.82rem] md:text-[0.88rem]",
+  wide: "mt-1.5 text-[0.8rem] md:text-[0.85rem]",
+  tall: "mt-1.5 text-[0.78rem] md:text-[0.83rem]",
+  default: "mt-1.5 text-[0.76rem] md:text-[0.8rem]",
+};
+
+const footerCls: Record<BentoSize, string> = {
+  featured: "mt-2 text-[9px]",
+  wide: "mt-2 text-[9px]",
+  tall: "mt-1.5 text-[9px]",
+  default: "mt-1.5 text-[8px]",
+};
+
+function renderHeadline(memory: MemoryCardModel): ReactNode {
+  if (memory.category === "GAMEDAY" && memory.match) {
+    const { team1Name, team2Name, score1, score2 } = memory.match;
+    if (score1 != null && score2 != null) {
+      return (
+        <>
+          {team1Name} <span className="tabular-nums">{score1}</span>
+          <span className="mx-[0.18em] align-[0.05em] text-[0.68em] text-white/80">
+            –
+          </span>
+          <span className="tabular-nums">{score2}</span> {team2Name}
+        </>
+      );
+    }
+  }
+
+  return memory.headline;
+}
 
 export function MemoryCard({
   memory,
   style,
   className,
   bentoSize = "default",
+  interactive = true,
 }: {
   memory: MemoryCardModel;
   style?: CSSProperties;
   className?: string;
   bentoSize?: BentoSize;
+  interactive?: boolean;
 }) {
-  const m = memory.match;
-  const score =
-    m.score1 != null && m.score2 != null
-      ? `${m.score1}–${m.score2}`
-      : "vs";
-  const headline = `${m.team1Name} ${score} ${m.team2Name}`;
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const viewTrackedRef = useRef(false);
+  const href =
+    memory.lang === "fr" ? `/memories/${memory.id}?lang=fr` : `/memories/${memory.id}`;
   const slides: Array<{
     id: string;
     src: string;
@@ -82,15 +121,40 @@ export function MemoryCard({
       });
     }
 
-  return (
-    <Link
-      href={`/memories/${memory.id}`}
-      className={cn(
-        "aiguille-fade-up group flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-black/15 outline outline-1 outline-white/[0.08] transition-[outline-color,transform] duration-500 hover:outline-white/20 hover:shadow-lg hover:shadow-black/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/50 motion-reduce:transition-none md:rounded-3xl",
-        className,
-      )}
-      style={style}
-    >
+  const shellClassName = cn(
+    "aiguille-fade-up group flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-black/15 outline outline-1 outline-white/[0.08] transition-[outline-color,transform] duration-500 hover:outline-white/20 hover:shadow-lg hover:shadow-black/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/50 motion-reduce:transition-none md:rounded-3xl",
+    className,
+    !interactive && "cursor-default",
+  );
+
+  useEffect(() => {
+    if (!cardRef.current || viewTrackedRef.current) return;
+    let timer: number | null = null;
+    const observer = new IntersectionObserver(
+      entries => {
+        const first = entries[0];
+        if (!first) return;
+        if (first.intersectionRatio >= 0.5 && !viewTrackedRef.current) {
+          timer = window.setTimeout(() => {
+            viewTrackedRef.current = true;
+            void fetch(`/api/photos/${memory.id}/view`, { method: "POST" });
+          }, 1000);
+        } else if (timer != null) {
+          window.clearTimeout(timer);
+          timer = null;
+        }
+      },
+      { threshold: [0.5] },
+    );
+    observer.observe(cardRef.current);
+    return () => {
+      observer.disconnect();
+      if (timer != null) window.clearTimeout(timer);
+    };
+  }, [memory.id]);
+
+  const content = (
+    <>
       <div className={cn("relative flex-1 overflow-hidden", innerShell[bentoSize])}>
         {slides.length > 0 ? (
           <CardImageCarousel
@@ -103,37 +167,64 @@ export function MemoryCard({
             aria-hidden
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/12 to-transparent" />
         <div
           className={cn(
-            "absolute inset-x-0 bottom-0 p-4 pt-14 md:p-5 md:pt-16",
-            bentoSize === "wide" && "pt-10 md:pt-12",
+            "absolute inset-x-0 bottom-0 overflow-hidden",
+            contentShellCls[bentoSize],
           )}
         >
           <p
             className={cn(
-              "font-display font-semibold leading-[1.05] tracking-tight text-white",
+              "max-w-full text-balance font-ticker font-bold leading-[0.95] tracking-tight text-white/92",
               headlineCls[bentoSize],
             )}
           >
-            {headline}
-          </p>
-          <p className="mt-1.5 font-ticker text-[9px] font-semibold uppercase tracking-[0.2em] text-white/65 md:text-[10px]">
-            {formatMonthYear(m.playAt)}
+            {renderHeadline(memory)}
           </p>
           <p
             className={cn(
-              "mt-2 font-sans text-sm leading-relaxed text-white/82 md:text-[0.9375rem]",
+              "font-ticker font-semibold uppercase tracking-[0.2em] text-white/50",
+              metaCls[bentoSize],
+            )}
+          >
+            {memory.metaLabel}
+          </p>
+          <p
+            className={cn(
+              "font-sans leading-relaxed text-white/66",
+              bodyTextCls[bentoSize],
               bodyCls[bentoSize],
             )}
           >
             {memory.description}
           </p>
-          <p className="mt-2.5 font-sans text-[10px] uppercase tracking-[0.16em] text-white/45">
+          <p
+            className={cn(
+              "font-sans uppercase tracking-[0.16em] text-white/36",
+              footerCls[bentoSize],
+            )}
+          >
             {memory.rating}★ · @{memory.profileHandle}
           </p>
         </div>
       </div>
-    </Link>
+    </>
+  );
+
+  if (!interactive) {
+    return (
+      <div ref={cardRef} className={shellClassName} style={style}>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={cardRef} className={shellClassName} style={style}>
+      <Link href={href} className="block h-full">
+        {content}
+      </Link>
+    </div>
   );
 }
