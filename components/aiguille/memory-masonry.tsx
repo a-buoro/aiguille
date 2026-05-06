@@ -12,7 +12,7 @@ export function MemoryMasonry({
 }) {
   return (
     <div
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:auto-rows-[minmax(160px,auto)] sm:gap-5 lg:grid-cols-3 lg:gap-6"
+      className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:auto-rows-[minmax(160px,auto)] sm:gap-5 lg:grid-cols-3 lg:gap-6"
       style={{ gridAutoFlow: "dense" }}
     >
       {showCta ? (

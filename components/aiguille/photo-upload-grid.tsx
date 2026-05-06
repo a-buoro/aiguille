@@ -192,7 +192,7 @@ export function PhotoUploadGrid({
         {hasErrored ? (
           <p className="text-[11px] leading-relaxed text-red-200/80">{t.failed}</p>
         ) : null}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
           {visibleUploads.map((upload, i) => {
             const slot = upload.state;
             const isUploadingState =
@@ -213,7 +213,7 @@ export function PhotoUploadGrid({
             return (
               <div
                 key={i}
-                className="group relative aspect-square overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-inner"
+                className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-inner min-[380px]:aspect-square"
               >
                 <input
                   ref={el => {
@@ -245,7 +245,7 @@ export function PhotoUploadGrid({
                       <img
                         src={displaySrc}
                         srcSet={srcSet || undefined}
-                        sizes="(max-width: 768px) 50vw, 25vw"
+                          sizes="(max-width: 380px) 100vw, (max-width: 768px) 50vw, 25vw"
                         alt=""
                         className="h-full w-full object-cover"
                         loading="lazy"
@@ -304,7 +304,7 @@ export function PhotoUploadGrid({
                         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-100/90">
                           {t.ready}
                         </p>
-                        <p className="mt-1 text-[11px] leading-relaxed text-white/62">
+                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-white/62">
                           {t.readyBody}
                         </p>
                       </div>
@@ -313,7 +313,7 @@ export function PhotoUploadGrid({
                     <button
                       type="button"
                       onClick={() => upload.reset()}
-                      className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+                      className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/70 min-[380px]:h-7 min-[380px]:w-7"
                       aria-label={`${t.removePhoto} ${i + 1}`}
                     >
                       <X className="h-3.5 w-3.5" strokeWidth={2.5} />

@@ -794,7 +794,7 @@ export function NewMemoryForm() {
 
   /** Matches `sign-in-form.tsx` field styling (liquid glass on green). */
   const control = cn(
-    "w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-sm text-white",
+    "min-h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-sm text-white",
     "placeholder:text-white/40 focus:outline-none focus:ring-1 focus:ring-white/35",
     "[&>option]:bg-[#1b3022] [&>option]:text-white",
   );
@@ -806,7 +806,7 @@ export function NewMemoryForm() {
 
   const categoryPill = (active: boolean, disabled?: boolean) =>
     cn(
-      "rounded-xl border px-4 py-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors",
+      "min-h-11 rounded-xl border px-4 py-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors",
       disabled && "cursor-not-allowed border-white/10 text-white/30",
       !disabled &&
         !active &&
@@ -826,7 +826,7 @@ export function NewMemoryForm() {
         : q.trim().length > 0 || fitnessEventName.trim().length > 0;
 
   return (
-    <div className="relative isolate mx-auto flex min-h-[min(100vh,920px)] w-full max-w-[1120px] flex-col items-stretch pb-10 md:pb-14">
+    <div className="relative isolate mx-auto flex min-h-[min(100vh,920px)] w-full max-w-[1120px] flex-col items-stretch pb-6 md:pb-14">
       <div
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         aria-hidden
@@ -889,7 +889,7 @@ export function NewMemoryForm() {
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(27,48,34,0.18)_0%,rgba(27,48,34,0.42)_36%,rgba(27,48,34,0.82)_100%)]" />
       </div>
 
-      <header className="relative z-10 mb-8 max-w-lg space-y-2 text-left">
+      <header className="relative z-10 mb-5 max-w-lg space-y-2 text-left md:mb-8">
         <h1 className="font-ticker text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
           {t.headerTitle}
         </h1>
@@ -905,11 +905,11 @@ export function NewMemoryForm() {
         )}
       >
         <form onSubmit={onSubmit} className="flex flex-1 flex-col text-white">
-          <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 md:px-8 md:py-5">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 md:px-8 md:py-5">
             <button
               type="button"
               onClick={handleDelete}
-              className="text-[10px] uppercase tracking-[0.2em] text-white/55 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white"
+              className="min-h-10 text-[10px] uppercase tracking-[0.2em] text-white/55 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white md:min-h-0"
             >
               {t.delete}
             </button>
@@ -918,11 +918,11 @@ export function NewMemoryForm() {
             ) : null}
           </div>
 
-          <div className="grid flex-1 gap-8 p-5 md:gap-10 md:p-8 lg:grid-cols-[1fr_min(380px,42%)] lg:gap-12">
-            <div className="flex min-w-0 flex-col gap-8">
+          <div className="grid flex-1 gap-6 p-4 md:gap-10 md:p-8 lg:grid-cols-[1fr_min(380px,42%)] lg:gap-12">
+            <div className="flex min-w-0 flex-col gap-6 md:gap-8">
               <section className="space-y-3">
                 <h2 className={sectionEyebrow}>{t.eventCategory}</h2>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3 sm:flex sm:flex-wrap">
                   {EVENT_CATEGORY_OPTIONS.map(option => (
                     <button
                       key={option.value}
@@ -939,7 +939,7 @@ export function NewMemoryForm() {
               {category === "gameday" ? (
                 <section className="space-y-4">
                   <h2 className={sectionEyebrow}>{categoryTitle(category, lang)}</h2>
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.45fr)_minmax(15rem,0.95fr)]">
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.45fr)_minmax(15rem,0.95fr)]">
                     <label className="space-y-1.5">
                       <span className={labelEyebrow}>{t.team}</span>
                       <input
@@ -1057,7 +1057,7 @@ export function NewMemoryForm() {
                           onClick={() => setGameOpen(o => !o)}
                           className={cn(
                             control,
-                            "flex w-full items-center justify-between text-left",
+                            "flex min-h-11 w-full items-center justify-between text-left",
                           )}
                         >
                           <span
@@ -1081,7 +1081,7 @@ export function NewMemoryForm() {
                         </button>
                         {gameOpen ? (
                           <ul
-                            className="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-xl border border-white/15 bg-[#1b3022]/95 py-1 shadow-lg shadow-black/30 backdrop-blur-md"
+                            className="absolute z-20 mt-2 max-h-[min(18rem,55vh)] w-full overflow-y-auto rounded-xl border border-white/15 bg-[#1b3022]/95 py-1 shadow-lg shadow-black/30 backdrop-blur-md"
                             role="listbox"
                           >
                             {loading ? (
@@ -1106,7 +1106,7 @@ export function NewMemoryForm() {
                                         setGameOpen(false);
                                       }}
                                       className={cn(
-                                        "w-full px-3 py-2.5 text-left text-sm transition-colors",
+                                        "min-h-12 w-full px-3 py-2.5 text-left text-sm transition-colors",
                                         active
                                           ? "bg-white/15 font-medium"
                                           : "hover:bg-white/10",
@@ -1265,7 +1265,7 @@ export function NewMemoryForm() {
               </section>
             </aside>
 
-            <section className="space-y-4 rounded-[28px] border border-white/15 bg-black/10 px-5 py-5 shadow-[0_18px_45px_-24px_rgba(0,0,0,0.55)] backdrop-blur-md md:px-6 md:py-6 lg:col-span-2">
+            <section className="space-y-4 rounded-2xl border border-white/15 bg-black/10 px-4 py-5 shadow-[0_18px_45px_-24px_rgba(0,0,0,0.55)] backdrop-blur-md md:rounded-[28px] md:px-6 md:py-6 lg:col-span-2">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <label className="block space-y-1.5" htmlFor="memory-desc">
                   <span className={sectionEyebrow}>
@@ -1331,17 +1331,17 @@ export function NewMemoryForm() {
                 placeholder={t.wordsPlaceholder}
                 className={cn(
                   control,
-                  "min-h-[14rem] resize-y font-sans leading-relaxed md:min-h-[16rem]",
+                  "min-h-[12rem] resize-y font-sans leading-relaxed md:min-h-[16rem]",
                 )}
               />
             </section>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-4 border-t border-white/10 px-5 py-4 md:px-8 md:py-5">
+          <div className="sticky bottom-0 z-20 flex flex-col-reverse gap-3 border-t border-white/10 bg-[var(--aiguille-green)]/92 px-4 py-3 backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-4 md:static md:bg-transparent md:px-8 md:py-5 md:backdrop-blur-none">
             <button
               type="button"
               onClick={persistDraft}
-              className="text-xs text-white/45 underline decoration-white/30 underline-offset-[6px] transition-colors hover:text-white/80"
+              className="min-h-10 text-center text-xs text-white/45 underline decoration-white/30 underline-offset-[6px] transition-colors hover:text-white/80 sm:min-h-0"
             >
               {t.saveDraft}
             </button>
@@ -1353,7 +1353,7 @@ export function NewMemoryForm() {
                 photoGridState.hasErrored ||
                 !canShareCurrentCategory
               }
-              className="rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-[#1b3022] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]"
+              className="min-h-12 rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-[#1b3022] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98] sm:min-h-0"
             >
               {submitting ? t.shareBusy : t.share}
             </button>

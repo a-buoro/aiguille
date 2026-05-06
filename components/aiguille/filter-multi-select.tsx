@@ -15,7 +15,7 @@ type Props = {
 };
 
 const inputCls =
-  "w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-2 text-[13px] leading-snug text-white placeholder:text-white/30 backdrop-blur-sm transition-colors focus:border-white/15 focus:outline-none focus:ring-0";
+  "w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2.5 text-[13px] leading-snug text-white placeholder:text-white/30 backdrop-blur-sm transition-colors focus:border-white/15 focus:outline-none focus:ring-0 md:px-2.5 md:py-2";
 
 /**
  * Multi-select list with compact checks; "All" selects every `items` entry or clears all.
@@ -69,12 +69,12 @@ export function FilterMultiSelect({
           type="button"
           onClick={onAllClick}
           disabled={items.length === 0}
-          className="flex w-full min-w-0 items-center justify-between gap-2 border-b border-white/[0.04] px-2.5 py-2 text-left text-[13px] text-white/85 transition-colors hover:bg-white/[0.04] active:bg-white/[0.06] disabled:pointer-events-none disabled:opacity-40"
+          className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 border-b border-white/[0.04] px-3 py-2 text-left text-[13px] text-white/85 transition-colors hover:bg-white/[0.04] active:bg-white/[0.06] disabled:pointer-events-none disabled:opacity-40 md:min-h-0 md:px-2.5"
         >
           <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">{allLabel}</span>
           <RowCheck checked={allSelected} />
         </button>
-        <div className="max-h-[min(55vh,260px)] overflow-y-auto overscroll-contain">
+        <div className="max-h-[min(42vh,220px)] overflow-y-auto overscroll-contain md:max-h-[min(55vh,260px)]">
           {filtered.map(item => {
             const on = selected.includes(item);
             return (
@@ -82,7 +82,7 @@ export function FilterMultiSelect({
                 key={item}
                 type="button"
                 onClick={() => toggle(item)}
-                className="flex w-full min-w-0 items-center justify-between gap-2 border-b border-white/[0.04] px-2.5 py-2 text-left text-[13px] text-white/82 transition-colors last:border-b-0 hover:bg-white/[0.03] active:bg-white/[0.05]"
+                className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 border-b border-white/[0.04] px-3 py-2 text-left text-[13px] text-white/82 transition-colors last:border-b-0 hover:bg-white/[0.03] active:bg-white/[0.05] md:min-h-0 md:px-2.5"
               >
                 <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">{item}</span>
                 <RowCheck checked={on} />

@@ -85,8 +85,8 @@ export function useFeed(options: UseFeedOptions = {}): UseFeedReturn {
     setError(null);
     void (async () => {
       try {
-        await fetch("/api/feed/refresh", { method: "POST" }).catch(() => undefined);
         await fetchPage(null, "replace");
+        void fetch("/api/feed/refresh", { method: "POST" }).catch(() => undefined);
       } catch (caught) {
         if (!isMountedRef.current) return;
         setError(caught instanceof Error ? caught.message : "feed_refresh_failed");

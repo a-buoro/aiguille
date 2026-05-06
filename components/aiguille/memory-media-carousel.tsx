@@ -42,9 +42,9 @@ export function MemoryMediaCarousel({ media }: Props) {
 
   return (
     <section className="space-y-4">
-      <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-black/20 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.55)]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/20 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.55)] md:rounded-[30px]">
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-white/[0.04]" />
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#122018] md:aspect-[16/9]">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#122018] sm:aspect-[16/10] md:aspect-[16/9]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={active.id}
@@ -63,7 +63,7 @@ export function MemoryMediaCarousel({ media }: Props) {
         </div>
 
         {hasMultiple ? (
-          <p className="absolute right-4 top-4 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[11px] font-medium text-white/75 backdrop-blur-md">
+          <p className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[11px] font-medium text-white/75 backdrop-blur-md md:right-4 md:top-4">
             {activeIndex + 1} / {slides.length}
           </p>
         ) : null}
@@ -73,7 +73,7 @@ export function MemoryMediaCarousel({ media }: Props) {
             <button
               type="button"
               onClick={() => goTo(activeIndex - 1)}
-              className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white/80 backdrop-blur-md transition-colors hover:border-white/14 hover:bg-black/45 hover:text-white"
+              className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white/80 backdrop-blur-md transition-colors hover:border-white/14 hover:bg-black/45 hover:text-white md:left-4 md:h-10 md:w-10"
               aria-label="Previous image"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -81,7 +81,7 @@ export function MemoryMediaCarousel({ media }: Props) {
             <button
               type="button"
               onClick={() => goTo(activeIndex + 1)}
-              className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white/80 backdrop-blur-md transition-colors hover:border-white/14 hover:bg-black/45 hover:text-white"
+              className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white/80 backdrop-blur-md transition-colors hover:border-white/14 hover:bg-black/45 hover:text-white md:right-4 md:h-10 md:w-10"
               aria-label="Next image"
             >
               <ChevronRight className="h-4 w-4" />
@@ -91,14 +91,14 @@ export function MemoryMediaCarousel({ media }: Props) {
       </div>
 
       {hasMultiple ? (
-        <div className="grid grid-cols-4 gap-3">
+        <div className="flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:pb-0">
           {slides.map((slide, index) => (
             <button
               key={slide.id}
               type="button"
               onClick={() => goTo(index)}
               className={cn(
-                "group relative overflow-hidden rounded-2xl border border-white/10 bg-black/20 transition-all hover:border-white/14",
+                "group relative w-[5.75rem] shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-black/20 transition-all hover:border-white/14 sm:w-auto",
                 activeIndex === index && "border-white/35 shadow-lg shadow-black/20",
               )}
               aria-label={`Show image ${index + 1}`}

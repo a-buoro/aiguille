@@ -142,18 +142,18 @@ export function FeedHeader({
     : null;
 
   return (
-    <header className="mb-12 flex flex-col gap-6 md:mb-16 lg:mb-20 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+    <header className="mb-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8 md:mb-16 lg:mb-20">
       <div
         ref={wrapRef}
-        className="flex min-w-0 flex-1 items-center gap-0 sm:max-w-[min(100%,24rem)]"
+        className="flex w-full min-w-0 flex-1 items-center gap-0 sm:max-w-[min(100%,24rem)]"
       >
         <div
           className={`overflow-hidden transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none ${
-            searchOpen ? "max-w-[min(20rem,calc(100vw-6rem))] opacity-100" : "max-w-0 opacity-0"
+            searchOpen ? "max-w-[calc(100%-2.5rem)] opacity-100 sm:max-w-[min(20rem,calc(100vw-6rem))]" : "max-w-0 opacity-0"
           }`}
         >
           <form
-            className="flex items-end gap-2 pr-2 sm:pr-3"
+            className="flex min-w-0 items-end gap-2 pr-2 sm:pr-3"
             onSubmit={e => {
               e.preventDefault();
               apply();
@@ -175,7 +175,7 @@ export function FeedHeader({
                 }
               }}
               placeholder={t.placeholder}
-              className="w-[min(20rem,calc(100vw-6rem))] border-0 border-b border-white/25 bg-transparent pb-1.5 font-sans text-sm text-white placeholder:text-white/35 transition-[border-color] duration-200 focus:border-white/60 focus:outline-none"
+              className="w-[calc(100vw-6.5rem)] max-w-full border-0 border-b border-white/25 bg-transparent pb-1.5 font-sans text-sm text-white placeholder:text-white/35 transition-[border-color] duration-200 focus:border-white/60 focus:outline-none sm:w-[min(20rem,calc(100vw-6rem))]"
             />
             <button
               type="submit"
@@ -191,13 +191,13 @@ export function FeedHeader({
           aria-controls="feed-search"
           aria-label={searchOpen ? t.closeSearch : t.openSearch}
           onClick={() => setSearchOpen(v => !v)}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-white/55 transition-[color,background-color] duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-white/55 transition-[color,background-color] duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 sm:size-10"
         >
           <Search className="size-[1.15rem] stroke-[1.75]" aria-hidden />
         </button>
       </div>
 
-      <div className="shrink-0 self-end text-right sm:self-start">
+      <div className="shrink-0 self-start text-left sm:text-right">
         <h1 className="font-ticker text-[1.25rem] font-bold leading-[0.95] tracking-tight text-white sm:text-[1.35rem] md:text-[1.5rem]">
           {t.title}
         </h1>
@@ -212,7 +212,7 @@ export function FeedHeader({
         {currentUser && profileHref ? (
           <Link
             href={profileHref}
-            className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-white/78 transition-colors hover:border-white/14 hover:bg-white/[0.05] hover:text-white"
+            className="mt-2 inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-white/78 transition-colors hover:border-white/14 hover:bg-white/[0.05] hover:text-white"
           >
             {currentUser.image ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -227,7 +227,7 @@ export function FeedHeader({
                 {initialsFromName(currentUser.displayName)}
               </span>
             )}
-            <span className="font-ticker text-[10px] font-semibold uppercase tracking-[0.18em]">
+            <span className="min-w-0 truncate font-ticker text-[10px] font-semibold uppercase tracking-[0.18em]">
               {currentUser.displayName}
             </span>
           </Link>

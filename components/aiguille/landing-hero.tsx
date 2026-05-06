@@ -36,12 +36,12 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
 
   return (
     <main className="min-h-screen bg-[var(--aiguille-green)] text-white">
-      <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 py-5 md:px-10 md:py-6">
+      <header className="fixed left-0 right-0 top-0 z-50 flex items-start justify-between gap-4 px-4 py-4 sm:items-center sm:px-5 sm:py-5 md:px-10 md:py-6">
         <span className="font-ticker text-[11px] font-semibold uppercase tracking-[0.22em] text-white/90">
           L&apos;Aiguille
         </span>
         <nav
-          className="flex items-center gap-8 font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-white/80"
+          className="flex max-w-[14rem] flex-wrap items-center justify-end gap-x-4 gap-y-2 text-right font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-white/80 sm:max-w-none sm:gap-8 sm:text-[11px] sm:tracking-[0.2em]"
           aria-label={t.primaryNav}
         >
           <Link
@@ -75,7 +75,7 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
         </nav>
       </header>
 
-      <section className="relative flex min-h-screen flex-col items-center justify-center px-5 pb-14 pt-28 md:px-10 md:pb-20 md:pt-32 lg:px-14">
+      <section className="relative flex min-h-screen flex-col items-center justify-center px-4 pb-14 pt-32 sm:px-5 md:px-10 md:pb-20 md:pt-32 lg:px-14">
         <div
           className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_100%,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,#254330_0%,#1d3426_42%,#14251b_100%)]"
           aria-hidden
@@ -97,11 +97,11 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
         <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_100%,rgba(0,0,0,0.45),transparent)]" aria-hidden />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[56rem] -translate-y-4 flex-col items-center text-center md:-translate-y-6 lg:-translate-y-8">
-          <p className="aiguille-fade-up font-sans text-[11px] font-semibold uppercase tracking-[0.38em] text-white/65 md:text-xs">
+          <p className="aiguille-fade-up max-w-[20rem] font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-white/65 sm:text-[11px] sm:tracking-[0.38em] md:text-xs">
             {t.slogan}
           </p>
           <h1
-            className="aiguille-fade-up mt-4 font-ticker text-[clamp(3.25rem,11vw,7.5rem)] font-bold leading-[0.92] tracking-tight text-white"
+            className="aiguille-fade-up mt-4 font-ticker text-[clamp(3rem,18vw,7.5rem)] font-bold leading-[0.92] tracking-tight text-white"
             style={{ animationDelay: "70ms" }}
           >
             L&apos;Aiguille
@@ -113,18 +113,18 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
             {t.body}
           </p>
           <div
-            className="aiguille-fade-up mt-8 flex flex-wrap items-center justify-center gap-4"
+            className="aiguille-fade-up mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
             style={{ animationDelay: "190ms" }}
           >
             <Link
               href={memoriesHref}
-              className="inline-flex items-center justify-center rounded-2xl md:rounded-3xl border border-white/90 bg-white px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[var(--aiguille-green)] transition-[transform,background-color,color] duration-300 hover:bg-transparent hover:text-white active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/90 bg-white px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[var(--aiguille-green)] transition-[transform,background-color,color] duration-300 hover:bg-transparent hover:text-white active:scale-[0.98] md:rounded-3xl md:tracking-[0.2em]"
             >
               {t.open}
             </Link>
             <Link
               href={newMemoryHref}
-              className="inline-flex items-center justify-center rounded-2xl md:rounded-3xl border border-white/40 bg-white/10 px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-white transition-[transform,background-color,border-color,color] duration-300 hover:border-white/90 hover:bg-white/18 hover:text-white active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/40 bg-white/10 px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-white transition-[transform,background-color,border-color,color] duration-300 hover:border-white/90 hover:bg-white/18 hover:text-white active:scale-[0.98] md:rounded-3xl md:tracking-[0.2em]"
             >
               {t.share}
             </Link>

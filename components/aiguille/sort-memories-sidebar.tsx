@@ -14,8 +14,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FilterMultiSelect } from "./filter-multi-select";
 
 const compactInput =
-  "w-full py-2 px-2.5 text-[13px] leading-snug rounded-lg border border-white/[0.08] bg-white/[0.04] text-white backdrop-blur-sm transition-colors focus:border-white/15 focus:bg-white/[0.06] focus:outline-none";
-const inlineListPanel = "max-h-[min(55vh,280px)] max-w-full";
+  "w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2.5 text-[13px] leading-snug text-white backdrop-blur-sm transition-colors focus:border-white/15 focus:bg-white/[0.06] focus:outline-none md:px-2.5 md:py-2";
+const inlineListPanel = "max-h-[min(45vh,240px)] max-w-full md:max-h-[min(55vh,280px)]";
 
 type ParamValue = string | null | undefined | string[];
 
@@ -147,14 +147,14 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
   };
 
   return (
-    <div className="min-w-0 shrink-0 pt-4">
+    <div className="min-w-0 shrink-0 pt-3 md:pt-4">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="sort-memories-panel"
         id="sort-memories-trigger"
         onClick={() => setOpen(v => !v)}
-        className="flex w-full items-center justify-between gap-2 rounded-md py-1.5 text-left text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45 transition-colors hover:text-white/75 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+        className="flex min-h-10 w-full items-center justify-between gap-2 rounded-md py-1.5 text-left text-[10px] font-semibold uppercase tracking-[0.2em] text-white/55 transition-colors hover:text-white/75 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 md:min-h-0 md:text-white/45"
       >
         <span>{t.filter}</span>
         <span
@@ -185,7 +185,7 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
       >
         <div className={`min-h-0 min-w-0 ${open ? "overflow-visible" : "overflow-hidden"}`}>
           <div
-            className={`mt-3 min-w-0 space-y-4 border-t border-white/[0.04] pt-4 text-[13px] leading-snug transition-opacity duration-200 motion-reduce:transition-none ${
+            className={`mt-2 min-w-0 space-y-3 border-t border-white/[0.04] pt-3 text-[13px] leading-snug transition-opacity duration-200 motion-reduce:transition-none md:mt-3 md:space-y-4 md:pt-4 ${
               open ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
             inert={!open ? true : undefined}

@@ -10,17 +10,17 @@ import type { BentoSize, MemoryCardModel } from "./memory-types";
 
 const innerShell: Record<BentoSize, string> = {
   featured:
-    "min-h-[260px] h-full sm:min-h-[min(100%,320px)] lg:min-h-0 lg:aspect-auto lg:min-h-[300px]",
-  wide: "min-h-[200px] sm:aspect-[16/10] sm:min-h-[200px]",
-  tall: "min-h-[280px] h-full sm:min-h-[min(100%,360px)] lg:min-h-0 lg:aspect-auto lg:min-h-[340px]",
-  default: "min-h-[220px] sm:aspect-[3/4] sm:min-h-[240px]",
+    "min-h-[240px] h-full sm:min-h-[min(100%,320px)] lg:min-h-0 lg:aspect-auto lg:min-h-[300px]",
+  wide: "min-h-[190px] sm:aspect-[16/10] sm:min-h-[200px]",
+  tall: "min-h-[250px] h-full sm:min-h-[min(100%,360px)] lg:min-h-0 lg:aspect-auto lg:min-h-[340px]",
+  default: "min-h-[205px] sm:aspect-[3/4] sm:min-h-[240px]",
 };
 
 const headlineCls: Record<BentoSize, string> = {
-  featured: "text-[1.55rem] md:text-[1.95rem] lg:text-[2.35rem]",
-  wide: "text-[1.08rem] md:text-[1.3rem] lg:text-[1.55rem] line-clamp-2",
-  tall: "text-[1rem] md:text-[1.2rem] lg:text-[1.45rem] line-clamp-3",
-  default: "text-[0.96rem] md:text-[1.08rem] line-clamp-3",
+  featured: "text-[1.35rem] sm:text-[1.55rem] md:text-[1.95rem] lg:text-[2.35rem]",
+  wide: "text-[1rem] sm:text-[1.08rem] md:text-[1.3rem] lg:text-[1.55rem] line-clamp-2",
+  tall: "text-[0.98rem] sm:text-[1rem] md:text-[1.2rem] lg:text-[1.45rem] line-clamp-3",
+  default: "text-[0.94rem] sm:text-[0.96rem] md:text-[1.08rem] line-clamp-3",
 };
 
 const bodyCls: Record<BentoSize, string> = {
@@ -31,10 +31,10 @@ const bodyCls: Record<BentoSize, string> = {
 };
 
 const contentShellCls: Record<BentoSize, string> = {
-  featured: "p-4 pt-20 md:p-5 md:pt-24 lg:p-6 lg:pt-28",
-  wide: "p-4 pt-14 md:p-5 md:pt-16",
-  tall: "p-4 pt-18 md:p-5 md:pt-20",
-  default: "p-3.5 pt-14 md:p-4 md:pt-16",
+  featured: "p-3.5 pt-16 sm:p-4 sm:pt-20 md:p-5 md:pt-24 lg:p-6 lg:pt-28",
+  wide: "p-3.5 pt-12 sm:p-4 sm:pt-14 md:p-5 md:pt-16",
+  tall: "p-3.5 pt-14 sm:p-4 sm:pt-18 md:p-5 md:pt-20",
+  default: "p-3.5 pt-12 sm:pt-14 md:p-4 md:pt-16",
 };
 
 const metaCls: Record<BentoSize, string> = {
@@ -83,12 +83,14 @@ export function MemoryCard({
   className,
   bentoSize = "default",
   interactive = true,
+  imageSizes = "(max-width: 768px) 100vw, 33vw",
 }: {
   memory: MemoryCardModel;
   style?: CSSProperties;
   className?: string;
   bentoSize?: BentoSize;
   interactive?: boolean;
+  imageSizes?: string;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const viewTrackedRef = useRef(false);
@@ -116,7 +118,7 @@ export function MemoryCard({
         id: item.id,
         src,
         srcSet: srcSet || undefined,
-        sizes: "(max-width: 768px) 100vw, 33vw",
+        sizes: imageSizes,
         alt: item.caption ?? "",
       });
     }

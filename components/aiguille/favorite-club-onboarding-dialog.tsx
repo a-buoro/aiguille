@@ -16,10 +16,11 @@ export function FavoriteClubOnboardingDialog({
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
-  if (!open) return null;
+  if (!open || completed) return null;
 
   const t = {
     title: lang === "fr" ? "Bienvenue sur L'Aiguille" : "Welcome to L'Aiguille",
@@ -109,6 +110,7 @@ export function FavoriteClubOnboardingDialog({
         setError(data.error ?? t.genericError);
         return;
       }
+      setCompleted(true);
       router.refresh();
     } catch {
       setError(t.genericError);

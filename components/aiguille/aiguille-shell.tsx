@@ -23,7 +23,7 @@ export function AiguilleShell({
           rugbyTeams={rugbyTeams}
           stadiums={stadiums}
         />
-        <div className="flex-1 min-w-0 overflow-y-auto px-5 py-8 md:px-12 md:py-12 lg:px-16 lg:py-14">
+        <div className="flex-1 min-w-0 overflow-y-auto px-4 py-6 sm:px-5 sm:py-8 md:px-12 md:py-12 lg:px-16 lg:py-14">
           {children}
         </div>
       </div>

@@ -72,20 +72,20 @@ export function AiguilleSidebar({
   });
 
   return (
-    <aside className="font-ticker flex h-full min-h-0 w-full shrink-0 flex-col overflow-y-auto overflow-x-hidden overscroll-y-contain border-r border-white/10 bg-[var(--aiguille-green)] px-5 py-6 md:w-[20rem] md:py-8 md:pl-8 md:pr-6 lg:w-[22rem]">
+    <aside className="font-ticker flex w-full shrink-0 flex-col overflow-x-hidden border-b border-white/10 bg-[var(--aiguille-green)] px-4 py-4 sm:px-5 md:h-full md:min-h-0 md:w-[20rem] md:overflow-y-auto md:overscroll-y-contain md:border-b-0 md:border-r md:py-8 md:pl-8 md:pr-6 lg:w-[22rem]">
       <div className="shrink-0">
         <Link href="/" className="group block">
-          <p className="text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
+          <p className="text-[1.45rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
             L&apos;Aiguille
           </p>
-          <p className="mt-2 text-[11px] leading-relaxed text-white/70 md:text-xs">
+          <p className="mt-1.5 max-w-[24rem] text-[10px] leading-relaxed text-white/70 md:mt-2 md:text-xs">
             <span className="text-white/45">&lt;</span>
             {t.slogan}
             <span className="text-white/45">&gt;</span>
           </p>
         </Link>
         <div
-          className="mt-5 h-px w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent"
+          className="mt-4 h-px w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent md:mt-5"
           aria-hidden
         />
       </div>
@@ -99,10 +99,10 @@ export function AiguilleSidebar({
       <nav
         className={cn(
           "shrink-0",
-          sortPanelOpen ? "mt-6" : "mt-12",
+          sortPanelOpen ? "mt-4 md:mt-6" : "mt-5 md:mt-12",
         )}
       >
-        <div className={cn(sortPanelOpen ? "space-y-10" : "space-y-16")}>
+        <div className={cn("hidden md:block", sortPanelOpen ? "space-y-10" : "space-y-16")}>
           {activeSections.map((section, idx) => {
             const title = section === "football" ? t.team : t.stadiums;
             const values = section === "football" ? teams : stadiumsSel;
@@ -124,9 +124,24 @@ export function AiguilleSidebar({
             );
           })}
         </div>
+        {activeSections.length > 0 ? (
+          <div className="flex gap-2 overflow-x-auto pb-1 md:hidden">
+            {activeSections.flatMap(section => {
+              const values = section === "football" ? teams : stadiumsSel;
+              return values.map(v => (
+                <span
+                  key={`${section}-${v}`}
+                  className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/65"
+                >
+                  {v}
+                </span>
+              ));
+            })}
+          </div>
+        ) : null}
       </nav>
 
-      <footer className="mt-10 shrink-0 border-t border-white/[0.06] pt-8 text-[10px] uppercase tracking-[0.2em] text-white/50">
+      <footer className="mt-4 shrink-0 border-t border-white/[0.06] pt-4 text-[10px] uppercase tracking-[0.18em] text-white/50 md:mt-10 md:pt-8 md:tracking-[0.2em]">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
             href={buildHref(path, params, "lang", "en")}

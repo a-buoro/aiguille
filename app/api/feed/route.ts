@@ -102,7 +102,7 @@ export async function GET(request: Request) {
   const memories = await prisma.memory.findMany({
     where: whereClause,
     orderBy: [{ feedScore: "desc" }, { createdAt: "desc" }],
-    take: cursor ? Math.max(limit + 1, 120) : Math.max(limit + 1, 500),
+    take: cursor ? Math.max(limit + 1, 80) : Math.max(limit + 1, 160),
     include: {
       match: true,
       profile: { select: { id: true, handle: true, userId: true } },

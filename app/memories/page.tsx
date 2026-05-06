@@ -234,32 +234,26 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
   }
 
   const where = buildMemoryWhere(filters);
-  const currentUserProfile =
-    session?.user?.id
-      ? await prisma.profile.findUnique({
-          where: { userId: session.user.id },
-          select: {
-            id: true,
-            handle: true,
-            displayName: true,
-            favoriteClub: true,
-            onboardingCompletedAt: true,
-            user: { select: { name: true, email: true, image: true } },
-            following: {
-              select: { followingProfileId: true },
-            },
+  const currentUserProfilePromise = session?.user?.id
+    ? prisma.profile.findUnique({
+        where: { userId: session.user.id },
+        select: {
+          id: true,
+          handle: true,
+          displayName: true,
+          favoriteClub: true,
+          onboardingCompletedAt: true,
+          user: { select: { name: true, email: true, image: true } },
+          following: {
+            select: { followingProfileId: true },
           },
-        })
-      : null;
-
-  const followedProfileIds = currentUserProfile
-    ? new Set(currentUserProfile.following.map(item => item.followingProfileId))
-    : new Set<string>();
-
-  const memories = await prisma.memory.findMany({
+        },
+      })
+    : Promise.resolve(null);
+  const memoriesPromise = prisma.memory.findMany({
     where,
     orderBy: memoryOrderBy(filters.sort),
-    take: 500,
+    take: 180,
     include: {
       match: true,
       profile: { select: { handle: true } },
@@ -278,6 +272,14 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
       },
     },
   });
+  const [currentUserProfile, memories] = await Promise.all([
+    currentUserProfilePromise,
+    memoriesPromise,
+  ]);
+
+  const followedProfileIds = currentUserProfile
+    ? new Set(currentUserProfile.following.map(item => item.followingProfileId))
+    : new Set<string>();
 
   const { prioritized: filterMatchedOwnMemories, remaining: feedCandidateMemories } =
     prioritizeOwnSidebarMatches(memories, currentUserProfile?.id ?? null, {

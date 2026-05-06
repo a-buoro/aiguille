@@ -45,6 +45,7 @@ export function MemoryDetailActions({
   const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
   const [liked, setLiked] = useState(initialLiked);
   const [likeCount, setLikeCount] = useState(initialLikeCount);
+  const [likePending, setLikePending] = useState(false);
   const [shared, setShared] = useState(false);
   const t = {
     copyPrompt: lang === "fr" ? "Copie ce lien" : "Copy this link",
@@ -82,18 +83,32 @@ export function MemoryDetailActions({
   }, [shareTitle, t.copyPrompt]);
 
   const onToggleLike = useCallback(async () => {
+    if (likePending) return;
+    const previousLiked = liked;
+    const previousLikeCount = likeCount;
+    const optimisticLiked = !previousLiked;
+    setLiked(optimisticLiked);
+    setLikeCount(Math.max(0, previousLikeCount + (optimisticLiked ? 1 : -1)));
+    setLikePending(true);
     try {
       const response = await fetch(`/api/photos/${memoryId}/like`, {
         method: "POST",
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        setLiked(previousLiked);
+        setLikeCount(previousLikeCount);
+        return;
+      }
       const payload = (await response.json()) as { liked: boolean; likeCount: number };
       setLiked(payload.liked);
       setLikeCount(payload.likeCount);
     } catch {
-      // no-op to keep action non-blocking
+      setLiked(previousLiked);
+      setLikeCount(previousLikeCount);
+    } finally {
+      setLikePending(false);
     }
-  }, [memoryId]);
+  }, [likeCount, liked, likePending, memoryId]);
 
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
@@ -105,6 +120,7 @@ export function MemoryDetailActions({
           liked && "border-rose-200/35 bg-rose-200/10 text-rose-100",
         )}
         aria-pressed={liked}
+        disabled={likePending}
       >
         <Heart
           className={cn("h-4 w-4", liked && "fill-current")}

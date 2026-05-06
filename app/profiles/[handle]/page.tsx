@@ -65,10 +65,11 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     );
   }
 
-  const session = await auth();
-  const profile = await prisma.profile.findUnique({
-    where: { handle },
-    include: {
+  const [session, profile] = await Promise.all([
+    auth(),
+    prisma.profile.findUnique({
+      where: { handle },
+      include: {
       user: {
         select: {
           id: true,
@@ -138,8 +139,9 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         },
         orderBy: { createdAt: "desc" },
       },
-    },
-  });
+      },
+    }),
+  ]);
 
   if (!profile) {
     notFound();
@@ -158,22 +160,17 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     session?.user?.id
       ? await prisma.profile.findUnique({
           where: { userId: session.user.id },
-          select: { id: true },
-        })
-      : null;
-  const isFollowing = viewerProfile
-    ? Boolean(
-        await prisma.follow.findUnique({
-          where: {
-            followerProfileId_followingProfileId: {
-              followerProfileId: viewerProfile.id,
-              followingProfileId: profile.id,
+          select: {
+            id: true,
+            following: {
+              where: { followingProfileId: profile.id },
+              select: { id: true },
+              take: 1,
             },
           },
-          select: { id: true },
-        }),
-      )
-    : false;
+        })
+      : null;
+  const isFollowing = Boolean(viewerProfile?.following.length);
   const sanitizedImage =
     profile.user.image && /^https?:\/\//i.test(profile.user.image) ? profile.user.image : null;
 

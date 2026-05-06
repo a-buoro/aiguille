@@ -118,36 +118,43 @@ export default async function MemoryDetailPage({
 
   const { id } = await params;
   const session = await auth();
-  const memory = await prisma.memory.findUnique({
-    where: { id },
-    include: {
-      match: true,
-      media: {
-        where: { status: "READY" },
-        orderBy: { sortOrder: "asc" },
-        select: {
-          id: true,
-          url: true,
-          thumbUrl: true,
-          smallUrl: true,
-          mediumUrl: true,
-          caption: true,
-        },
-      },
-      profile: {
-        select: {
-          id: true,
-          handle: true,
-          displayName: true,
-          user: {
+  const viewerProfilePromise = session?.user?.id
+    ? prisma.profile.findUnique({
+        where: { userId: session.user.id },
+        select: { id: true },
+      })
+    : Promise.resolve(null);
+  const memoryPromise = prisma.memory.findUnique({
+        where: { id },
+        include: {
+          match: true,
+          media: {
+            where: { status: "READY" },
+            orderBy: { sortOrder: "asc" },
             select: {
-              image: true,
+              id: true,
+              url: true,
+              thumbUrl: true,
+              smallUrl: true,
+              mediumUrl: true,
+              caption: true,
+            },
+          },
+          profile: {
+            select: {
+              id: true,
+              handle: true,
+              displayName: true,
+              user: {
+                select: {
+                  image: true,
+                },
+              },
             },
           },
         },
-      },
-    },
-  });
+      });
+  const [memory, viewerProfile] = await Promise.all([memoryPromise, viewerProfilePromise]);
 
   if (!memory) notFound();
 
@@ -172,13 +179,6 @@ export default async function MemoryDetailPage({
       : null;
   const publishedAtLabel = formatPublishedAt(memory.createdAt, locale);
   const shareTitle = headline;
-  const viewerProfile =
-    session?.user?.id
-      ? await prisma.profile.findUnique({
-          where: { userId: session.user.id },
-          select: { id: true },
-        })
-      : null;
   const canEdit = viewerProfile?.id === memory.profile.id;
   const viewerLike = viewerProfile
     ? await prisma.memoryLike.findUnique({
@@ -203,8 +203,8 @@ export default async function MemoryDetailPage({
     );
 
   return (
-    <article className="max-w-5xl space-y-8 text-sm">
-      <header className="space-y-4">
+    <article className="max-w-5xl space-y-6 text-sm md:space-y-8">
+      <header className="space-y-3 md:space-y-4">
         <div>
           <Link
             href={lang === "fr" ? "/memories?lang=fr" : "/memories"}
@@ -219,7 +219,7 @@ export default async function MemoryDetailPage({
             {headerMeta}
           </p>
         ) : null}
-        <h1 className="font-ticker text-[clamp(2.1rem,4vw,3.65rem)] font-bold leading-[0.95] tracking-tight text-white">
+        <h1 className="break-words font-ticker text-[clamp(1.85rem,10vw,3.65rem)] font-bold leading-[0.95] tracking-tight text-white">
           {headlineContent}
         </h1>
         {stadiumLine ? (
@@ -252,7 +252,7 @@ export default async function MemoryDetailPage({
 
       <section
         id="memory-description"
-        className="rounded-[30px] border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md md:p-6"
+        className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-md md:rounded-[30px] md:p-6"
       >
         <MemoryDetailActions
           memoryId={memory.id}
@@ -289,7 +289,7 @@ export default async function MemoryDetailPage({
             {locationLine && !secondaryLine ? (
               <span className="text-sm text-white/48">{locationLine}</span>
             ) : null}
-            <p className="mt-2 whitespace-pre-wrap text-base leading-relaxed text-white/85 md:text-[1.02rem]">
+            <p className="mt-2 whitespace-pre-wrap text-[0.95rem] leading-relaxed text-white/85 [overflow-wrap:anywhere] md:text-[1.02rem]">
               {memory.description}
             </p>
           </div>

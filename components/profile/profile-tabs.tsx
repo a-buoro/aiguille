@@ -41,10 +41,10 @@ export function ProfileTabs({
         router.replace(`?${params.toString()}`, { scroll: false });
       }}
     >
-      <TabsList variant="line" className="w-full justify-start">
-        <TabsTrigger value="shared" className="pb-2.5 pt-0">
+      <TabsList variant="line" className="w-full justify-start overflow-x-auto">
+        <TabsTrigger value="shared" className="min-h-11 shrink-0 pb-2.5 pt-0">
           <ImageIcon className="h-4 w-4" aria-hidden />
-          <span className="text-[10px] uppercase tracking-[0.18em]">{sharedLabel}</span>
+          <span className="text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em]">{sharedLabel}</span>
           <span
             className={cn(
               "inline-flex min-w-[20px] items-center justify-center rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/75",
@@ -54,9 +54,9 @@ export function ProfileTabs({
             {sharedMemories.length}
           </span>
         </TabsTrigger>
-        <TabsTrigger value="reposted" className="pb-2.5 pt-0">
+        <TabsTrigger value="reposted" className="min-h-11 shrink-0 pb-2.5 pt-0">
           <Repeat2Icon className="h-4 w-4" aria-hidden />
-          <span className="text-[10px] uppercase tracking-[0.18em]">{repostedLabel}</span>
+          <span className="text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em]">{repostedLabel}</span>
           <span
             className={cn(
               "inline-flex min-w-[20px] items-center justify-center rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/75",

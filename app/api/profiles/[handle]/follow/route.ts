@@ -47,7 +47,9 @@ export async function POST(_: Request, context: Context) {
       followingProfileId: target.id,
     },
   });
-  await refreshFeedScores(authResult.profile.userId);
+  void refreshFeedScores(authResult.profile.userId).catch(error => {
+    console.error("[follow-refresh-feed]", error);
+  });
 
   return NextResponse.json({ ok: true, following: true });
 }
@@ -74,7 +76,9 @@ export async function DELETE(_: Request, context: Context) {
       followingProfileId: target.id,
     },
   });
-  await refreshFeedScores(authResult.profile.userId);
+  void refreshFeedScores(authResult.profile.userId).catch(error => {
+    console.error("[follow-refresh-feed]", error);
+  });
 
   return NextResponse.json({ ok: true, following: false });
 }
