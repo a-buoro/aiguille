@@ -1,40 +1,51 @@
-import { getMemoriesLang } from "@/lib/memories/lang";
-
 export const metadata = {
   title: "About",
   description: "About L'Aiguille",
 };
 
-export default async function AboutPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const lang = getMemoriesLang(await searchParams);
+export default function AboutPage() {
   const t = {
-    title: lang === "fr" ? "À propos de L'Aiguille" : "About L'Aiguille",
-    p1:
-      lang === "fr"
-        ? "L'Aiguille est un endroit pour archiver les souvenirs sportifs : les matches, l'atmosphère et les personnes qui ont partagé cette journée avec vous."
-        : "L'Aiguille is a place to archive sporting memories: matches, atmosphere, and the people who shared the day with you.",
-    p2:
-      lang === "fr"
-        ? "Le feed est chronologique par défaut, et vous pouvez l'affiner avec les filtres de la sidebar : équipes, stades, date et co-utilisateurs quand des souvenirs sont partagés."
-        : "The feed is chronological by default, and you can refine it with filters from the sidebar: teams, stadiums, date, and co-users when memories are shared.",
-    p3:
-      lang === "fr"
-        ? "D'autres fonctionnalités collaboratives autour des souvenirs arrivent progressivement."
-        : "More collaborative memory features are being added incrementally.",
+    title: "About L'Aiguille",
+    imageAlt: "A football player standing on the pitch at L'Aiguille stadium in Limoux",
+    paragraphs: [
+      "L'Aiguille is named after the municipal stadium in Limoux, the small French town where I grew up — and where I discovered what it means to be a sports fan.",
+      "May 2011: my first live football match, TFC vs Arles-Avignon. The Ascension tournaments that became a spring ritual. My first game with the senior team. My first goal, scored in front of my grandfather at L'Aiguille.",
+      "These moments shaped me. But years later, I realized they were slipping away — scattered across old photos, fading tickets, and memories that deserved better.",
+      "That's why I built this platform.",
+      "L'Aiguille is where sporting memories live forever. Archive every event you've attended: the matches, the atmosphere, the people who were there with you. Track your journey chronologically, filter by teams, stadiums, or dates, and share your stories with fellow fans.",
+      "Whether it's a Champions League final or a local derby at your hometown ground, every moment you've witnessed live has a place here.",
+      "Your timeline. Your memories. Forever.",
+      "More collaborative features are being added as L'Aiguille grows.",
+    ],
   };
 
   return (
-    <article className="max-w-2xl space-y-5 text-sm text-white/85 leading-relaxed">
+    <article className="max-w-3xl space-y-6 text-sm leading-relaxed text-white/85">
       <h1 className="font-ticker text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
         {t.title}
       </h1>
-      <p>{t.p1}</p>
-      <p>{t.p2}</p>
-      <p className="text-white/60">{t.p3}</p>
+      <figure className="overflow-hidden rounded-2xl border border-white/10 bg-black/20 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.55)] md:rounded-[30px]">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#122018] sm:aspect-[16/10]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/about-aiguille-stadium.webp"
+            alt={t.imageAlt}
+            className="h-full w-full object-cover"
+            loading="eager"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/[0.04]" />
+        </div>
+      </figure>
+      <div className="max-w-2xl space-y-5">
+        {t.paragraphs.map((paragraph, index) => (
+          <p
+            key={paragraph}
+            className={index >= t.paragraphs.length - 2 ? "text-white/68" : undefined}
+          >
+            {paragraph}
+          </p>
+        ))}
+      </div>
     </article>
   );
 }
