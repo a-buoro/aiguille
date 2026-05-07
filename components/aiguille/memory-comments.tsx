@@ -1,0 +1,164 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import type { FormEvent } from "react";
+import { useState } from "react";
+
+type MemoryComment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: {
+    handle: string;
+    displayName: string;
+    image: string | null;
+  };
+};
+
+function initials(value: string) {
+  const parts = value.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase();
+  return value.slice(0, 2).toUpperCase();
+}
+
+function formatCommentDate(value: string, lang: "fr" | "en") {
+  return new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-US", {
+    dateStyle: "medium",
+  }).format(new Date(value));
+}
+
+export function MemoryComments({
+  memoryId,
+  initialComments,
+}: {
+  memoryId: string;
+  initialComments: MemoryComment[];
+}) {
+  const searchParams = useSearchParams();
+  const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
+  const [comments, setComments] = useState(initialComments);
+  const [body, setBody] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const t = {
+    title: lang === "fr" ? "Commentaires" : "Comments",
+    empty:
+      lang === "fr"
+        ? "Aucun commentaire pour le moment."
+        : "No comments yet.",
+    placeholder:
+      lang === "fr"
+        ? "Ajoute un commentaire respectueux..."
+        : "Add a respectful comment...",
+    submit: lang === "fr" ? "Publier" : "Post",
+    error: lang === "fr" ? "Impossible de publier ce commentaire." : "Could not post this comment.",
+  };
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = body.trim();
+    if (!trimmed || pending) return;
+
+    setPending(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/memories/${memoryId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body: trimmed }),
+      });
+      if (!response.ok) {
+        setError(t.error);
+        return;
+      }
+      const payload = (await response.json()) as { comment: MemoryComment };
+      setComments(previous => [...previous, payload.comment]);
+      setBody("");
+    } catch {
+      setError(t.error);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <section
+      id="memory-comments"
+      className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-md md:rounded-[30px] md:p-6"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-ticker text-lg font-bold tracking-tight text-white">{t.title}</h2>
+        <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
+          {comments.length}
+        </span>
+      </div>
+
+      <form className="mt-4 space-y-3" onSubmit={onSubmit}>
+        <label className="block">
+          <span className="sr-only">{t.placeholder}</span>
+          <textarea
+            value={body}
+            onChange={event => setBody(event.target.value)}
+            maxLength={800}
+            rows={3}
+            placeholder={t.placeholder}
+            className="w-full resize-none rounded-2xl border border-white/12 bg-black/12 px-3 py-3 text-sm leading-relaxed text-white placeholder:text-white/35 focus:border-white/30 focus:outline-none"
+          />
+        </label>
+        <div className="flex items-center justify-between gap-3">
+          {error ? <p className="text-xs text-red-200/90">{error}</p> : <span />}
+          <button
+            type="submit"
+            disabled={pending || !body.trim()}
+            className="rounded-full bg-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1b3022] transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t.submit}
+          </button>
+        </div>
+      </form>
+
+      <div className="mt-5 space-y-4">
+        {comments.length ? (
+          comments.map(comment => (
+            <article key={comment.id} className="flex gap-3">
+              <Link href={`/profiles/${comment.author.handle}`} className="shrink-0">
+                {comment.author.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={comment.author.image}
+                    alt={comment.author.displayName}
+                    className="h-9 w-9 rounded-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85">
+                    {initials(comment.author.displayName)}
+                  </span>
+                )}
+              </Link>
+              <div className="min-w-0 flex-1 rounded-2xl bg-black/10 px-3 py-2.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <Link
+                    href={`/profiles/${comment.author.handle}`}
+                    className="text-sm font-semibold text-white hover:text-white/75"
+                  >
+                    @{comment.author.handle}
+                  </Link>
+                  <span className="text-[10px] uppercase tracking-[0.16em] text-white/38">
+                    {formatCommentDate(comment.createdAt, lang)}
+                  </span>
+                </div>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-white/78 [overflow-wrap:anywhere]">
+                  {comment.body}
+                </p>
+              </div>
+            </article>
+          ))
+        ) : (
+          <p className="text-sm text-white/50">{t.empty}</p>
+        )}
+      </div>
+    </section>
+  );
+}

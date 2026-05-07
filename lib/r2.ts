@@ -10,6 +10,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import {
   MAX_PHOTO_UPLOAD_BYTES,
   PRESIGNED_UPLOAD_EXPIRES_SECONDS,
+  isAllowedPhotoContentType,
 } from "@/lib/photos";
 
 type R2Config = {
@@ -59,6 +60,29 @@ function getClientAndConfig() {
   }
 
   return { client: cachedClient, config };
+}
+
+function normalizeContentType(value: string | null | undefined): string {
+  return value?.split(";")[0]?.trim().toLowerCase() ?? "";
+}
+
+export function assertValidPhotoObjectMetadata(metadata: {
+  contentType: string | null;
+  sizeBytes: number | null;
+}): void {
+  const contentType = normalizeContentType(metadata.contentType);
+  if (!isAllowedPhotoContentType(contentType)) {
+    throw new Error("invalid_content_type");
+  }
+
+  if (
+    typeof metadata.sizeBytes !== "number" ||
+    !Number.isFinite(metadata.sizeBytes) ||
+    metadata.sizeBytes <= 0 ||
+    metadata.sizeBytes > MAX_PHOTO_UPLOAD_BYTES
+  ) {
+    throw new Error("invalid_size_bytes");
+  }
 }
 
 export function buildPublicR2Url(key: string): string {
@@ -123,12 +147,18 @@ export async function getObjectBuffer(key: string): Promise<{
     throw new Error("photo_body_missing");
   }
 
-  const bytes = await response.Body.transformToByteArray();
-  return {
-    buffer: Buffer.from(bytes),
+  const metadata = {
     contentType: response.ContentType ?? null,
     sizeBytes:
       typeof response.ContentLength === "number" ? response.ContentLength : null,
+  };
+  assertValidPhotoObjectMetadata(metadata);
+
+  const bytes = await response.Body.transformToByteArray();
+  return {
+    buffer: Buffer.from(bytes),
+    contentType: normalizeContentType(metadata.contentType),
+    sizeBytes: metadata.sizeBytes,
   };
 }
 

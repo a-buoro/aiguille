@@ -105,6 +105,7 @@ export async function GET(request: Request) {
     take: cursor ? Math.max(limit + 1, 80) : Math.max(limit + 1, 160),
     include: {
       match: true,
+      _count: { select: { comments: true } },
       profile: { select: { id: true, handle: true, userId: true } },
       media: {
         where: { status: "READY" },

@@ -3,17 +3,16 @@ import { NextResponse } from "next/server";
 import { requireDatabase } from "@/lib/database-unavailable-response";
 import { allSeasonLabelsFrom2010, recentSeasonLabels } from "@/lib/football/seasons";
 import { syncFootballMatches } from "@/lib/football/sync-matches";
+import { isAuthorizedInternalRequest } from "@/lib/security/internal-request";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 function isAuthorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization");
-  if (secret) {
-    return auth === `Bearer ${secret}`;
-  }
-  return request.headers.get("x-vercel-cron") === "1";
+  return isAuthorizedInternalRequest(request, {
+    secrets: [process.env.CRON_SECRET],
+    allowVercelCronHeaderInDevelopment: true,
+  });
 }
 
 async function runSync(request: Request) {

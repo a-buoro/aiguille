@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import type { Competition } from "@prisma/client";
-import * as XLSX from "xlsx";
+import readXlsxFile from "read-excel-file/node";
 
 type ClubStadiumEntry = {
   club: string;
@@ -13,8 +13,6 @@ type ClubStadiumEntry = {
   competitions: Competition[];
 };
 
-const DEFAULT_INPUT =
-  "/Users/utilisateur/Desktop/clubs_football_complet.xlsx";
 const OUTPUT_PATH = path.join(process.cwd(), "data", "club-stadiums.json");
 
 const DOMESTIC_COMPETITION_BY_SHEET: Array<{
@@ -103,19 +101,16 @@ function parseOtherUclSheet(rows: unknown[][]): ClubStadiumEntry[] {
 }
 
 async function main() {
-  const inputPath = process.argv[2] ?? DEFAULT_INPUT;
-  const workbook = XLSX.readFile(inputPath);
+  const inputPath = process.argv[2];
+  if (!inputPath) {
+    throw new Error("Usage: npm run clubs:import -- <path-to-workbook.xlsx>");
+  }
+
+  const sheets = await readXlsxFile(inputPath);
   const entries: ClubStadiumEntry[] = [];
 
-  for (const sheetName of workbook.SheetNames) {
-    const sheet = workbook.Sheets[sheetName];
-    if (!sheet || sheetName === "Résumé") continue;
-
-    const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-      header: 1,
-      raw: false,
-      defval: "",
-    });
+  for (const { sheet: sheetName, data: rows } of sheets) {
+    if (sheetName === "Résumé") continue;
 
     if (sheetName.startsWith("Autres clubs UCL")) {
       entries.push(...parseOtherUclSheet(rows));

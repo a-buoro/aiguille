@@ -2,29 +2,16 @@ import { NextResponse } from "next/server";
 
 import { requireDatabase } from "@/lib/database-unavailable-response";
 import { processPendingPhotoJobs } from "@/lib/photo-jobs";
+import { isAuthorizedInternalRequest } from "@/lib/security/internal-request";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 function isAuthorized(request: Request): boolean {
-  if (request.headers.get("x-vercel-cron") === "1") {
-    return true;
-  }
-
-  const auth = request.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return false;
-
-  const token = auth.slice("Bearer ".length).trim();
-  if (!token) return false;
-
-  const configuredSecrets = [
-    process.env.PROCESS_SECRET?.trim(),
-    process.env.CRON_SECRET?.trim(),
-  ].filter((value): value is string => Boolean(value));
-
-  if (configuredSecrets.length === 0) return false;
-
-  return configuredSecrets.includes(token);
+  return isAuthorizedInternalRequest(request, {
+    secrets: [process.env.PROCESS_SECRET, process.env.CRON_SECRET],
+    allowVercelCronHeaderInDevelopment: true,
+  });
 }
 
 async function run(request: Request) {

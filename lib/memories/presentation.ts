@@ -31,6 +31,7 @@ export type MemoryCardSource = {
   id: string;
   description: string;
   rating: number;
+  _count?: { comments: number };
   profile: { handle: string };
   media: MemoryCardModel["media"];
   category: MemoryCategoryValue;
@@ -186,6 +187,7 @@ export function toMemoryCardModel(
     lang,
     description: memory.description,
     rating: memory.rating,
+    commentCount: memory._count?.comments ?? 0,
     profileHandle: memory.profile.handle,
     media: memory.media,
     category: memory.category,

@@ -74,7 +74,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         select: {
           id: true,
           name: true,
-          email: true,
           image: true,
         },
       },
@@ -83,6 +82,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         take: 40,
         include: {
           match: true,
+          _count: { select: { comments: true } },
           profile: { select: { handle: true } },
           media: {
             where: { status: "READY" },
@@ -106,6 +106,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           memory: {
             include: {
               match: true,
+              _count: { select: { comments: true } },
               profile: { select: { handle: true } },
               media: {
                 where: { status: "READY" },
@@ -133,7 +134,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             select: {
               handle: true,
               displayName: true,
-              user: { select: { name: true, email: true } },
+              user: { select: { name: true } },
             },
           },
         },
@@ -154,7 +155,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const activeTab =
     resolvedSearchParams.tab === "reposted" ? "reposted" : "shared";
   const profileDisplayName =
-    profile.displayName ?? profile.user.name ?? profile.user.email ?? profile.handle;
+    profile.displayName ?? profile.user.name ?? profile.handle;
   const isOwner = session?.user?.id === profile.user.id;
   const viewerProfile =
     session?.user?.id
@@ -205,7 +206,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             displayName:
               item.following.displayName ??
               item.following.user.name ??
-              item.following.user.email ??
               item.following.handle,
           }))}
           isFollowing={isFollowing}

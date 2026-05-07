@@ -5,6 +5,8 @@ import { Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { NotificationBell } from "./notification-bell";
+
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -198,9 +200,12 @@ export function FeedHeader({
       </div>
 
       <div className="shrink-0 self-start text-left sm:text-right">
-        <h1 className="font-ticker text-[1.25rem] font-bold leading-[0.95] tracking-tight text-white sm:text-[1.35rem] md:text-[1.5rem]">
-          {t.title}
-        </h1>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          {currentUser ? <NotificationBell /> : null}
+          <h1 className="font-ticker text-[1.25rem] font-bold leading-[0.95] tracking-tight text-white sm:text-[1.35rem] md:text-[1.5rem]">
+            {t.title}
+          </h1>
+        </div>
         <p
           className="mt-2 font-ticker text-[11px] font-medium uppercase tracking-[0.18em] text-white/50 md:text-xs"
           aria-live="polite"

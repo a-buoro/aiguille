@@ -77,6 +77,12 @@ enum JobStatus {
   FAILED
 }
 
+enum NotificationType {
+  LIKE
+  COMMENT
+  FOLLOW
+}
+
 model Profile {
   id          String   @id @default(cuid())
   userId      String   @unique
@@ -97,6 +103,9 @@ model Profile {
   followedMatches ProfileFollowedMatch[]
   memoryLikes MemoryLike[]
   memoryViews MemoryView[]
+  memoryComments MemoryComment[]
+  notifications Notification[] @relation("NotificationRecipient")
+  notificationsSent Notification[] @relation("NotificationActor")
 }
 
 model Follow {
@@ -161,12 +170,29 @@ model Memory {
   reposts         MemoryRepost[]
   likes           MemoryLike[]
   views           MemoryView[]
+  comments        MemoryComment[]
+  notifications   Notification[]
 
   @@index([profileId])
   @@index([matchId])
   @@index([category])
   @@index([occurredAt])
   @@index([createdAt])
+}
+
+model MemoryComment {
+  id        String   @id @default(cuid())
+  memoryId  String
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  notifications Notification[]
+
+  @@index([memoryId, createdAt])
+  @@index([profileId, createdAt])
 }
 
 model MemoryLike {
@@ -230,6 +256,28 @@ model MemoryCoUser {
 
   @@unique([memoryId, profileId])
   @@index([profileId])
+}
+
+model Notification {
+  id                 String           @id @default(cuid())
+  recipientProfileId String
+  recipientProfile   Profile          @relation("NotificationRecipient", fields: [recipientProfileId], references: [id], onDelete: Cascade)
+  actorProfileId     String?
+  actorProfile       Profile?         @relation("NotificationActor", fields: [actorProfileId], references: [id], onDelete: SetNull)
+  type               NotificationType
+  memoryId           String?
+  memory             Memory?          @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  commentId          String?
+  comment            MemoryComment?   @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  readAt             DateTime?
+  emailedAt          DateTime?
+  createdAt          DateTime         @default(now())
+
+  @@index([recipientProfileId, createdAt])
+  @@index([recipientProfileId, readAt])
+  @@index([actorProfileId])
+  @@index([memoryId])
+  @@index([commentId])
 }
 
 model MemoryMedia {

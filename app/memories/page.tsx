@@ -243,7 +243,7 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
           displayName: true,
           favoriteClub: true,
           onboardingCompletedAt: true,
-          user: { select: { name: true, email: true, image: true } },
+          user: { select: { name: true, image: true } },
           following: {
             select: { followingProfileId: true },
           },
@@ -256,6 +256,7 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
     take: 180,
     include: {
       match: true,
+      _count: { select: { comments: true } },
       profile: { select: { handle: true } },
       media: {
         where: { status: "READY" },
@@ -316,7 +317,6 @@ export default async function MemoriesHomePage({ searchParams }: Props) {
                   displayName:
                     currentUserProfile.displayName ??
                     currentUserProfile.user.name ??
-                    currentUserProfile.user.email ??
                     currentUserProfile.handle,
                   image: currentUserProfile.user.image ?? null,
                 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
 import { MemoryDetailActions } from "@/components/aiguille/memory-detail-actions";
+import { MemoryComments } from "@/components/aiguille/memory-comments";
 import { LocalSetupHint } from "@/components/aiguille/local-setup-hint";
 import { MemoryMediaCarousel } from "@/components/aiguille/memory-media-carousel";
 import { RatingStars } from "@/components/aiguille/rating-stars";
@@ -152,6 +153,22 @@ export default async function MemoryDetailPage({
               },
             },
           },
+          comments: {
+            orderBy: { createdAt: "asc" },
+            take: 100,
+            select: {
+              id: true,
+              body: true,
+              createdAt: true,
+              profile: {
+                select: {
+                  handle: true,
+                  displayName: true,
+                  user: { select: { image: true } },
+                },
+              },
+            },
+          },
         },
       });
   const [memory, viewerProfile] = await Promise.all([memoryPromise, viewerProfilePromise]);
@@ -257,7 +274,7 @@ export default async function MemoryDetailPage({
         <MemoryDetailActions
           memoryId={memory.id}
           shareTitle={shareTitle}
-          commentHref="#memory-description"
+          commentHref="#memory-comments"
           authorHandle={authorHandle}
           canEdit={canEdit}
           description={memory.description}
@@ -295,6 +312,19 @@ export default async function MemoryDetailPage({
           </div>
         </div>
       </section>
+      <MemoryComments
+        memoryId={memory.id}
+        initialComments={memory.comments.map(comment => ({
+          id: comment.id,
+          body: comment.body,
+          createdAt: comment.createdAt.toISOString(),
+          author: {
+            handle: comment.profile.handle,
+            displayName: comment.profile.displayName ?? `@${comment.profile.handle}`,
+            image: comment.profile.user.image,
+          },
+        }))}
+      />
     </article>
   );
 }

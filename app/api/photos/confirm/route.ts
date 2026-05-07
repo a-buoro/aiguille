@@ -5,7 +5,7 @@ import { requireDatabase } from "@/lib/database-unavailable-response";
 import { triggerDevPhotoProcessing } from "@/lib/photo-jobs";
 import { photoErrorMessage } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
-import { headObject } from "@/lib/r2";
+import { assertValidPhotoObjectMetadata, headObject } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 
@@ -54,9 +54,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    await headObject(media.originalKey);
-  } catch {
-    return NextResponse.json({ error: "upload_not_found" }, { status: 400 });
+    const metadata = await headObject(media.originalKey);
+    assertValidPhotoObjectMetadata(metadata);
+  } catch (error) {
+    const message = photoErrorMessage(error, "upload_not_found");
+    await prisma.memoryMedia.update({
+      where: { id: media.id },
+      data: {
+        status: "ERROR",
+        error: message,
+      },
+    });
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   try {

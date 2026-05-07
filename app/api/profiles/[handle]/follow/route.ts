@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireSessionProfile } from "@/lib/auth/require-session-profile";
 import { requireDatabase } from "@/lib/database-unavailable-response";
 import { refreshFeedScores } from "@/lib/feed/worker";
+import { createNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -34,19 +35,31 @@ export async function POST(_: Request, context: Context) {
     return NextResponse.json({ error: "cannot_follow_self" }, { status: 400 });
   }
 
-  await prisma.follow.upsert({
+  const existingFollow = await prisma.follow.findUnique({
     where: {
       followerProfileId_followingProfileId: {
         followerProfileId: authResult.profile.id,
         followingProfileId: target.id,
       },
     },
-    update: {},
-    create: {
-      followerProfileId: authResult.profile.id,
-      followingProfileId: target.id,
-    },
   });
+
+  if (!existingFollow) {
+    await prisma.follow.create({
+      data: {
+        followerProfileId: authResult.profile.id,
+        followingProfileId: target.id,
+      },
+    });
+    void createNotification({
+      recipientProfileId: target.id,
+      actorProfileId: authResult.profile.id,
+      type: "FOLLOW",
+    }).catch(error => {
+      console.error("[follow-notification]", error);
+    });
+  }
+
   void refreshFeedScores(authResult.profile.userId).catch(error => {
     console.error("[follow-refresh-feed]", error);
   });

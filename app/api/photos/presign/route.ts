@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 
 import { requireSessionProfile } from "@/lib/auth/require-session-profile";
 import { requireDatabase } from "@/lib/database-unavailable-response";
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
 
   try {
     const extension = safeUploadExtension(filename, contentType);
-    const key = `uploads/${authResult.userId}/${uuidv4()}.${extension}`;
+    const key = `uploads/${authResult.userId}/${randomUUID()}.${extension}`;
 
     const media = await prisma.memoryMedia.create({
       data: {

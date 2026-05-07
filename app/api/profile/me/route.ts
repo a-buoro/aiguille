@@ -6,10 +6,43 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-function isHttpUrl(value: string): boolean {
+function isPrivateHostname(hostname: string): boolean {
+  const normalized = hostname.toLowerCase().replace(/\.$/, "");
+  if (
+    normalized === "localhost" ||
+    normalized.endsWith(".localhost") ||
+    normalized === "0.0.0.0"
+  ) {
+    return true;
+  }
+
+  if (normalized === "::1" || normalized.startsWith("fc") || normalized.startsWith("fd")) {
+    return true;
+  }
+
+  const parts = normalized.split(".").map(part => Number(part));
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) {
+    return false;
+  }
+
+  const [first, second] = parts;
+  return (
+    first === 10 ||
+    first === 127 ||
+    first === 0 ||
+    (first === 100 && second >= 64 && second <= 127) ||
+    (first === 169 && second === 254) ||
+    (first === 172 && second >= 16 && second <= 31) ||
+    (first === 192 && second === 168) ||
+    (first === 198 && (second === 18 || second === 19)) ||
+    first >= 224
+  );
+}
+
+function isPublicHttpsUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
+    return parsed.protocol === "https:" && !isPrivateHostname(parsed.hostname);
   } catch {
     return false;
   }
@@ -42,7 +75,7 @@ export async function PATCH(request: Request) {
     typeof payload.favoriteClub === "string" ? payload.favoriteClub.trim().slice(0, 120) : undefined;
 
   if (image !== undefined && image.length > 0) {
-    if (!isHttpUrl(image)) {
+    if (!isPublicHttpsUrl(image)) {
       return NextResponse.json({ error: "invalid_image_url" }, { status: 400 });
     }
   }

@@ -1,6 +1,6 @@
 import { JobStatus, PhotoStatus } from "@prisma/client";
 
-import { photoErrorMessage } from "@/lib/photos";
+import { MAX_PHOTO_UPLOAD_BYTES, photoErrorMessage } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 import {
   buildPublicR2Url,
@@ -10,6 +10,7 @@ import {
 } from "@/lib/r2";
 
 const PUBLIC_CACHE_CONTROL = "public, max-age=31536000, immutable";
+const MAX_SHARP_INPUT_PIXELS = 24_000_000;
 
 const VARIANTS = [
   { name: "thumb", field: "thumbUrl", width: 200, quality: 80 },
@@ -71,15 +72,20 @@ export async function processImage(
 
   const sourceKey = existing.originalKey || originalKey;
   const { buffer, contentType, sizeBytes } = await getObjectBuffer(sourceKey);
+  if (buffer.length > MAX_PHOTO_UPLOAD_BYTES) {
+    throw new Error("invalid_size_bytes");
+  }
+
   const sharp = (await import("sharp")).default;
-  const metadata = await sharp(buffer).rotate().metadata();
+  const sharpOptions = { limitInputPixels: MAX_SHARP_INPUT_PIXELS };
+  const metadata = await sharp(buffer, sharpOptions).rotate().metadata();
   const uploadedKeys: string[] = [];
 
   try {
     const variantUrls = {} as Record<VariantField, string>;
 
     for (const variant of VARIANTS) {
-      const output = await sharp(buffer)
+      const output = await sharp(buffer, sharpOptions)
         .rotate()
         .resize({
           width: variant.width,

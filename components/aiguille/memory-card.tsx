@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -96,6 +97,8 @@ export function MemoryCard({
   const viewTrackedRef = useRef(false);
   const href =
     memory.lang === "fr" ? `/memories/${memory.id}?lang=fr` : `/memories/${memory.id}`;
+  const commentHref = `${href}#memory-comments`;
+  const commentLabel = memory.lang === "fr" ? "Commenter" : "Comment";
   const slides: Array<{
     id: string;
     src: string;
@@ -224,9 +227,19 @@ export function MemoryCard({
 
   return (
     <div ref={cardRef} className={shellClassName} style={style}>
-      <Link href={href} className="block h-full">
+      <Link href={href} className="block min-h-0 flex-1">
         {content}
       </Link>
+      <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] px-3 py-2.5">
+        <Link
+          href={commentHref}
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/58 transition-colors hover:border-white/16 hover:bg-white/[0.06] hover:text-white"
+        >
+          <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+          <span>{commentLabel}</span>
+        </Link>
+        <span className="text-[10px] tabular-nums text-white/38">{memory.commentCount}</span>
+      </div>
     </div>
   );
 }

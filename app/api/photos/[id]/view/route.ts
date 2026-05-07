@@ -23,32 +23,49 @@ export async function POST(_: Request, context: { params: Promise<{ id: string }
       })
     : null;
 
-  try {
-    if (profile) {
-      const alreadyCounted = await prisma.memoryView.findFirst({
-        where: {
-          memoryId: id,
-          profileId: profile.id,
-          viewedAt: { gt: oneHourAgo() },
-        },
-        select: { id: true },
-      });
-      if (alreadyCounted) {
-        return NextResponse.json({ ok: true });
-      }
-    }
+  if (!profile) {
+    return NextResponse.json({ ok: true, counted: false });
+  }
 
-    await prisma.memoryView.create({
-      data: {
+  try {
+    const alreadyCounted = await prisma.memoryView.findFirst({
+      where: {
         memoryId: id,
-        profileId: profile?.id ?? null,
+        profileId: profile.id,
+        viewedAt: { gt: oneHourAgo() },
       },
       select: { id: true },
     });
+    if (alreadyCounted) {
+      return NextResponse.json({ ok: true, counted: false });
+    }
 
-    await prisma.$executeRaw`UPDATE "Memory" SET "viewCount" = "viewCount" + 1 WHERE "id" = ${id}`;
-    return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: true });
+    const memory = await prisma.memory.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!memory) {
+      return NextResponse.json({ error: "memory_not_found" }, { status: 404 });
+    }
+
+    await prisma.$transaction([
+      prisma.memoryView.create({
+        data: {
+          memoryId: id,
+          profileId: profile.id,
+        },
+        select: { id: true },
+      }),
+      prisma.memory.update({
+        where: { id },
+        data: { viewCount: { increment: 1 } },
+        select: { id: true },
+      }),
+    ]);
+
+    return NextResponse.json({ ok: true, counted: true });
+  } catch (error) {
+    console.error("Could not record memory view", error);
+    return NextResponse.json({ error: "could_not_record_view" }, { status: 500 });
   }
 }

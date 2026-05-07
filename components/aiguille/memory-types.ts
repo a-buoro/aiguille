@@ -15,6 +15,7 @@ export type MemoryCardModel = {
   lang?: "en" | "fr";
   description: string;
   rating: number;
+  commentCount: number;
   profileHandle: string;
   media: MemoryCardMedia[];
   category: MemoryCategoryValue;
