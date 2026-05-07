@@ -208,6 +208,17 @@ export default async function MemoryDetailPage({
         select: { id: true },
       })
     : null;
+  const viewerRepost = viewerProfile
+    ? await prisma.memoryRepost.findUnique({
+        where: {
+          profileId_memoryId: {
+            profileId: viewerProfile.id,
+            memoryId: memory.id,
+          },
+        },
+        select: { id: true },
+      })
+    : null;
   const headlineContent =
     memory.category === "GAMEDAY" && memory.match && memory.match.score1 != null && memory.match.score2 != null ? (
       <>
@@ -281,6 +292,7 @@ export default async function MemoryDetailPage({
           media={memory.media}
           initialLiked={Boolean(viewerLike)}
           initialLikeCount={memory.likeCount}
+          initialReposted={Boolean(viewerRepost)}
         />
         <div className="mt-5 h-px bg-white/10" />
         <div className="mt-5 flex items-start gap-3 md:gap-4">

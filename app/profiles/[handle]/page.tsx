@@ -101,7 +101,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       },
       reposts: {
         orderBy: { createdAt: "desc" },
-        take: 40,
         include: {
           memory: {
             include: {

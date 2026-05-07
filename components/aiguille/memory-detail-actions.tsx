@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, MessageCircle, Repeat2 } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -23,6 +23,7 @@ type Props = {
   }>;
   initialLiked?: boolean;
   initialLikeCount?: number;
+  initialReposted?: boolean;
   className?: string;
 };
 
@@ -39,48 +40,47 @@ export function MemoryDetailActions({
   media = [],
   initialLiked = false,
   initialLikeCount = 0,
+  initialReposted = false,
   className,
 }: Props) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
   const [liked, setLiked] = useState(initialLiked);
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [likePending, setLikePending] = useState(false);
-  const [shared, setShared] = useState(false);
+  const [reposted, setReposted] = useState(initialReposted);
+  const [repostPending, setRepostPending] = useState(false);
   const t = {
-    copyPrompt: lang === "fr" ? "Copie ce lien" : "Copy this link",
     liked: lang === "fr" ? "Aimé" : "Liked",
     like: lang === "fr" ? "Aimer" : "Like",
     comment: lang === "fr" ? "Commenter" : "Comment",
-    copied: lang === "fr" ? "Copié" : "Copied",
+    reposted: lang === "fr" ? "Reposté" : "Reposted",
     repost: lang === "fr" ? "Repartager" : "Repost",
   };
 
-  const handleShare = useCallback(async () => {
-    const url = window.location.href;
-
+  const onToggleRepost = useCallback(async () => {
+    if (repostPending) return;
+    const previousReposted = reposted;
+    setReposted(!previousReposted);
+    setRepostPending(true);
     try {
-      if (navigator.share) {
-        await navigator.share({
-          title: shareTitle,
-          url,
-        });
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        window.prompt(t.copyPrompt, url);
+      const response = await fetch(`/api/memories/${memoryId}/repost`, {
+        method: "POST",
+      });
+      if (!response.ok) {
+        setReposted(previousReposted);
         return;
       }
-
-      setShared(true);
-      window.setTimeout(() => setShared(false), 1800);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        return;
-      }
-      console.error("[memory-share]", error);
+      const payload = (await response.json()) as { reposted: boolean };
+      setReposted(payload.reposted);
+      router.refresh();
+    } catch {
+      setReposted(previousReposted);
+    } finally {
+      setRepostPending(false);
     }
-  }, [shareTitle, t.copyPrompt]);
+  }, [memoryId, repostPending, reposted, router]);
 
   const onToggleLike = useCallback(async () => {
     if (likePending) return;
@@ -137,14 +137,16 @@ export function MemoryDetailActions({
 
       <button
         type="button"
-        onClick={() => void handleShare()}
+        onClick={() => void onToggleRepost()}
         className={cn(
           ACTION_CLASS_NAME,
-          shared && "border-emerald-200/35 bg-emerald-200/10 text-emerald-100",
+          reposted && "border-emerald-200/35 bg-emerald-200/10 text-emerald-100",
         )}
+        aria-pressed={reposted}
+        disabled={repostPending}
       >
         <Repeat2 className="h-4 w-4" aria-hidden />
-        <span>{shared ? t.copied : t.repost}</span>
+        <span>{reposted ? t.reposted : t.repost}</span>
       </button>
 
       <MemoryOverflowMenu
