@@ -35,7 +35,7 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <figure className="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-black/20 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.55)] md:rounded-[30px]">
+      <figure className="max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-black/20 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.55)] md:rounded-[30px]">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#122018] sm:aspect-[3/2]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
