@@ -3,6 +3,7 @@ import path from "node:path";
 
 import type { Competition } from "@prisma/client";
 import readXlsxFile from "read-excel-file/node";
+import { DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE } from "@/lib/football/competitions";
 
 type ClubStadiumEntry = {
   club: string;
@@ -20,11 +21,11 @@ const DOMESTIC_COMPETITION_BY_SHEET: Array<{
   sourceLeague: string;
   domesticCompetition: Competition | null;
 }> = [
-  { prefix: "Ligue 1", sourceLeague: "Ligue 1", domesticCompetition: "LIGUE_1" },
-  { prefix: "La Liga", sourceLeague: "La Liga", domesticCompetition: null },
-  { prefix: "Serie A", sourceLeague: "Serie A", domesticCompetition: null },
-  { prefix: "Premier League", sourceLeague: "Premier League", domesticCompetition: null },
-  { prefix: "Bundesliga", sourceLeague: "Bundesliga", domesticCompetition: null },
+  { prefix: "Ligue 1", sourceLeague: "Ligue 1", domesticCompetition: DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE["Ligue 1"] },
+  { prefix: "La Liga", sourceLeague: "La Liga", domesticCompetition: DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE["La Liga"] },
+  { prefix: "Serie A", sourceLeague: "Serie A", domesticCompetition: DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE["Serie A"] },
+  { prefix: "Premier League", sourceLeague: "Premier League", domesticCompetition: DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE["Premier League"] },
+  { prefix: "Bundesliga", sourceLeague: "Bundesliga", domesticCompetition: DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE.Bundesliga },
 ];
 
 function normalizeCell(value: unknown): string {

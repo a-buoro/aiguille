@@ -1,11 +1,13 @@
 import type { MemoryCardModel, MemoryCategoryValue } from "@/components/aiguille/memory-types";
+import {
+  competitionLabel,
+  type SupportedCompetition,
+} from "@/lib/football/competitions";
 import type { MemoriesLang } from "@/lib/memories/lang";
 import { memoriesLocale } from "@/lib/memories/lang";
 
-type CompetitionValue = "LIGUE_1" | "CHAMPIONS_LEAGUE";
-
 type DisplayableMatch = {
-  competition?: CompetitionValue;
+  competition?: SupportedCompetition;
   seasonLabel?: string;
   playAt: Date;
   team1Name: string;
@@ -141,13 +143,7 @@ export function memoryHeaderMeta(memory: DisplayableMemory, lang: MemoriesLang =
   if (memory.category === "GAMEDAY" && memory.match) {
     const parts = [
       formatDate(memory.match.playAt, { lang }),
-      memory.match.competition === "LIGUE_1"
-        ? "Ligue 1"
-        : memory.match.competition === "CHAMPIONS_LEAGUE"
-          ? lang === "fr"
-            ? "Ligue des champions"
-            : "Champions League"
-          : null,
+      memory.match.competition ? competitionLabel(memory.match.competition, lang) : null,
       normalizeText(memory.match.seasonLabel),
     ];
     return compactParts(parts).join(" · ");

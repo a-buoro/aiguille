@@ -56,6 +56,10 @@ model VerificationToken {
 enum Competition {
   LIGUE_1
   CHAMPIONS_LEAGUE
+  LA_LIGA
+  PREMIER_LEAGUE
+  SERIE_A
+  BUNDESLIGA
 }
 
 enum MemoryCategory {
@@ -102,6 +106,7 @@ model Profile {
   following   Follow[] @relation("ProfileFollowing")
   followedMatches ProfileFollowedMatch[]
   memoryLikes MemoryLike[]
+  memoryCommentLikes MemoryCommentLike[]
   memoryViews MemoryView[]
   memoryComments MemoryComment[]
   notifications Notification[] @relation("NotificationRecipient")
@@ -187,8 +192,10 @@ model MemoryComment {
   profileId String
   profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
   body      String
+  likeCount Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  likes     MemoryCommentLike[]
   notifications Notification[]
 
   @@index([memoryId, createdAt])
@@ -205,6 +212,19 @@ model MemoryLike {
 
   @@unique([profileId, memoryId])
   @@index([memoryId])
+  @@index([profileId])
+}
+
+model MemoryCommentLike {
+  id        String        @id @default(cuid())
+  profileId String
+  profile   Profile       @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  commentId String
+  comment   MemoryComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([profileId, commentId])
+  @@index([commentId])
   @@index([profileId])
 }
 

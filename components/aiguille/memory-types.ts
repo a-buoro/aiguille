@@ -1,3 +1,5 @@
+import type { SupportedCompetition } from "@/lib/football/competitions";
+
 export type BentoSize = "featured" | "wide" | "tall" | "default";
 export type MemoryCategoryValue = "GAMEDAY" | "STADIUM_TOUR" | "FITNESS";
 
@@ -26,7 +28,7 @@ export type MemoryCardModel = {
   locationCity: string | null;
   locationCountry: string | null;
   match: {
-    competition?: "LIGUE_1" | "CHAMPIONS_LEAGUE";
+    competition?: SupportedCompetition;
     seasonLabel?: string;
     team1Name: string;
     team2Name: string;

@@ -2,15 +2,19 @@ import type { Competition } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { requireDatabase } from "@/lib/database-unavailable-response";
+import {
+  SUPPORTED_COMPETITIONS,
+  isSupportedCompetition,
+} from "@/lib/football/competitions";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const COMPETITIONS: Competition[] = ["LIGUE_1", "CHAMPIONS_LEAGUE"];
+const COMPETITIONS: Competition[] = [...SUPPORTED_COMPETITIONS];
 
 function parseCompetition(v: string | null): Competition | undefined {
   if (!v) return undefined;
-  return COMPETITIONS.includes(v as Competition) ? (v as Competition) : undefined;
+  return isSupportedCompetition(v) ? (v as Competition) : undefined;
 }
 
 export async function GET(req: Request) {

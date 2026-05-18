@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
 import { useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 type MemoryComment = {
   id: string;
   body: string;
+  likeCount: number;
+  likedByViewer: boolean;
   createdAt: string;
   author: {
     handle: string;
@@ -52,6 +57,8 @@ export function MemoryComments({
         ? "Ajoute un commentaire respectueux..."
         : "Add a respectful comment...",
     submit: lang === "fr" ? "Publier" : "Post",
+    like: lang === "fr" ? "Aimer" : "Like",
+    liked: lang === "fr" ? "Aimé" : "Liked",
     error: lang === "fr" ? "Impossible de publier ce commentaire." : "Could not post this comment.",
   };
 
@@ -79,6 +86,54 @@ export function MemoryComments({
       setError(t.error);
     } finally {
       setPending(false);
+    }
+  }
+
+  async function onToggleLike(commentId: string) {
+    const previousComment = comments.find(comment => comment.id === commentId);
+    if (!previousComment) return;
+
+    setComments(previous =>
+      previous.map(comment => {
+        if (comment.id !== commentId) return comment;
+        const nextLiked = !comment.likedByViewer;
+        return {
+          ...comment,
+          likedByViewer: nextLiked,
+          likeCount: Math.max(0, comment.likeCount + (nextLiked ? 1 : -1)),
+        };
+      }),
+    );
+
+    if (!previousComment) return;
+
+    try {
+      const response = await fetch(`/api/comments/${commentId}/like`, {
+        method: "POST",
+      });
+      if (!response.ok) {
+        setComments(previous =>
+          previous.map(comment => (comment.id === commentId ? previousComment : comment)),
+        );
+        return;
+      }
+
+      const payload = (await response.json()) as { liked: boolean; likeCount: number };
+      setComments(previous =>
+        previous.map(comment =>
+          comment.id === commentId
+            ? {
+                ...comment,
+                likedByViewer: payload.liked,
+                likeCount: payload.likeCount,
+              }
+            : comment,
+        ),
+      );
+    } catch {
+      setComments(previous =>
+        previous.map(comment => (comment.id === commentId ? previousComment : comment)),
+      );
     }
   }
 
@@ -152,6 +207,33 @@ export function MemoryComments({
                 <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-white/78 [overflow-wrap:anywhere]">
                   {comment.body}
                 </p>
+                <div className="mt-2 flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void onToggleLike(comment.id)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors",
+                      comment.likedByViewer
+                        ? "border-rose-200/35 bg-rose-200/10 text-rose-100"
+                        : "border-white/10 bg-white/[0.03] text-white/55 hover:border-white/20 hover:text-white/75",
+                    )}
+                    aria-pressed={comment.likedByViewer}
+                  >
+                    <Heart
+                      className={cn("h-3.5 w-3.5", comment.likedByViewer && "fill-current")}
+                      aria-hidden
+                    />
+                    <span>{comment.likedByViewer ? t.liked : t.like}</span>
+                    <span
+                      className={cn(
+                        "tabular-nums",
+                        comment.likedByViewer ? "text-rose-100/80" : "text-white/45",
+                      )}
+                    >
+                      {comment.likeCount}
+                    </span>
+                  </button>
+                </div>
               </div>
             </article>
           ))

@@ -1,5 +1,6 @@
 "use client";
 
+import type { SupportedCompetition } from "@/lib/football/competitions";
 import { ChevronDown, Star } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -7,12 +8,17 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PhotoUploadGrid } from "@/components/aiguille/photo-upload-grid";
+import {
+  competitionLabel,
+  isSupportedCompetition,
+  SUPPORTED_COMPETITIONS,
+} from "@/lib/football/competitions";
 import { memoriesLocale, type MemoriesLang } from "@/lib/memories/lang";
 import { cn } from "@/lib/utils";
 
 type MatchRow = {
   id: string;
-  competition: "LIGUE_1" | "CHAMPIONS_LEAGUE";
+  competition: SupportedCompetition;
   seasonLabel: string;
   playAt: string;
   team1Name: string;
@@ -31,10 +37,7 @@ type TeamCompetitionSummary = {
 
 const DRAFT_KEY = "aiguille-memory-draft-v1";
 
-const ALL_GAMEDAY_COMPETITIONS: Array<"LIGUE_1" | "CHAMPIONS_LEAGUE"> = [
-  "LIGUE_1",
-  "CHAMPIONS_LEAGUE",
-];
+const ALL_GAMEDAY_COMPETITIONS = [...SUPPORTED_COMPETITIONS];
 
 const STAR_RATING_OPTIONS = [1, 2, 3, 4, 5] as const;
 const GLOBAL_COMPETITION_SCOPE_KEY = "__global__";
@@ -84,11 +87,6 @@ const FEED_PREVIEW_CARDS = [
   },
 ] as const;
 
-function competitionLabel(c: MatchRow["competition"], lang: MemoriesLang) {
-  if (c === "LIGUE_1") return "Ligue 1";
-  return lang === "fr" ? "Ligue des champions" : "Champions League";
-}
-
 function formatKickoff(iso: string, lang: MemoriesLang) {
   try {
     return new Intl.DateTimeFormat(memoriesLocale(lang), {
@@ -117,7 +115,7 @@ function categoryTitle(category: EventCategory, lang: MemoriesLang) {
 }
 
 function parseCompetitionValue(value: string): CompetitionValue {
-  return value === "LIGUE_1" || value === "CHAMPIONS_LEAGUE" ? value : "";
+  return isSupportedCompetition(value) ? value : "";
 }
 
 function normalizeStarRating(value: string) {
@@ -146,6 +144,7 @@ type DraftPayload = {
   selected: MatchRow | null;
   rating: string;
   description: string;
+  stadiumTourDate?: string;
   fitnessDate?: string;
   fitnessCity?: string;
   fitnessCountry?: string;
@@ -184,6 +183,7 @@ export function NewMemoryForm() {
   const [rating, setRating] = useState<string>("4");
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const [description, setDescription] = useState("");
+  const [stadiumTourDate, setStadiumTourDate] = useState("");
   const [fitnessDate, setFitnessDate] = useState("");
   const [fitnessCity, setFitnessCity] = useState("");
   const [fitnessCountry, setFitnessCountry] = useState("");
@@ -403,7 +403,7 @@ export function NewMemoryForm() {
       ? teamCompetitionSummary.competitions
       : null;
 
-  const gamedayCompetitionOptions = useMemo((): Array<"LIGUE_1" | "CHAMPIONS_LEAGUE"> => {
+  const gamedayCompetitionOptions = useMemo((): SupportedCompetition[] => {
     if (category !== "gameday") return ALL_GAMEDAY_COMPETITIONS;
     if (!competitionScopeKey) return ALL_GAMEDAY_COMPETITIONS;
     if (syncedCompetitionsForTeam === null) return [];
@@ -466,6 +466,7 @@ export function NewMemoryForm() {
       setSelected(d.selected ?? null);
       setRating(normalizeStarRating(d.rating ?? "4"));
       setDescription(d.description ?? "");
+      setStadiumTourDate(typeof d.stadiumTourDate === "string" ? d.stadiumTourDate : "");
       setFitnessDate(typeof d.fitnessDate === "string" ? d.fitnessDate : "");
       setFitnessCity(typeof d.fitnessCity === "string" ? d.fitnessCity : "");
       setFitnessCountry(typeof d.fitnessCountry === "string" ? d.fitnessCountry : "");
@@ -565,7 +566,7 @@ export function NewMemoryForm() {
         const competitions = Array.isArray(data.competitions)
           ? data.competitions.filter(
               (value): value is MatchRow["competition"] =>
-                value === "LIGUE_1" || value === "CHAMPIONS_LEAGUE",
+                typeof value === "string" && isSupportedCompetition(value),
             )
           : [];
         setTeamCompetitionSummary({ scopeKey: competitionScopeKey, competitions });
@@ -653,6 +654,7 @@ export function NewMemoryForm() {
       selected,
       rating,
       description,
+      stadiumTourDate,
       fitnessDate,
       fitnessCity,
       fitnessCountry,
@@ -689,6 +691,7 @@ export function NewMemoryForm() {
     setSelected(null);
     setRating("4");
     setDescription("");
+    setStadiumTourDate("");
     setFitnessDate("");
     setFitnessCity("");
     setFitnessCountry("");
@@ -742,6 +745,7 @@ export function NewMemoryForm() {
             ? {
                 category: "STADIUM_TOUR" as const,
                 locationName: trimmedQuery,
+                occurredAt: stadiumTourDate || null,
                 rating: selectedRating,
                 description,
                 photoIds: photoGridState.readyPhotoIds,
@@ -1021,28 +1025,13 @@ export function NewMemoryForm() {
                       </div>
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>{t.month}</span>
-                      <div className="relative">
-                        <select
-                          value={monthIndex === null ? "" : String(monthIndex)}
-                          onChange={e => {
-                            const v = e.target.value;
-                            setMonthIndex(v === "" ? null : Number(v));
-                          }}
-                          className={cn(control, "appearance-none pr-10")}
-                        >
-                          <option value="">{t.any}</option>
-                          {monthLabels.map((name, i) => (
-                            <option key={name} value={String(i)}>
-                              {name}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40"
-                          aria-hidden
-                        />
-                      </div>
+                      <span className={labelEyebrow}>{t.date}</span>
+                      <input
+                        type="date"
+                        value={stadiumTourDate}
+                        onChange={e => setStadiumTourDate(e.target.value)}
+                        className={cn(control, "[color-scheme:dark]")}
+                      />
                     </label>
                     <div
                       ref={gamePanelRef}

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Search } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronDown, Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { SidebarAuth } from "./sidebar-auth";
 import { NotificationBell } from "./notification-bell";
 
 function usePrefersReducedMotion() {
@@ -82,6 +83,14 @@ function initialsFromName(value: string) {
   return value.slice(0, 2).toUpperCase();
 }
 
+function buildHref(path: string, searchParams: URLSearchParams, key: string, value: string): string {
+  const next = new URLSearchParams(searchParams.toString());
+  if (value) next.set(key, value);
+  else next.delete(key);
+  const s = next.toString();
+  return s ? `${path}?${s}` : path;
+}
+
 export function FeedHeader({
   memoryCount,
   currentUser,
@@ -89,9 +98,12 @@ export function FeedHeader({
   memoryCount: number;
   currentUser?: CurrentUserSummary | null;
 }) {
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
+  const path = pathname?.startsWith("/memories") ? pathname : "/memories";
+  const params = new URLSearchParams(searchParams.toString());
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [searchOpen, setSearchOpen] = useState(() => Boolean(searchParams.get("q")?.trim()));
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -135,8 +147,11 @@ export function FeedHeader({
     openSearch: lang === "fr" ? "Ouvrir la recherche" : "Open search",
     title: lang === "fr" ? "Souvenirs" : "Memories",
     saved: lang === "fr" ? "souvenirs enregistrés" : "memories saved",
+    about: lang === "fr" ? "A propos" : "About",
     yourProfile: lang === "fr" ? "Votre profil" : "Your profile",
   };
+  const otherLang = lang === "fr" ? "en" : "fr";
+  const otherLangLabel = otherLang.toUpperCase();
   const profileHref = currentUser
     ? lang === "fr"
       ? `/profiles/${currentUser.handle}?lang=fr`
@@ -147,7 +162,7 @@ export function FeedHeader({
     <header className="mb-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8 md:mb-16 lg:mb-20">
       <div
         ref={wrapRef}
-        className="flex w-full min-w-0 flex-1 items-center gap-0 sm:max-w-[min(100%,24rem)]"
+        className="flex w-full min-w-0 flex-1 items-start gap-0 pt-[1px] sm:max-w-[min(100%,24rem)]"
       >
         <div
           className={`overflow-hidden transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none ${
@@ -155,7 +170,7 @@ export function FeedHeader({
           }`}
         >
           <form
-            className="flex min-w-0 items-end gap-2 pr-2 sm:pr-3"
+            className="flex min-h-6 min-w-0 items-center gap-2 pr-2 pt-0.5 sm:pr-3"
             onSubmit={e => {
               e.preventDefault();
               apply();
@@ -177,11 +192,11 @@ export function FeedHeader({
                 }
               }}
               placeholder={t.placeholder}
-              className="w-[calc(100vw-6.5rem)] max-w-full border-0 border-b border-white/25 bg-transparent pb-1.5 font-sans text-sm text-white placeholder:text-white/35 transition-[border-color] duration-200 focus:border-white/60 focus:outline-none sm:w-[min(20rem,calc(100vw-6rem))]"
+              className="w-[calc(100vw-6.5rem)] max-w-full border-0 bg-transparent font-sans text-sm text-white placeholder:text-white/35 focus:outline-none sm:w-[min(20rem,calc(100vw-6rem))]"
             />
             <button
               type="submit"
-              className="mb-0.5 shrink-0 font-ticker text-[9px] font-semibold uppercase tracking-[0.2em] text-white/50 transition-colors hover:text-white/90"
+              className="shrink-0 font-ticker text-[9px] font-semibold uppercase tracking-[0.2em] text-white/50 transition-colors hover:text-white/90"
             >
               {t.go}
             </button>
@@ -193,7 +208,7 @@ export function FeedHeader({
           aria-controls="feed-search"
           aria-label={searchOpen ? t.closeSearch : t.openSearch}
           onClick={() => setSearchOpen(v => !v)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full text-white/55 transition-[color,background-color] duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 sm:size-10"
+          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-white/55 transition-[color,background-color] duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
         >
           <Search className="size-[1.15rem] stroke-[1.75]" aria-hidden />
         </button>
@@ -201,19 +216,55 @@ export function FeedHeader({
 
       <div className="shrink-0 self-start text-left sm:text-right">
         <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/10 pb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white/58 sm:justify-end md:gap-x-5 md:tracking-[0.2em]">
+            <div className="group relative">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-white/95 transition-colors hover:border-white/18 hover:bg-white/[0.06]"
+                aria-haspopup="menu"
+                aria-label={`Language: ${lang.toUpperCase()}`}
+              >
+                <span>{lang.toUpperCase()}</span>
+                <ChevronDown className="h-3 w-3 text-white/45 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180" />
+              </button>
+              <div className="pointer-events-none absolute left-0 top-full z-20 min-w-[4.5rem] pt-1.5 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 sm:left-auto sm:right-0">
+                <div className="overflow-hidden rounded-xl border border-white/10 bg-[#173023]/95 p-1 text-left shadow-xl shadow-black/20 backdrop-blur-md">
+                  <Link
+                    href={buildHref(path, params, "lang", otherLang)}
+                    className="block rounded-lg px-2 py-1.5 text-white/78 transition-colors hover:bg-white/[0.06] hover:text-white"
+                    role="menuitem"
+                  >
+                    {otherLangLabel}
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <Link
+              href={buildHref("/memories/about", params, "lang", lang)}
+              className="transition-colors hover:text-white/90"
+            >
+              {t.about}
+            </Link>
+            <span className="text-white/25" aria-hidden>
+              ·
+            </span>
+            <SidebarAuth />
+          </div>
           {currentUser ? <NotificationBell /> : null}
           <h1 className="font-ticker text-[1.25rem] font-bold leading-[0.95] tracking-tight text-white sm:text-[1.35rem] md:text-[1.5rem]">
             {t.title}
           </h1>
         </div>
-        <p
-          className="mt-2 font-ticker text-[11px] font-medium uppercase tracking-[0.18em] text-white/50 md:text-xs"
-          aria-live="polite"
-        >
-          <span className="tabular-nums text-white/75">{countShown}</span>
-          <span className="mx-1.5 text-white/25">·</span>
-          <span>{t.saved}</span>
-        </p>
+        {currentUser ? (
+          <p
+            className="mt-2 font-ticker text-[11px] font-medium uppercase tracking-[0.18em] text-white/50 md:text-xs"
+            aria-live="polite"
+          >
+            <span className="tabular-nums text-white/75">{countShown}</span>
+            <span className="mx-1.5 text-white/25">·</span>
+            <span>{t.saved}</span>
+          </p>
+        ) : null}
         {currentUser && profileHref ? (
           <Link
             href={profileHref}

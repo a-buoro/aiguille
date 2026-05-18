@@ -6,7 +6,6 @@ import { useCallback, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { SidebarAuth } from "./sidebar-auth";
 import { SortMemoriesSidebar } from "./sort-memories-sidebar";
 
 type Props = {
@@ -23,14 +22,6 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-function buildHref(path: string, searchParams: URLSearchParams, key: string, value: string): string {
-  const next = new URLSearchParams(searchParams.toString());
-  if (value) next.set(key, value);
-  else next.delete(key);
-  const s = next.toString();
-  return s ? `${path}?${s}` : path;
-}
-
 export function AiguilleSidebar({
   footballTeams,
   rugbyTeams: _rugbyTeamsUnused,
@@ -39,8 +30,8 @@ export function AiguilleSidebar({
   void _rugbyTeamsUnused;
   const pathname = usePathname();
   const sp = useSearchParams();
-  const path = pathname?.startsWith("/memories") ? pathname : "/memories";
-  const params = new URLSearchParams(sp.toString());
+  void pathname;
+  void sp;
   const lang = sp.get("lang") === "fr" ? "fr" : "en";
   const teams = sp.getAll("team").map(t => t.trim()).filter(Boolean);
   const stadiumsSel = sp.getAll("stadium").map(s => s.trim()).filter(Boolean);
@@ -59,7 +50,6 @@ export function AiguilleSidebar({
   const t = {
     team: lang === "fr" ? "<VOS DERNIERS MATCHS FOOT>" : "<YOUR LAST FOOTBALL GAMES>",
     stadiums: lang === "fr" ? "<STADES VISITES>" : "<STADIUMS YOU VISITED>",
-    about: lang === "fr" ? "A propos" : "About",
     slogan:
       lang === "fr"
         ? "Les plus grandes victoires, pour toujours"
@@ -140,30 +130,6 @@ export function AiguilleSidebar({
           </div>
         ) : null}
       </nav>
-
-      <footer className="mt-4 shrink-0 border-t border-white/[0.06] pt-4 text-[10px] uppercase tracking-[0.18em] text-white/50 md:mt-10 md:pt-8 md:tracking-[0.2em]">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link
-            href={buildHref(path, params, "lang", "en")}
-            className={lang === "en" ? "text-white/95" : "hover:text-white/90"}
-          >
-            EN
-          </Link>
-          <Link
-            href={buildHref(path, params, "lang", "fr")}
-            className={lang === "fr" ? "text-white/95" : "hover:text-white/90"}
-          >
-            FR
-          </Link>
-          <Link href={buildHref("/memories/about", params, "lang", lang)} className="hover:text-white/90">
-            {t.about}
-          </Link>
-          <span className="text-white/30" aria-hidden>
-            ·
-          </span>
-          <SidebarAuth />
-        </div>
-      </footer>
     </aside>
   );
 }

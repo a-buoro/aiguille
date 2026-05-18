@@ -5,10 +5,10 @@ import { findHomeClubStadium } from "@/lib/football/club-stadiums";
 import { prisma } from "@/lib/prisma";
 import type { OpenFootballFile, OpenFootballMatch } from "./openfootball-types";
 import {
-  championsLeagueUrl,
+  competitionUrl,
   fetchOpenFootballJson,
-  ligue1Url,
 } from "./openfootball-fetch";
+import { SUPPORTED_COMPETITIONS } from "./competitions";
 
 export type SyncResult = {
   competition: Competition;
@@ -146,16 +146,11 @@ export async function syncFootballMatches(opts: {
 }): Promise<SyncResult[]> {
   const results: SyncResult[] = [];
   for (const seasonLabel of opts.seasonLabels) {
-    results.push(
-      await syncOneUrl("LIGUE_1", seasonLabel, ligue1Url(seasonLabel)),
-    );
-    results.push(
-      await syncOneUrl(
-        "CHAMPIONS_LEAGUE",
-        seasonLabel,
-        championsLeagueUrl(seasonLabel),
-      ),
-    );
+    for (const competition of SUPPORTED_COMPETITIONS) {
+      results.push(
+        await syncOneUrl(competition, seasonLabel, competitionUrl(competition, seasonLabel)),
+      );
+    }
   }
   return results;
 }

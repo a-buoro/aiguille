@@ -56,9 +56,17 @@ export default function AboutPage() {
         </section>
 
         <section className="space-y-4">
-          {t.mission.map(paragraph => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
+          <div className="space-y-3">
+            {t.mission.slice(0, 2).map(paragraph => (
+              <p
+                key={paragraph}
+                className="rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-4 text-[1.02rem] leading-7 text-white shadow-[0_18px_45px_-28px_rgba(0,0,0,0.55)] md:px-5"
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+          <p>{t.mission[2]}</p>
         </section>
 
         <section className="space-y-3 border-t border-white/10 pt-5">

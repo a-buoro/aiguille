@@ -135,6 +135,10 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
 
   const t = {
     filter: lang === "fr" ? "Trier" : "Sort",
+    filterHelp:
+      lang === "fr"
+        ? "Classe tes souvenirs et affine la liste par equipe ou stade."
+        : "Order your memories and narrow the list by team or stadium.",
     team: lang === "fr" ? "Équipe" : "Team",
     stadium: lang === "fr" ? "Stade" : "Stadium",
     teamPh: lang === "fr" ? "Rechercher…" : "Search…",
@@ -174,6 +178,9 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
           </svg>
         </span>
       </button>
+      <p className="max-w-[22rem] pr-6 text-[11px] leading-relaxed text-white/38">
+        {t.filterHelp}
+      </p>
 
       <div
         id="sort-memories-panel"

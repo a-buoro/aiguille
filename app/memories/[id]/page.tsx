@@ -159,7 +159,13 @@ export default async function MemoryDetailPage({
             select: {
               id: true,
               body: true,
+              likeCount: true,
               createdAt: true,
+              likes: {
+                select: {
+                  profileId: true,
+                },
+              },
               profile: {
                 select: {
                   handle: true,
@@ -329,6 +335,10 @@ export default async function MemoryDetailPage({
         initialComments={memory.comments.map(comment => ({
           id: comment.id,
           body: comment.body,
+          likeCount: comment.likeCount,
+          likedByViewer: viewerProfile
+            ? comment.likes.some(like => like.profileId === viewerProfile.id)
+            : false,
           createdAt: comment.createdAt.toISOString(),
           author: {
             handle: comment.profile.handle,

@@ -14,16 +14,22 @@ type Context = {
 function serializeComment(comment: {
   id: string;
   body: string;
+  likeCount: number;
   createdAt: Date;
+  likes?: Array<{ profileId: string }>;
   profile: {
     handle: string;
     displayName: string | null;
     user: { image: string | null };
   };
-}) {
+}, viewerProfileId?: string | null) {
   return {
     id: comment.id,
     body: comment.body,
+    likeCount: comment.likeCount,
+    likedByViewer: viewerProfileId
+      ? (comment.likes ?? []).some(like => like.profileId === viewerProfileId)
+      : false,
     createdAt: comment.createdAt.toISOString(),
     author: {
       handle: comment.profile.handle,
@@ -61,7 +67,13 @@ export async function GET(_: Request, context: Context) {
     select: {
       id: true,
       body: true,
+      likeCount: true,
       createdAt: true,
+      likes: {
+        select: {
+          profileId: true,
+        },
+      },
       profile: {
         select: {
           handle: true,
@@ -72,7 +84,7 @@ export async function GET(_: Request, context: Context) {
     },
   });
 
-  return NextResponse.json({ comments: comments.map(serializeComment) });
+  return NextResponse.json({ comments: comments.map(comment => serializeComment(comment)) });
 }
 
 export async function POST(request: Request, context: Context) {
@@ -116,6 +128,7 @@ export async function POST(request: Request, context: Context) {
     select: {
       id: true,
       body: true,
+      likeCount: true,
       createdAt: true,
       profile: {
         select: {

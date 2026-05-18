@@ -29,11 +29,19 @@ function notificationCopy(notification: {
   type: NotificationType;
   actorProfile: { handle: string; displayName: string | null } | null;
   memory: { id: string; title: string | null; description: string } | null;
+  comment: { body: string } | null;
 }) {
   const actor = actorName(notification);
   const memoryLabel = notification.memory?.title ?? notification.memory?.description.slice(0, 80) ?? "ton post";
+  const commentLabel = notification.comment?.body.slice(0, 80) ?? "ton commentaire";
 
   if (notification.type === "LIKE") {
+    if (notification.comment) {
+      return {
+        subject: `${actor} a aimé ton commentaire`,
+        text: `${actor} a aimé ton commentaire: ${commentLabel}`,
+      };
+    }
     return {
       subject: `${actor} a aimé ton souvenir`,
       text: `${actor} a aimé ton souvenir: ${memoryLabel}`,
@@ -81,6 +89,11 @@ export async function createNotification(input: CreateNotificationInput) {
           id: true,
           title: true,
           description: true,
+        },
+      },
+      comment: {
+        select: {
+          body: true,
         },
       },
     },

@@ -18,6 +18,9 @@ type NotificationItem = {
 function notificationLabel(notification: NotificationItem, lang: "fr" | "en") {
   const actor = notification.actor?.displayName ?? (lang === "fr" ? "Quelqu'un" : "Someone");
   if (notification.type === "LIKE") {
+    if (notification.comment) {
+      return lang === "fr" ? `${actor} a aimé ton commentaire` : `${actor} liked your comment`;
+    }
     return lang === "fr" ? `${actor} a aimé ton souvenir` : `${actor} liked your memory`;
   }
   if (notification.type === "COMMENT") {

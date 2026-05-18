@@ -2,6 +2,7 @@ import type { Competition } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { requireDatabase } from "@/lib/database-unavailable-response";
+import { SUPPORTED_COMPETITIONS } from "@/lib/football/competitions";
 import {
   longestSearchToken,
   matchesTeamVariant,
@@ -10,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const COMPETITIONS: Competition[] = ["LIGUE_1", "CHAMPIONS_LEAGUE"];
+const COMPETITIONS: Competition[] = [...SUPPORTED_COMPETITIONS];
 export async function GET(req: Request) {
   const unavailable = requireDatabase();
   if (unavailable) return unavailable;

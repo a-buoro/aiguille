@@ -2,6 +2,7 @@ import type { Competition } from "@prisma/client";
 
 import rawClubStadiums from "@/data/club-stadiums.json";
 
+import { DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE } from "./competitions";
 import { matchesTeamVariant } from "./team-name-match";
 
 export type ClubStadiumEntry = {
@@ -15,6 +16,11 @@ export type ClubStadiumEntry = {
 
 const clubStadiums = rawClubStadiums as ClubStadiumEntry[];
 
+function supportsCompetition(entry: ClubStadiumEntry, competition: Competition) {
+  if (entry.competitions.includes(competition)) return true;
+  return DOMESTIC_COMPETITION_BY_SOURCE_LEAGUE[entry.sourceLeague] === competition;
+}
+
 export function findHomeClubStadium(input: {
   competition: Competition | null | undefined;
   teamName: string | null | undefined;
@@ -24,7 +30,7 @@ export function findHomeClubStadium(input: {
 
   const exact = clubStadiums.find(
     entry =>
-      entry.competitions.includes(input.competition!) &&
+      supportsCompetition(entry, input.competition!) &&
       entry.aliases.some(alias => alias.toLowerCase() === teamName.toLowerCase()),
   );
 
@@ -32,7 +38,7 @@ export function findHomeClubStadium(input: {
 
   const matched = clubStadiums.find(
     entry =>
-      entry.competitions.includes(input.competition!) &&
+      supportsCompetition(entry, input.competition!) &&
       entry.aliases.some(alias => matchesTeamVariant(teamName, alias)),
   );
 

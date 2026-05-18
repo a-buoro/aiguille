@@ -1,14 +1,17 @@
 import type { OpenFootballFile } from "./openfootball-types";
+import {
+  OPENFOOTBALL_PATH_BY_COMPETITION,
+  type SupportedCompetition,
+} from "./competitions";
 
 const BASE =
   "https://raw.githubusercontent.com/openfootball/football.json/master";
 
-export function ligue1Url(seasonLabel: string): string {
-  return `${BASE}/${seasonLabel}/fr.1.json`;
-}
-
-export function championsLeagueUrl(seasonLabel: string): string {
-  return `${BASE}/${seasonLabel}/uefa.cl.json`;
+export function competitionUrl(
+  competition: SupportedCompetition,
+  seasonLabel: string,
+): string {
+  return `${BASE}/${seasonLabel}/${OPENFOOTBALL_PATH_BY_COMPETITION[competition]}.json`;
 }
 
 export async function fetchOpenFootballJson(
