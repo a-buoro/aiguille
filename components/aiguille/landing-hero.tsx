@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 
@@ -75,26 +76,32 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
         </nav>
       </header>
 
-      <section className="relative flex min-h-screen flex-col items-center justify-center px-4 pb-14 pt-32 sm:px-5 md:px-10 md:pb-20 md:pt-32 lg:px-14">
+      <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 pb-14 pt-32 sm:px-5 md:px-10 md:pb-20 md:pt-32 lg:px-14">
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <div className="relative size-full min-h-[100vh]">
+            <Image
+              src="/images/landing-hero-field.png"
+              alt=""
+              fill
+              priority
+              className="aiguille-landing-bg-zoom grayscale object-cover object-[center_62%]"
+              sizes="100vw"
+            />
+          </div>
+        </div>
         <div
-          className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_100%,rgba(255,255,255,0.08),transparent_45%),linear-gradient(180deg,#254330_0%,#1d3426_42%,#14251b_100%)]"
+          className="absolute inset-0 bg-[color-mix(in_oklab,var(--aiguille-green)_58%,transparent)] mix-blend-multiply"
           aria-hidden
         />
         <div
-          className="absolute inset-0 opacity-70"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
-            backgroundSize: "72px 72px",
-            maskImage: "linear-gradient(to bottom, transparent 8%, black 28%, black 78%, transparent 100%)",
-          }}
+          className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_100%,rgba(255,255,255,0.09),transparent_45%),linear-gradient(180deg,#254330cc_0%,#1d3426d9_42%,#14251beb_100%)]"
           aria-hidden
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#1b3022] via-[#1b3022]/78 to-[#1b3022]/35"
+          className="absolute inset-0 bg-gradient-to-t from-[#1b3022]/96 via-[#1b3022]/76 to-[#1b3022]/38"
           aria-hidden
         />
-        <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_100%,rgba(0,0,0,0.45),transparent)]" aria-hidden />
+        <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_100%,rgba(0,0,0,0.48),transparent)]" aria-hidden />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[56rem] -translate-y-4 flex-col items-center text-center md:-translate-y-6 lg:-translate-y-8">
           <p className="aiguille-fade-up max-w-[20rem] font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-white/65 sm:text-[11px] sm:tracking-[0.38em] md:text-xs">

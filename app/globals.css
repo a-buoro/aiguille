@@ -104,6 +104,28 @@
     }
   }
 
+  @keyframes aiguille-landing-bg-zoom {
+    0% {
+      transform: scale(1);
+    }
+    100% {
+      transform: scale(1.085);
+    }
+  }
+
+  .aiguille-landing-bg-zoom {
+    animation: aiguille-landing-bg-zoom 52s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aiguille-landing-bg-zoom {
+      animation: none;
+      transform: none;
+      will-change: auto;
+    }
+  }
+
   @keyframes aiguille-fade-up {
     from {
       opacity: 0;
