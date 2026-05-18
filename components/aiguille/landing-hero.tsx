@@ -39,7 +39,7 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
   const newMemoryHref = `/memories/new?${newMemoryParams.toString()}`;
 
   return (
-    <main className="min-h-screen bg-[var(--aiguille-green)] text-white">
+    <>
       <header className="fixed left-0 right-0 top-0 z-50 flex items-start justify-between gap-4 px-4 py-4 sm:items-center sm:px-5 sm:py-5 md:px-10 md:py-6">
         <span className="font-ticker text-[11px] font-semibold uppercase tracking-[0.22em] text-white/90">
           L&apos;Aiguille
@@ -141,6 +141,6 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
           </div>
         </div>
       </section>
-    </main>
+    </>
   );
 }

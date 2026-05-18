@@ -1,6 +1,9 @@
 "use client";
 
+import { Suspense, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+
+import { SiteFooter, SiteFooterSkeleton } from "@/components/aiguille/site-footer";
 
 import { GamedayTicker } from "./gameday-ticker";
 import { AiguilleSidebar } from "./sidebar";
@@ -9,7 +12,7 @@ type Props = {
   footballTeams: string[];
   rugbyTeams: string[];
   stadiums: string[];
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 export function AiguilleShell({
@@ -22,7 +25,14 @@ export function AiguilleShell({
   const isStandaloneMemoriesPage = pathname === "/memories/sign-in";
 
   if (isStandaloneMemoriesPage) {
-    return <div className="min-h-screen bg-[var(--aiguille-green)] text-white">{children}</div>;
+    return (
+      <div className="flex min-h-screen flex-col bg-[var(--aiguille-green)] text-white">
+        {children}
+        <Suspense fallback={<SiteFooterSkeleton />}>
+          <SiteFooter />
+        </Suspense>
+      </div>
+    );
   }
 
   return (
@@ -34,8 +44,11 @@ export function AiguilleShell({
           rugbyTeams={rugbyTeams}
           stadiums={stadiums}
         />
-        <div className="flex-1 min-w-0 overflow-y-auto px-4 py-6 sm:px-5 sm:py-8 md:px-12 md:py-12 lg:px-16 lg:py-14">
+        <div className="flex min-h-0 flex-1 min-w-0 flex-col overflow-y-auto px-4 py-6 sm:px-5 sm:py-8 md:px-12 md:py-12 lg:px-16 lg:py-14">
           {children}
+          <Suspense fallback={<SiteFooterSkeleton />}>
+            <SiteFooter />
+          </Suspense>
         </div>
       </div>
     </div>
