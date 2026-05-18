@@ -89,6 +89,14 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
   }, [pathname, router, spKey]);
 
   useEffect(() => {
+    const hasMeaningfulFilters =
+      teamsSelected.length > 0 ||
+      stadiumsSelected.length > 0 ||
+      sp.get("q")?.trim() ||
+      sp.get("date")?.trim() ||
+      sp.get("co")?.trim();
+    if (!hasMeaningfulFilters) return;
+
     const controller = new AbortController();
     const query = spKey ? `?${spKey}` : "";
 
@@ -112,7 +120,7 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
       });
 
     return () => controller.abort();
-  }, [spKey]);
+  }, [sp, spKey, stadiumsSelected.length, teamsSelected.length]);
 
   const push = useCallback(
     (updates: Record<string, ParamValue>) => {

@@ -109,6 +109,7 @@ export function FeedHeader({
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const countShown = useCountUp(memoryCount);
+  const countLabel = String(countShown).padStart(2, "0");
 
   useEffect(() => {
     const param = searchParams.get("q") ?? "";
@@ -224,7 +225,7 @@ export function FeedHeader({
               className="font-ticker text-[11px] font-medium uppercase tracking-[0.18em] text-white/50 md:text-xs"
               aria-live="polite"
             >
-              <span className="tabular-nums text-white/75">{countShown}</span>
+              <span className="inline-block min-w-[2ch] tabular-nums text-white/75">{countLabel}</span>
               <span className="mx-1.5 text-white/25">·</span>
               <span>{t.saved}</span>
             </p>

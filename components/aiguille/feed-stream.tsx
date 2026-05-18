@@ -10,10 +10,14 @@ import type { MemoryCardModel } from "./memory-types";
 
 export function FeedStream({
   initialPosts,
+  initialHasNextPage = false,
+  initialNextCursor = null,
   lang,
   enabled = true,
 }: {
   initialPosts: MemoryCardModel[];
+  initialHasNextPage?: boolean;
+  initialNextCursor?: string | null;
   lang: "fr" | "en";
   enabled?: boolean;
 }) {
@@ -27,6 +31,9 @@ export function FeedStream({
     userId: sp.get("userId") ?? undefined,
     limit: 20,
     enabled,
+    initialPosts,
+    initialHasNextPage,
+    initialNextCursor,
   });
 
   useEffect(() => {

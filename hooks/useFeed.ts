@@ -12,6 +12,9 @@ type UseFeedOptions = {
   queryParams?: URLSearchParams;
   limit?: number;
   enabled?: boolean;
+  initialPosts?: FeedPost[];
+  initialNextCursor?: string | null;
+  initialHasNextPage?: boolean;
 };
 
 type UseFeedReturn = {
@@ -31,14 +34,24 @@ type FeedResponse = {
 };
 
 export function useFeed(options: UseFeedOptions = {}): UseFeedReturn {
-  const { eventId, userId, queryParams, limit = 20, enabled = true } = options;
-  const [posts, setPosts] = useState<FeedPost[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [hasNextPage, setHasNextPage] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
+  const {
+    eventId,
+    userId,
+    queryParams,
+    limit = 20,
+    enabled = true,
+    initialPosts = [],
+    initialNextCursor = null,
+    initialHasNextPage = false,
+  } = options;
+  const [posts, setPosts] = useState<FeedPost[]>(initialPosts);
+  const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
+  const [hasNextPage, setHasNextPage] = useState(initialHasNextPage);
+  const [isLoading, setIsLoading] = useState(enabled && initialPosts.length === 0);
   const [isFetching, setIsFetching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isMountedRef = useRef(true);
+  const hydratedFromServerRef = useRef(initialPosts.length > 0);
 
   useEffect(() => {
     return () => {
@@ -98,6 +111,23 @@ export function useFeed(options: UseFeedOptions = {}): UseFeedReturn {
     })();
   }, [enabled, fetchPage]);
 
+  useEffect(() => {
+    if (!enabled) {
+      setPosts(initialPosts);
+      setNextCursor(initialNextCursor);
+      setHasNextPage(initialHasNextPage);
+      setIsLoading(false);
+      return;
+    }
+
+    setPosts(initialPosts);
+    setNextCursor(initialNextCursor);
+    setHasNextPage(initialHasNextPage);
+    setError(null);
+    hydratedFromServerRef.current = initialPosts.length > 0;
+    setIsLoading(initialPosts.length === 0);
+  }, [enabled, initialHasNextPage, initialNextCursor, initialPosts, queryKey]);
+
   const fetchNextPage = useCallback(() => {
     if (!enabled || !hasNextPage || isFetching || !nextCursor) return;
     setIsFetching(true);
@@ -116,8 +146,13 @@ export function useFeed(options: UseFeedOptions = {}): UseFeedReturn {
   }, [enabled, fetchPage, hasNextPage, isFetching, nextCursor]);
 
   useEffect(() => {
+    if (!enabled) return;
+    if (hydratedFromServerRef.current) {
+      hydratedFromServerRef.current = false;
+      return;
+    }
     refresh();
-  }, [refresh]);
+  }, [enabled, refresh, queryKey]);
 
   return {
     posts,

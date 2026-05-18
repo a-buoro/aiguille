@@ -25,7 +25,8 @@ export function CardImageCarousel({
   className?: string;
 }) {
   const [active, setActive] = useState(0);
-  const visible = useRef(true);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isEnhanced, setIsEnhanced] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const advance = useCallback(() => {
@@ -39,7 +40,8 @@ export function CardImageCarousel({
     if (!el) return;
     const obs = new IntersectionObserver(
       ([entry]) => {
-        visible.current = entry.isIntersecting;
+        setIsVisible(entry.isIntersecting);
+        if (entry.isIntersecting) setIsEnhanced(true);
       },
       { threshold: 0.1 },
     );
@@ -49,18 +51,20 @@ export function CardImageCarousel({
 
   // Auto-advance timer
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (slides.length <= 1 || !isEnhanced) return;
     const id = setInterval(() => {
-      if (visible.current) advance();
+      if (isVisible) advance();
     }, INTERVAL_MS);
     return () => clearInterval(id);
-  }, [advance, slides.length]);
+  }, [advance, isEnhanced, isVisible, slides.length]);
 
   if (slides.length === 0) return null;
 
   return (
     <div ref={containerRef} className={cn("absolute inset-0", className)}>
-      {slides.map((slide, i) => (
+      {(isEnhanced ? slides : slides.slice(active, active + 1)).map((slide, index) => {
+        const slideIndex = isEnhanced ? index : active;
+        return (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={slide.id}
@@ -68,12 +72,15 @@ export function CardImageCarousel({
           srcSet={slide.srcSet}
           sizes={slide.sizes}
           alt={slide.alt ?? ""}
+          loading={slideIndex === 0 ? "eager" : "lazy"}
+          decoding="async"
           className={cn(
             "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
-            i === active ? "opacity-100" : "opacity-0",
+            slideIndex === active ? "opacity-100" : "opacity-0",
           )}
         />
-      ))}
+        );
+      })}
     </div>
   );
 }
