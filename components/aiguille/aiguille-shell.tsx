@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 import { GamedayTicker } from "./gameday-ticker";
 import { AiguilleSidebar } from "./sidebar";
 
@@ -14,6 +18,13 @@ export function AiguilleShell({
   stadiums,
   children,
 }: Props) {
+  const pathname = usePathname();
+  const isStandaloneMemoriesPage = pathname === "/memories/sign-in";
+
+  if (isStandaloneMemoriesPage) {
+    return <div className="min-h-screen bg-[var(--aiguille-green)] text-white">{children}</div>;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--aiguille-green)] text-white">
       <GamedayTicker />
