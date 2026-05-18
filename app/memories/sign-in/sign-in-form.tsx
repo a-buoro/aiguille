@@ -85,8 +85,21 @@ export function SignInForm() {
       lang === "fr"
         ? "La requête a échoué. En local, lance Mailpit et vérifie EMAIL_SERVER dans"
         : "Request failed. For local dev, run Mailpit and confirm EMAIL_SERVER in",
-    back: lang === "fr" ? "← Souvenirs" : "← Memories",
   };
+
+  function landingBackLabel(href: string): string {
+    try {
+      const u = new URL(href, "https://example.org");
+      if (u.pathname === "/" || u.pathname === "") {
+        return lang === "fr" ? "Accueil" : "Home";
+      }
+    } catch {
+      /* ignore */
+    }
+    return lang === "fr" ? "Souvenirs" : "Memories";
+  }
+
+  const backLabel = landingBackLabel(backHref);
 
   return (
     <div className="text-sm space-y-6 max-w-md">
@@ -156,7 +169,7 @@ export function SignInForm() {
         </form>
       )}
 
-      <BackLink href={backHref} label={t.back.replace(/^←\s*/, "")} />
+      <BackLink href={backHref} label={backLabel} />
     </div>
   );
 }

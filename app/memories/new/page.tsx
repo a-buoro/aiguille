@@ -7,6 +7,23 @@ import { getMemoriesLang } from "@/lib/memories/lang";
 
 import { NewMemoryForm } from "./new-memory-form";
 
+function resolveSignInBackHref(
+  params: Record<string, string | string[] | undefined>,
+  lang: ReturnType<typeof getMemoriesLang>,
+): string {
+  const raw = params.signInBack;
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (
+    typeof value === "string" &&
+    value.startsWith("/") &&
+    !value.startsWith("//") &&
+    !value.includes("\\")
+  ) {
+    return value;
+  }
+  return lang === "fr" ? "/memories?lang=fr" : "/memories";
+}
+
 export const dynamic = "force-dynamic";
 
 export const metadata = {
@@ -43,21 +60,13 @@ export default async function NewMemoryPage({
 
   const session = await auth();
   if (!session?.user?.id) {
-    const next = new URLSearchParams(
-      lang === "fr"
-        ? {
-            lang: "fr",
-            callbackUrl: "/memories/new?lang=fr",
-            returnTo: "/memories/new?lang=fr",
-          }
-        : {
-            callbackUrl: "/memories/new",
-            returnTo: "/memories/new",
-          },
-    );
-    redirect(
-      `/memories/sign-in?${next.toString()}`,
-    );
+    const returnTo = resolveSignInBackHref(resolvedSearchParams, lang);
+    const next = new URLSearchParams({
+      callbackUrl: lang === "fr" ? "/memories/new?lang=fr" : "/memories/new",
+      returnTo,
+    });
+    if (lang === "fr") next.set("lang", "fr");
+    redirect(`/memories/sign-in?${next.toString()}`);
   }
 
   return <NewMemoryForm />;

@@ -33,7 +33,10 @@ export function LandingHero({ lang = "en" }: { lang?: "en" | "fr" }) {
   );
   const signOutCallbackUrl = lang === "fr" ? "/?lang=fr" : "/";
   const aboutHref = lang === "fr" ? "/memories/about?lang=fr" : "/memories/about";
-  const newMemoryHref = lang === "fr" ? "/memories/new?lang=fr" : "/memories/new";
+  const newMemoryParams = new URLSearchParams();
+  if (lang === "fr") newMemoryParams.set("lang", "fr");
+  newMemoryParams.set("signInBack", lang === "fr" ? "/?lang=fr" : "/");
+  const newMemoryHref = `/memories/new?${newMemoryParams.toString()}`;
 
   return (
     <main className="min-h-screen bg-[var(--aiguille-green)] text-white">
