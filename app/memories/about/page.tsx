@@ -1,3 +1,5 @@
+import { BackLink } from "@/components/aiguille/back-link";
+
 export const metadata = {
   title: "About",
   description: "About L'Aiguille",
@@ -5,6 +7,7 @@ export const metadata = {
 
 export default function AboutPage() {
   const t = {
+    back: "Memories",
     title: "About L'Aiguille",
     imageAlt: "A football player standing on the pitch at L'Aiguille stadium in Limoux",
     lead: "L'Aiguille is named after the municipal stadium in Limoux, the small French town where I grew up and where I discovered what it means to be a sports fan.",
@@ -26,6 +29,8 @@ export default function AboutPage() {
 
   return (
     <article className="max-w-4xl space-y-8 text-white/85">
+      <BackLink href="/memories" label={t.back} />
+
       <div className="max-w-2xl space-y-4">
         <h1 className="font-ticker text-[1.65rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
           {t.title}

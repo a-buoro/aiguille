@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BackLink } from "@/components/aiguille/back-link";
 import { MemoryDetailActions } from "@/components/aiguille/memory-detail-actions";
 import { MemoryComments } from "@/components/aiguille/memory-comments";
 import { LocalSetupHint } from "@/components/aiguille/local-setup-hint";
@@ -107,12 +108,7 @@ export default async function MemoryDetailPage({
     return (
       <div className="space-y-6">
         <LocalSetupHint />
-        <Link
-          href={lang === "fr" ? "/memories?lang=fr" : "/memories"}
-          className="text-xs uppercase tracking-[0.2em] text-white/50 hover:text-white/80"
-        >
-          ← {t.back}
-        </Link>
+        <BackLink href={lang === "fr" ? "/memories?lang=fr" : "/memories"} label={t.back} />
       </div>
     );
   }
@@ -240,13 +236,7 @@ export default async function MemoryDetailPage({
     <article className="max-w-5xl space-y-6 text-sm md:space-y-8">
       <header className="space-y-3 md:space-y-4">
         <div>
-          <Link
-            href={lang === "fr" ? "/memories?lang=fr" : "/memories"}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/68 transition-colors hover:border-white/14 hover:bg-white/[0.04] hover:text-white"
-          >
-            <span aria-hidden>←</span>
-            <span>{t.back}</span>
-          </Link>
+          <BackLink href={lang === "fr" ? "/memories?lang=fr" : "/memories"} label={t.back} />
         </div>
         {headerMeta ? (
           <p className="text-[10px] uppercase tracking-[0.25em] text-white/45">

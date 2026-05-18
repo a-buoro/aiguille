@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { BackLink } from "@/components/aiguille/back-link";
+
 export function SignInForm() {
   const searchParams = useSearchParams();
   const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
@@ -154,11 +156,7 @@ export function SignInForm() {
         </form>
       )}
 
-      <p className="text-xs text-white/45">
-        <Link href={backHref} className="underline underline-offset-4 decoration-white/30">
-          {t.back}
-        </Link>
-      </p>
+      <BackLink href={backHref} label={t.back.replace(/^←\s*/, "")} />
     </div>
   );
 }

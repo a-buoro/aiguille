@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BackLink } from "@/components/aiguille/back-link";
 import { LocalSetupHint } from "@/components/aiguille/local-setup-hint";
 import { ProfileHeaderCard } from "@/components/aiguille/profile-header-card";
 import type { MemoryCardModel } from "@/components/aiguille/memory-types";
@@ -55,12 +56,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     return (
       <div className="space-y-6">
         <LocalSetupHint />
-        <Link
-          href={memoriesHref}
-          className="text-xs uppercase tracking-[0.2em] text-white/50 hover:text-white/80"
-        >
-          {t.back}
-        </Link>
+        <BackLink href={memoriesHref} label={t.back.replace(/^←\s*/, "")} />
       </div>
     );
   }
@@ -183,12 +179,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-8">
-      <Link
-        href={memoriesHref}
-        className="inline-block text-[10px] uppercase tracking-[0.2em] text-white/50 hover:text-white/90"
-      >
-        {t.back}
-      </Link>
+      <BackLink href={memoriesHref} label={t.back.replace(/^←\s*/, "")} />
       <div className="space-y-2">
         <p className="text-[10px] uppercase tracking-[0.3em] text-white/45">{t.title}</p>
         <ProfileHeaderCard

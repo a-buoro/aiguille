@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { BackLink } from "@/components/aiguille/back-link";
 import { getMemoriesLang } from "@/lib/memories/lang";
 
 export const metadata = {
@@ -86,13 +85,7 @@ export default async function CommunityStandardsPage({
     <article className="max-w-5xl space-y-8 font-ticker text-sm text-white/82">
       <header className="space-y-5">
         <div>
-          <Link
-            href={lang === "fr" ? "/memories?lang=fr" : "/memories"}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/68 transition-colors hover:border-white/14 hover:bg-white/[0.04] hover:text-white"
-          >
-            <span aria-hidden>←</span>
-            <span>{t.back}</span>
-          </Link>
+          <BackLink href={lang === "fr" ? "/memories?lang=fr" : "/memories"} label={t.back} />
         </div>
 
         <section className="overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.48)] backdrop-blur-xl md:p-8">

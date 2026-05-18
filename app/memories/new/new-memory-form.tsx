@@ -97,6 +97,11 @@ function formatKickoff(iso: string, lang: MemoriesLang) {
   }
 }
 
+function monthIndexFromIso(iso: string) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : date.getUTCMonth();
+}
+
 function scoreLine(m: MatchRow, lang: MemoriesLang) {
   if (m.score1 == null || m.score2 == null) return lang === "fr" ? "contre" : "vs";
   return `${m.score1}–${m.score2}`;
@@ -487,7 +492,7 @@ export function NewMemoryForm() {
     if (effectiveCompetition) params.set("competition", effectiveCompetition);
     if (season) params.set("season", season);
     params.set("mode", "browse");
-    params.set("limit", "40");
+    params.set("limit", "120");
     return `/api/matches?${params.toString()}`;
   }, [category, debouncedQ, effectiveCompetition, season]);
 
@@ -593,6 +598,26 @@ export function NewMemoryForm() {
     teamCompetitionSummary.scopeKey,
   ]);
 
+  const availableMonthIndexes = useMemo(() => {
+    const monthSet = new Set<number>();
+
+    for (const match of matches) {
+      const index = monthIndexFromIso(match.playAt);
+      if (index !== null) monthSet.add(index);
+    }
+
+    return [...monthSet].sort((a, b) => a - b);
+  }, [matches]);
+
+  const gamedayMonthOptions = useMemo(
+    () =>
+      availableMonthIndexes.map(index => ({
+        index,
+        label: monthLabels[index] ?? String(index + 1),
+      })),
+    [availableMonthIndexes, monthLabels],
+  );
+
   useEffect(() => {
     if (!gameOpen) return;
     function onDoc(e: MouseEvent) {
@@ -609,8 +634,15 @@ export function NewMemoryForm() {
 
   const filteredMatches = useMemo(() => {
     if (monthIndex === null) return matches;
-    return matches.filter(m => new Date(m.playAt).getMonth() === monthIndex);
+    return matches.filter(m => monthIndexFromIso(m.playAt) === monthIndex);
   }, [matches, monthIndex]);
+
+  useEffect(() => {
+    if (category !== "gameday") return;
+    if (monthIndex === null) return;
+    if (availableMonthIndexes.includes(monthIndex)) return;
+    setMonthIndex(null);
+  }, [availableMonthIndexes, category, monthIndex]);
 
   useEffect(() => {
     const teams = new Set<string>();
@@ -1025,13 +1057,31 @@ export function NewMemoryForm() {
                       </div>
                     </label>
                     <label className="space-y-1.5">
-                      <span className={labelEyebrow}>{t.date}</span>
-                      <input
-                        type="date"
-                        value={stadiumTourDate}
-                        onChange={e => setStadiumTourDate(e.target.value)}
-                        className={cn(control, "[color-scheme:dark]")}
-                      />
+                      <span className={labelEyebrow}>{t.month}</span>
+                      <div className="relative">
+                        <select
+                          value={monthIndex === null ? "" : String(monthIndex)}
+                          disabled={!loading && gamedayMonthOptions.length === 0}
+                          onChange={e => {
+                            const v = e.target.value;
+                            setMonthIndex(v === "" ? null : Number(v));
+                            setSelected(null);
+                            setGameOpen(false);
+                          }}
+                          className={cn(control, "appearance-none pr-10")}
+                        >
+                          <option value="">{t.any}</option>
+                          {gamedayMonthOptions.map(({ index, label }) => (
+                            <option key={label} value={String(index)}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40"
+                          aria-hidden
+                        />
+                      </div>
                     </label>
                     <div
                       ref={gamePanelRef}
