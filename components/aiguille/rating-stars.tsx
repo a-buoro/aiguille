@@ -22,8 +22,8 @@ export function RatingStars({
 }: Props) {
   const clamped = Math.max(0, Math.min(5, rating));
   const isCompact = size === "compact";
-  const shellClassName = isCompact ? "gap-0 px-1 py-0.5" : "gap-0.5 px-1.5 py-1";
-  const slotClassName = isCompact ? "h-6 w-6" : "h-8 w-8";
+  const shellClassName = isCompact ? "gap-0 px-1" : "gap-0.5 px-1.5 py-1";
+  const slotClassName = isCompact ? "h-7 w-7" : "h-8 w-8";
   const iconClassName = isCompact ? "h-3.5 w-3.5" : "h-4.5 w-4.5";
 
   return (

@@ -9,6 +9,7 @@ import type { MemoryCardModel } from "@/components/aiguille/memory-types";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { isDatabaseConfigured } from "@/lib/is-database-configured";
 import { getMemoriesLang } from "@/lib/memories/lang";
+import { resolveProfileImageUrl } from "@/lib/profile/avatar";
 import { toMemoryCardModel } from "@/lib/memories/presentation";
 import { prisma } from "@/lib/prisma";
 
@@ -167,8 +168,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         })
       : null;
   const isFollowing = Boolean(viewerProfile?.following.length);
-  const sanitizedImage =
-    profile.user.image && /^https?:\/\//i.test(profile.user.image) ? profile.user.image : null;
+  const sanitizedImage = resolveProfileImageUrl(profile.user.image);
 
   if (isOwner && profile.user.image && !sanitizedImage) {
     await prisma.user.update({

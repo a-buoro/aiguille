@@ -18,23 +18,32 @@ type SlotSize = {
   h: number;
 };
 
-export function bentoLayout(index: number): { span: string; size: BentoSize } {
-  const mod = index % 8;
-  switch (mod) {
-    case 0:
-      return { span: "sm:col-span-2 sm:row-span-2", size: "featured" };
-    case 1:
-    case 2:
-    case 5:
-    case 6:
-      return { span: "sm:col-span-1 sm:row-span-1", size: "default" };
-    case 3:
-      return { span: "sm:col-span-2 sm:row-span-1", size: "wide" };
-    case 4:
-      return { span: "sm:col-span-1 sm:row-span-2", size: "tall" };
-    default:
-      return { span: "sm:col-span-2 sm:row-span-1", size: "wide" };
+const BENTO_PATTERN: Array<{ span: string; size: BentoSize }> = [
+  { span: "sm:col-span-2 sm:row-span-2", size: "featured" },
+  { span: "sm:col-span-1 sm:row-span-1", size: "default" },
+  { span: "sm:col-span-1 sm:row-span-2", size: "tall" },
+  { span: "sm:col-span-2 sm:row-span-1", size: "wide" },
+  { span: "sm:col-span-1 sm:row-span-1", size: "default" },
+  { span: "sm:col-span-2 sm:row-span-1", size: "wide" },
+  { span: "sm:col-span-1 sm:row-span-2", size: "tall" },
+  { span: "sm:col-span-1 sm:row-span-1", size: "default" },
+];
+
+function layoutOffsetFromId(memoryId: string): number {
+  let hash = 0;
+  for (let i = 0; i < memoryId.length; i += 1) {
+    hash = (hash * 31 + memoryId.charCodeAt(i)) | 0;
   }
+  return Math.abs(hash) % BENTO_PATTERN.length;
+}
+
+/** Stable bento slot per card — avoids long runs of identical default tiles. */
+export function bentoLayout(
+  index: number,
+  memoryId?: string,
+): { span: string; size: BentoSize } {
+  const offset = memoryId ? layoutOffsetFromId(memoryId) : 0;
+  return BENTO_PATTERN[(index + offset) % BENTO_PATTERN.length]!;
 }
 
 function slotSizeFor(kind: "cta" | "memory", size: BentoSize, cols: number): SlotSize {

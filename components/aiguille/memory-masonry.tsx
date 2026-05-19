@@ -19,7 +19,7 @@ export function MemoryMasonry({
         <CtaMemoryCard className="col-span-full sm:col-span-1 sm:row-span-1" />
       ) : null}
       {memories.map((m, i) => {
-        const { span, size } = bentoLayout(i);
+        const { span, size } = bentoLayout(i, m.id);
         return (
           <MemoryCard
             key={m.id}

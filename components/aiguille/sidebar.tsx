@@ -62,10 +62,10 @@ export function AiguilleSidebar({
   });
 
   return (
-    <aside className="font-ticker flex w-full shrink-0 flex-col overflow-x-hidden border-b border-white/10 bg-[var(--aiguille-green)] px-4 py-4 sm:px-5 md:h-full md:min-h-0 md:w-[20rem] md:overflow-y-auto md:overscroll-y-contain md:border-b-0 md:border-r md:py-8 md:pl-8 md:pr-6 lg:w-[22rem]">
+    <aside className="font-ticker flex w-full shrink-0 flex-col overflow-x-hidden border-b border-white/10 bg-[var(--aiguille-green)] px-4 py-4 sm:px-5 md:sticky md:top-[var(--aiguille-ticker-h)] md:z-20 md:max-h-[calc(100dvh-var(--aiguille-ticker-h))] md:w-[16rem] md:self-start md:overflow-y-auto md:overscroll-y-contain md:border-b-0 md:border-r md:py-7 md:pl-5 md:pr-4 lg:w-[17.5rem]">
       <div className="shrink-0">
         <Link href="/" className="group block">
-          <p className="text-[1.45rem] font-bold leading-[0.95] tracking-tight text-white md:text-[2rem]">
+          <p className="text-[1.45rem] font-bold leading-[0.95] tracking-tight text-white md:text-[1.75rem]">
             L&apos;Aiguille
           </p>
           <p className="mt-1.5 max-w-[24rem] text-[10px] leading-relaxed text-white/70 md:mt-2 md:text-xs">

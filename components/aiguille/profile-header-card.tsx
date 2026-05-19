@@ -4,19 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+import { ProfileAvatar } from "@/components/aiguille/profile-avatar";
 import { usePhotoUpload } from "@/hooks/usePhotoUpload";
-
-function initials(value: string) {
-  const parts = value.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase();
-  return value.slice(0, 2).toUpperCase();
-}
+import { resolveProfileImageUrl } from "@/lib/profile/avatar";
 
 function normalizeImageUrl(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+  return resolveProfileImageUrl(value);
 }
 
 export function ProfileHeaderCard({
@@ -225,14 +218,12 @@ export function ProfileHeaderCard({
     <header className="space-y-4 md:space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {displayImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={displayImage} alt={displayNameValue} className="h-12 w-12 rounded-full object-cover" />
-          ) : (
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-sm font-semibold uppercase tracking-[0.12em] text-white/85">
-              {initials(displayNameValue)}
-            </span>
-          )}
+          <ProfileAvatar
+            displayName={displayNameValue}
+            handle={handle}
+            imageUrl={displayImage}
+            className="h-12 w-12 text-sm"
+          />
           <div className="min-w-0 space-y-1.5">
             <h1 className="break-words font-ticker text-[1.35rem] font-bold leading-[0.95] tracking-tight text-white md:text-[1.8rem]">
               {displayNameValue}

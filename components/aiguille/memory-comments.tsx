@@ -21,11 +21,7 @@ type MemoryComment = {
   };
 };
 
-function initials(value: string) {
-  const parts = value.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase();
-  return value.slice(0, 2).toUpperCase();
-}
+import { ProfileAvatar } from "@/components/aiguille/profile-avatar";
 
 function formatCommentDate(value: string, lang: "fr" | "en") {
   return new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-US", {
@@ -178,19 +174,12 @@ export function MemoryComments({
           comments.map(comment => (
             <article key={comment.id} className="flex gap-3">
               <Link href={`/profiles/${comment.author.handle}`} className="shrink-0">
-                {comment.author.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={comment.author.image}
-                    alt={comment.author.displayName}
-                    className="h-9 w-9 rounded-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85">
-                    {initials(comment.author.displayName)}
-                  </span>
-                )}
+                <ProfileAvatar
+                  displayName={comment.author.displayName}
+                  handle={comment.author.handle}
+                  imageUrl={comment.author.image}
+                  className="h-9 w-9 text-[10px]"
+                />
               </Link>
               <div className="min-w-0 flex-1 rounded-2xl bg-black/10 px-3 py-2.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

@@ -17,60 +17,17 @@ import {
   memoryLocationLabel,
   memorySecondaryLine,
 } from "@/lib/memories/presentation";
+import { ProfileAvatar } from "@/components/aiguille/profile-avatar";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
-function profileMonogram(value: string) {
-  const cleaned = value.replace(/^@/, "").trim();
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-  }
-  return cleaned.slice(0, 2).toUpperCase();
-}
-
 function formatPublishedAt(value: Date, locale: string) {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
   }).format(value);
-}
-
-function AuthorAvatar({
-  name,
-  imageUrl,
-  className,
-}: {
-  name: string;
-  imageUrl: string | null;
-  className: string;
-}) {
-  if (imageUrl) {
-    return (
-      <span
-        className={`inline-flex shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03] ${className}`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageUrl}
-          alt={name}
-          className="h-full w-full object-cover"
-          loading="lazy"
-        />
-      </span>
-    );
-  }
-
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] font-ticker font-bold uppercase tracking-[0.14em] text-white ${className}`}
-      aria-hidden
-    >
-      {profileMonogram(name)}
-    </span>
-  );
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -256,19 +213,20 @@ export default async function MemoryDetailPage({
             {secondaryLine}
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href={authorHref}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm text-white/78 transition-colors hover:border-white/14 hover:bg-white/[0.04] hover:text-white"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white/78 transition-colors hover:border-white/14 hover:bg-white/[0.04] hover:text-white"
           >
-            <AuthorAvatar
-              name={authorName}
+            <ProfileAvatar
+              displayName={authorName}
+              handle={memory.profile.handle}
               imageUrl={authorImage}
-              className="h-8 w-8 text-[10px]"
+              className="h-6 w-6 text-[9px]"
             />
             <span>{authorHandle}</span>
           </Link>
-          <RatingStars rating={memory.rating} size="compact" />
+          <RatingStars rating={memory.rating} size="compact" className="h-9" />
         </div>
       </header>
 
@@ -293,8 +251,9 @@ export default async function MemoryDetailPage({
         <div className="mt-5 h-px bg-white/10" />
         <div className="mt-5 flex items-start gap-3 md:gap-4">
           <Link href={authorHref} className="shrink-0 transition-opacity hover:opacity-90">
-            <AuthorAvatar
-              name={authorName}
+            <ProfileAvatar
+              displayName={authorName}
+              handle={memory.profile.handle}
               imageUrl={authorImage}
               className="h-11 w-11 text-sm"
             />

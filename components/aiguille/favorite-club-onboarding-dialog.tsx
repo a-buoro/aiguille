@@ -20,26 +20,6 @@ export function FavoriteClubOnboardingDialog({
   const [error, setError] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
-  if (!open || completed) return null;
-
-  const t = {
-    title: lang === "fr" ? "Bienvenue sur L'Aiguille" : "Welcome to L'Aiguille",
-    body:
-      lang === "fr"
-        ? "Quel est ton club favori ?"
-        : "What is your favorite club?",
-    placeholder: lang === "fr" ? "Ex. FC Barcelona" : "e.g. FC Barcelona",
-    save: lang === "fr" ? "Enregistrer" : "Save",
-    saving: lang === "fr" ? "Enregistrement..." : "Saving...",
-    required: lang === "fr" ? "Merci de renseigner un club." : "Please enter a club.",
-    noSuggestions:
-      lang === "fr" ? "Aucun club trouvé pour cette saisie." : "No clubs found for this input.",
-    loadingSuggestions:
-      lang === "fr" ? "Recherche des clubs..." : "Searching clubs...",
-    genericError:
-      lang === "fr" ? "Impossible d'enregistrer ce club." : "Could not save this club.",
-  };
-
   const trimmedFavoriteClub = useMemo(() => favoriteClub.trim(), [favoriteClub]);
 
   useEffect(() => {
@@ -89,6 +69,26 @@ export function FavoriteClubOnboardingDialog({
       window.clearTimeout(timeout);
     };
   }, [open, trimmedFavoriteClub]);
+
+  const t = {
+    title: lang === "fr" ? "Bienvenue sur L'Aiguille" : "Welcome to L'Aiguille",
+    body:
+      lang === "fr"
+        ? "Quel est ton club favori ?"
+        : "What is your favorite club?",
+    placeholder: lang === "fr" ? "Ex. FC Barcelona" : "e.g. FC Barcelona",
+    save: lang === "fr" ? "Enregistrer" : "Save",
+    saving: lang === "fr" ? "Enregistrement..." : "Saving...",
+    required: lang === "fr" ? "Merci de renseigner un club." : "Please enter a club.",
+    noSuggestions:
+      lang === "fr" ? "Aucun club trouvé pour cette saisie." : "No clubs found for this input.",
+    loadingSuggestions:
+      lang === "fr" ? "Recherche des clubs..." : "Searching clubs...",
+    genericError:
+      lang === "fr" ? "Impossible d'enregistrer ce club." : "Could not save this club.",
+  };
+
+  if (!open || completed) return null;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();

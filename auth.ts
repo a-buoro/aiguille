@@ -1,8 +1,10 @@
 import NextAuth from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import Google from "next-auth/providers/google";
 import Nodemailer from "next-auth/providers/nodemailer";
 import { prisma } from "@/lib/prisma";
 import { ensureProfileForUser } from "@/lib/auth/ensure-profile";
+import { isGoogleAuthConfigured } from "@/lib/auth/google-config";
 
 const TWO_DAYS_IN_SECONDS = 2 * 24 * 60 * 60;
 
@@ -17,6 +19,16 @@ const authSecret =
   (process.env.NODE_ENV === "development"
     ? "aiguille-dev-auth-secret-min-32-chars-do-not-use-in-production"
     : undefined);
+
+const googleProvider = isGoogleAuthConfigured()
+  ? Google({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    })
+  : null;
+
+/** True when Google OAuth is wired in Auth.js (both env vars set). */
+export const googleAuthEnabled = Boolean(googleProvider);
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: authSecret,
@@ -33,6 +45,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/memories/sign-in",
   },
   providers: [
+    ...(googleProvider ? [googleProvider] : []),
     Nodemailer({
       server: emailServer,
       from: emailFrom,

@@ -186,7 +186,7 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
           </svg>
         </span>
       </button>
-      <p className="max-w-[22rem] pr-6 text-[11px] leading-relaxed text-white/38">
+      <p className="max-w-full pr-2 text-[11px] leading-relaxed text-white/38">
         {t.filterHelp}
       </p>
 

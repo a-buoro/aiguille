@@ -31,7 +31,7 @@ export function GamedayTicker() {
       : "The greatest victories, forever";
 
   return (
-    <div className="border-b border-black/10 bg-white text-black overflow-hidden">
+    <div className="shrink-0 border-b border-black/10 bg-white text-black overflow-hidden">
       <div
         className="flex w-max flex-nowrap aiguille-ticker__track font-ticker text-[clamp(0.8rem,calc(0.2rem+1.35vw),1.08rem)] font-bold uppercase tracking-[0.07em] py-2 md:py-2.5"
         aria-label={slogan}

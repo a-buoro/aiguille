@@ -5,8 +5,10 @@ import { ChevronDown, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { SidebarAuth } from "./sidebar-auth";
+import { ProfileAvatar } from "@/components/aiguille/profile-avatar";
+
 import { NotificationBell } from "./notification-bell";
+import { SidebarAuth } from "./sidebar-auth";
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -76,12 +78,6 @@ type CurrentUserSummary = {
   displayName: string;
   image: string | null;
 };
-
-function initialsFromName(value: string) {
-  const parts = value.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase();
-  return value.slice(0, 2).toUpperCase();
-}
 
 function buildHref(path: string, searchParams: URLSearchParams, key: string, value: string): string {
   const next = new URLSearchParams(searchParams.toString());
@@ -277,19 +273,12 @@ export function FeedHeader({
                 href={profileHref}
                 className="inline-flex h-10 max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-white/78 transition-colors hover:border-white/14 hover:bg-white/[0.05] hover:text-white"
               >
-                {currentUser.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={currentUser.image}
-                    alt={currentUser.displayName}
-                    className="h-6 w-6 rounded-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85">
-                    {initialsFromName(currentUser.displayName)}
-                  </span>
-                )}
+                <ProfileAvatar
+                  displayName={currentUser.displayName}
+                  handle={currentUser.handle}
+                  imageUrl={currentUser.image}
+                  className="h-6 w-6 text-[10px]"
+                />
                 <span className="min-w-0 truncate font-ticker text-[10px] font-semibold uppercase tracking-[0.18em]">
                   {currentUser.displayName}
                 </span>
