@@ -15,6 +15,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "memories:wipe": "tsx scripts/wipe-memories.ts",
     "clubs:import": "tsx scripts/import-club-stadiums.ts",
     "football:sync": "tsx scripts/sync-football.ts",
     "football:sync:incremental": "tsx scripts/sync-football.ts --incremental"

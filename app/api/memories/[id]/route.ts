@@ -146,3 +146,32 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "could_not_update_memory" }, { status: 500 });
   }
 }
+
+export async function DELETE(_request: Request, { params }: Params) {
+  const unavailable = requireDatabase();
+  if (unavailable) return unavailable;
+
+  const authResult = await requireSessionProfile();
+  if ("response" in authResult) return authResult.response;
+
+  const { id } = await params;
+
+  const existingMemory = await prisma.memory.findFirst({
+    where: {
+      id,
+      profileId: authResult.profile.id,
+    },
+    select: { id: true },
+  });
+
+  if (!existingMemory) {
+    return NextResponse.json({ error: "memory_not_found" }, { status: 404 });
+  }
+
+  try {
+    await prisma.memory.delete({ where: { id: existingMemory.id } });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "could_not_delete_memory" }, { status: 500 });
+  }
+}

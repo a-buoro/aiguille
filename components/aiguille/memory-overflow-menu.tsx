@@ -11,9 +11,10 @@ import {
   MessageCircle,
   MoreHorizontal,
   Send,
+  Trash2,
   X,
 } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -73,6 +74,7 @@ export function MemoryOverflowMenu({
   media = [],
   className,
 }: Props) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const lang = searchParams.get("lang") === "fr" ? "fr" : "en";
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -80,6 +82,9 @@ export function MemoryOverflowMenu({
   const [open, setOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [reportStep, setReportStep] = useState<"reasons" | "confirmation">(
     "reasons",
   );
@@ -141,6 +146,24 @@ export function MemoryOverflowMenu({
       lang === "fr"
         ? "Modifie la description et les photos de ce souvenir."
         : "Edit the description and photos for this memory.",
+    deleteMemory: lang === "fr" ? "Supprimer le post" : "Delete post",
+    deleteMemoryHelp:
+      lang === "fr"
+        ? "Supprime définitivement ce souvenir et ses photos."
+        : "Permanently delete this memory and its photos.",
+    deleteTitle:
+      lang === "fr" ? "Supprimer ce souvenir ?" : "Delete this memory?",
+    deleteBody:
+      lang === "fr"
+        ? "Cette action est définitive. Le souvenir, ses photos, likes et commentaires seront supprimés."
+        : "This action is permanent. The memory, its photos, likes and comments will be removed.",
+    deleteConfirm: lang === "fr" ? "Supprimer" : "Delete",
+    deleting: lang === "fr" ? "Suppression..." : "Deleting...",
+    deleteErrorLabel:
+      lang === "fr"
+        ? "Impossible de supprimer ce souvenir. Réessaie."
+        : "Could not delete this memory. Please try again.",
+    cancel: lang === "fr" ? "Annuler" : "Cancel",
     closeDialog:
       lang === "fr" ? "Fermer la fenêtre de signalement" : "Close report dialog",
     report: lang === "fr" ? "Signaler" : "Report",
@@ -282,6 +305,35 @@ export function MemoryOverflowMenu({
     setEditOpen(true);
   }, []);
 
+  const startDelete = useCallback(() => {
+    setOpen(false);
+    setDeleteError(null);
+    setDeleteOpen(true);
+  }, []);
+
+  const confirmDelete = useCallback(async () => {
+    if (deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const response = await fetch(`/api/memories/${memoryId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        setDeleteError(t.deleteErrorLabel);
+        return;
+      }
+      setDeleteOpen(false);
+      const target = lang === "fr" ? "/memories?lang=fr" : "/memories";
+      router.push(target);
+      router.refresh();
+    } catch {
+      setDeleteError(t.deleteErrorLabel);
+    } finally {
+      setDeleting(false);
+    }
+  }, [deleting, lang, memoryId, router, t.deleteErrorLabel]);
+
   const selectReason = useCallback((reason: string) => {
     setSelectedReason(reason);
     setReportStep("confirmation");
@@ -372,6 +424,18 @@ export function MemoryOverflowMenu({
                   <span className="block text-sm font-medium text-white">{t.editMemory}</span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-white/50">
                     {t.editMemoryHelp}
+                  </span>
+                </span>
+              </button>
+            ) : null}
+
+            {canEdit ? (
+              <button type="button" onClick={startDelete} className={MENU_ITEM_CLASS}>
+                <Trash2 className="mt-0.5 h-4 w-4 shrink-0 text-red-200/90" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-red-100">{t.deleteMemory}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-white/50">
+                    {t.deleteMemoryHelp}
                   </span>
                 </span>
               </button>
@@ -527,6 +591,63 @@ export function MemoryOverflowMenu({
           ,
           document.body,
         )
+        : null}
+
+      {isMounted && deleteOpen
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[color:rgba(12,20,14,0.42)] p-4 backdrop-blur-2xl"
+              onClick={() => {
+                if (!deleting) setDeleteOpen(false);
+              }}
+            >
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="delete-memory-title"
+                className="w-full max-w-md rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(34,52,41,0.985)_0%,rgba(18,28,22,0.992)_100%)] p-6 font-ticker text-white shadow-[0_32px_90px_-30px_rgba(0,0,0,0.72)] md:p-7"
+                onClick={event => event.stopPropagation()}
+              >
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-red-200/20 bg-red-200/[0.06]">
+                  <Trash2 className="h-5 w-5 text-red-200/90" aria-hidden />
+                </div>
+                <h2
+                  id="delete-memory-title"
+                  className="mt-4 text-[1.35rem] font-bold leading-tight tracking-tight text-white"
+                >
+                  {t.deleteTitle}
+                </h2>
+                <p className="mt-2 font-sans text-sm leading-relaxed text-white/65">
+                  {t.deleteBody}
+                </p>
+                {deleteError ? (
+                  <p className="mt-3 rounded-xl border border-red-400/20 bg-red-950/30 px-3 py-2 font-sans text-xs text-red-200/90">
+                    {deleteError}
+                  </p>
+                ) : null}
+                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row-reverse">
+                  <button
+                    type="button"
+                    onClick={() => void confirmDelete()}
+                    disabled={deleting}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-red-300/30 bg-red-500/85 px-4 py-2.5 font-sans text-sm font-semibold text-white transition-colors hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                    {deleting ? t.deleting : t.deleteConfirm}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteOpen(false)}
+                    disabled={deleting}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2.5 font-sans text-sm font-semibold text-white/80 transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-white disabled:opacity-60"
+                  >
+                    {t.cancel}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
         : null}
 
       <EditMemoryModal
