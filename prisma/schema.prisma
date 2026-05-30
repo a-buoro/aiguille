@@ -87,6 +87,13 @@ enum NotificationType {
   FOLLOW
 }
 
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+  ACTIONED
+}
+
 model Profile {
   id          String   @id @default(cuid())
   userId      String   @unique
@@ -111,6 +118,7 @@ model Profile {
   memoryComments MemoryComment[]
   notifications Notification[] @relation("NotificationRecipient")
   notificationsSent Notification[] @relation("NotificationActor")
+  reportsMade MemoryReport[]
 }
 
 model Follow {
@@ -177,12 +185,29 @@ model Memory {
   views           MemoryView[]
   comments        MemoryComment[]
   notifications   Notification[]
+  reports         MemoryReport[]
 
   @@index([profileId])
   @@index([matchId])
   @@index([category])
   @@index([occurredAt])
   @@index([createdAt])
+}
+
+model MemoryReport {
+  id                String       @id @default(cuid())
+  memoryId          String
+  memory            Memory       @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  reporterProfileId String?
+  reporterProfile   Profile?     @relation(fields: [reporterProfileId], references: [id], onDelete: SetNull)
+  reason            String
+  status            ReportStatus @default(PENDING)
+  createdAt         DateTime     @default(now())
+  reviewedAt        DateTime?
+
+  @@index([status, createdAt])
+  @@index([memoryId])
+  @@index([reporterProfileId])
 }
 
 model MemoryComment {

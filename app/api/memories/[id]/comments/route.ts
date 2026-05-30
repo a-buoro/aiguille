@@ -4,6 +4,7 @@ import { requireSessionProfile } from "@/lib/auth/require-session-profile";
 import { requireDatabase } from "@/lib/database-unavailable-response";
 import { createNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +94,15 @@ export async function POST(request: Request, context: Context) {
 
   const authResult = await requireSessionProfile();
   if ("response" in authResult) return authResult.response;
+
+  const limited = enforceRateLimit({
+    req: request,
+    scope: "comment:create",
+    identifier: authResult.profile.id,
+    limit: 20,
+    windowMs: 60_000,
+  });
+  if (limited) return limited;
 
   let payload: unknown;
   try {

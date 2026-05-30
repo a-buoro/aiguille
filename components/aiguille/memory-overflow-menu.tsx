@@ -334,10 +334,20 @@ export function MemoryOverflowMenu({
     }
   }, [deleting, lang, memoryId, router, t.deleteErrorLabel]);
 
-  const selectReason = useCallback((reason: string) => {
-    setSelectedReason(reason);
-    setReportStep("confirmation");
-  }, []);
+  const selectReason = useCallback(
+    (reason: string) => {
+      setSelectedReason(reason);
+      setReportStep("confirmation");
+      void fetch(`/api/memories/${memoryId}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+      }).catch(() => {
+        // Non-blocking: the confirmation UI is shown regardless.
+      });
+    },
+    [memoryId],
+  );
 
   return (
     <>

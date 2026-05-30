@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -30,7 +31,7 @@ function formatPublishedAt(value: Date, locale: string) {
   }).format(value);
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   if (!isDatabaseConfigured()) {
     return { title: "Memory" };
@@ -39,14 +40,45 @@ export async function generateMetadata({ params }: Props) {
     where: { id },
     include: {
       match: true,
+      profile: { select: { handle: true, displayName: true } },
+      media: {
+        where: { status: "READY" },
+        orderBy: { sortOrder: "asc" },
+        take: 1,
+        select: { mediumUrl: true, smallUrl: true, url: true },
+      },
     },
   });
   if (!memory) return { title: "Memory" };
+
+  const title =
+    memory.category === "GAMEDAY" && memory.match
+      ? `${memory.match.team1Name} vs ${memory.match.team2Name}`
+      : memory.title ?? memory.locationName ?? memory.subtitle ?? "Memory";
+
+  const author = memory.profile.displayName ?? `@${memory.profile.handle}`;
+  const description =
+    memory.description?.trim().slice(0, 200) ||
+    `A sporting memory shared by ${author} on L'Aiguille.`;
+
+  const first = memory.media[0];
+  const image = first?.mediumUrl ?? first?.smallUrl ?? first?.url ?? "/og-image.png";
+
   return {
-    title:
-      memory.category === "GAMEDAY" && memory.match
-        ? `${memory.match.team1Name} vs ${memory.match.team2Name}`
-        : memory.title ?? memory.locationName ?? memory.subtitle ?? "Memory",
+    title,
+    description,
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      images: [{ url: image }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
   };
 }
 

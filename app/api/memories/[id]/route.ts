@@ -4,6 +4,7 @@ import { requireSessionProfile } from "@/lib/auth/require-session-profile";
 import { requireDatabase } from "@/lib/database-unavailable-response";
 import { parseDescription } from "@/lib/memories/validate";
 import { prisma } from "@/lib/prisma";
+import { deletePhotoObjects } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 
@@ -161,7 +162,10 @@ export async function DELETE(_request: Request, { params }: Params) {
       id,
       profileId: authResult.profile.id,
     },
-    select: { id: true },
+    select: {
+      id: true,
+      media: { select: { id: true, originalKey: true } },
+    },
   });
 
   if (!existingMemory) {
@@ -170,8 +174,16 @@ export async function DELETE(_request: Request, { params }: Params) {
 
   try {
     await prisma.memory.delete({ where: { id: existingMemory.id } });
-    return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "could_not_delete_memory" }, { status: 500 });
   }
+
+  // Best-effort storage cleanup; the DB rows are already gone.
+  await Promise.all(
+    existingMemory.media.map(media =>
+      deletePhotoObjects({ photoId: media.id, originalKey: media.originalKey }),
+    ),
+  );
+
+  return NextResponse.json({ ok: true });
 }

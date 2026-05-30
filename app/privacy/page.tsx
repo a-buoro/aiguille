@@ -48,7 +48,7 @@ export default async function PrivacyPage({
             {
               h: "2. Données collectées",
               p:
-                "Selon ton usage : identifiants de compte, email pour la connexion magique, contenus que tu publies (textes, photos, métadonnées sportives), journaux techniques minimaux (erreurs, performances) et cookies/session nécessaires à la sécurité.",
+                "Selon ton usage : identifiants de compte, email pour la connexion par lien magique, données de base partagées lors d'une connexion via Google (nom, email, photo de profil), contenus que tu publies (textes, photos, métadonnées sportives), journaux techniques minimaux (erreurs, performances) et cookies/session nécessaires à la sécurité.",
             },
             {
               h: "3. Finalités",
@@ -108,7 +108,7 @@ export default async function PrivacyPage({
             {
               h: "2. Data we collect",
               p:
-                "Depending on usage: account identifiers, email for magic-link sign-in, content you upload (text, imagery, match metadata), minimal technical logs (errors, reliability), and cookies/sessions required for security.",
+                "Depending on usage: account identifiers, email for magic-link sign-in, basic profile data shared when you sign in with Google (name, email, profile picture), content you upload (text, imagery, match metadata), minimal technical logs (errors, reliability), and cookies/sessions required for security.",
             },
             {
               h: "3. How we use data",

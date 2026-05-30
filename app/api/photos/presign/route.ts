@@ -11,6 +11,7 @@ import {
 } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 import { getPresignedUploadUrl } from "@/lib/r2";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,15 @@ export async function POST(request: Request) {
 
   const authResult = await requireSessionProfile();
   if ("response" in authResult) return authResult.response;
+
+  const limited = enforceRateLimit({
+    req: request,
+    scope: "photo:presign",
+    identifier: authResult.profile.id,
+    limit: 40,
+    windowMs: 60_000,
+  });
+  if (limited) return limited;
 
   let body: unknown;
   try {

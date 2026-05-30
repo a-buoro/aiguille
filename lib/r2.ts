@@ -190,3 +190,29 @@ export async function deleteObject(key: string): Promise<void> {
     }),
   );
 }
+
+/**
+ * Best-effort deletion of every R2 object backing a photo: the original
+ * upload plus the generated thumb/small/medium variants. Never throws so
+ * that DB deletion is not blocked by storage hiccups; failures are logged.
+ */
+export async function deletePhotoObjects(args: {
+  photoId: string;
+  originalKey?: string | null;
+}): Promise<void> {
+  const keys = new Set<string>();
+  if (args.originalKey) keys.add(args.originalKey);
+  for (const variant of ["thumb", "small", "medium"]) {
+    keys.add(`photos/${args.photoId}/${variant}.webp`);
+  }
+
+  await Promise.all(
+    [...keys].map(async key => {
+      try {
+        await deleteObject(key);
+      } catch (error) {
+        console.error(`Failed to delete R2 object ${key}`, error);
+      }
+    }),
+  );
+}

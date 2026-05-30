@@ -4,15 +4,25 @@ import { requireSessionProfile } from "@/lib/auth/require-session-profile";
 import { requireDatabase } from "@/lib/database-unavailable-response";
 import { createNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(_: Request, context: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const unavailable = requireDatabase();
   if (unavailable) return unavailable;
 
   const authResult = await requireSessionProfile();
   if ("response" in authResult) return authResult.response;
+
+  const limited = enforceRateLimit({
+    req: request,
+    scope: "like:toggle",
+    identifier: authResult.profile.id,
+    limit: 80,
+    windowMs: 60_000,
+  });
+  if (limited) return limited;
 
   const { id } = await context.params;
   const targetMemory = await prisma.memory.findUnique({
