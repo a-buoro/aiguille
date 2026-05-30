@@ -38,13 +38,13 @@ export function AiguilleShell({
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--aiguille-green)] text-white">
       <GamedayTicker />
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <div className="flex flex-1 flex-col md:flex-row">
         <AiguilleSidebar
           footballTeams={footballTeams}
           rugbyTeams={rugbyTeams}
           stadiums={stadiums}
         />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-4 py-6 sm:px-5 sm:py-8 md:max-h-[calc(100dvh-var(--aiguille-ticker-h))] md:px-12 md:py-12 lg:px-16 lg:py-14">
+        <div className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-5 sm:py-8 md:px-12 md:py-12 lg:px-16 lg:py-14">
           {children}
           <Suspense fallback={<SiteFooterSkeleton />}>
             <SiteFooter />
