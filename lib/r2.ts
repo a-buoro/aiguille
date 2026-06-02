@@ -51,6 +51,11 @@ function getClientAndConfig() {
       region: "auto",
       endpoint,
       forcePathStyle: true,
+      // Recent AWS SDK versions add CRC32 checksum headers to presigned URLs by
+      // default. Cloudflare R2 rejects browser PUTs that omit them, so only add
+      // checksums when an operation strictly requires it.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
         accessKeyId: config.accessKeyId,
         secretAccessKey: config.secretAccessKey,

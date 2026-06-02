@@ -36,50 +36,19 @@ const INITIAL_STATE: PhotoUploadState = {
 };
 
 const FRIENDLY_ERROR_MESSAGES: Record<string, string> = {
-  upload_network_error: "Could not reach the photo storage service. Please retry.",
-  upload_aborted: "The photo upload was interrupted. Please retry.",
   invalid_content_type: "This file format is not supported for uploads.",
   invalid_size_bytes: "This photo is too large. Use a file under 15 MB.",
-  could_not_presign_upload: "Could not prepare the upload. Please retry.",
+  could_not_presign_upload: "Could not upload the photo. Please retry.",
   invalid_presign_response: "The upload service returned an invalid response.",
-  could_not_confirm_upload: "The upload finished, but confirmation failed. Please retry.",
   could_not_check_photo_status: "Could not confirm that the photo is ready yet.",
   photo_processing_failed: "The photo could not be processed. Please retry.",
+  could_not_upload: "Could not upload the photo. Please retry.",
 };
 
 function wait(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function uploadWithProgress(args: {
-  uploadUrl: string;
-  file: File;
-  onProgress: (progress: number) => void;
-}): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", args.uploadUrl, true);
-    xhr.setRequestHeader("Content-Type", args.file.type);
-
-    xhr.upload.onprogress = event => {
-      if (!event.lengthComputable || event.total <= 0) return;
-      const progress = Math.round((event.loaded / event.total) * 100);
-      args.onProgress(progress);
-    };
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve();
-        return;
-      }
-      reject(new Error(`upload_failed_${xhr.status}`));
-    };
-
-    xhr.onerror = () => reject(new Error("upload_network_error"));
-    xhr.onabort = () => reject(new Error("upload_aborted"));
-    xhr.send(args.file);
-  });
-}
 
 function errorMessageFrom(value: unknown, fallback: string): string {
   if (typeof value === "string" && value.trim()) {
@@ -165,62 +134,30 @@ export function usePhotoUpload() {
         error: null,
       }));
 
-      const presignRes = await fetch("/api/photos/presign", {
+      // Send the file to our API which uploads to R2 server-side,
+      // avoiding any browser→R2 CORS or checksum issues.
+      const body = new FormData();
+      body.append("file", candidate);
+
+      const uploadRes = await fetch("/api/photos/upload", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          filename: candidate.name,
-          contentType: candidate.type,
-          sizeBytes: candidate.size,
-        }),
+        body,
       });
-      const presignData = (await presignRes.json().catch(() => ({}))) as {
-        uploadUrl?: unknown;
+      const uploadData = (await uploadRes.json().catch(() => ({}))) as {
         photoId?: unknown;
         error?: unknown;
       };
 
-      if (!presignRes.ok) {
-        throw new Error(errorMessageFrom(presignData.error, "could_not_presign_upload"));
+      if (!uploadRes.ok) {
+        throw new Error(errorMessageFrom(uploadData.error, "could_not_presign_upload"));
       }
 
-      const uploadUrl =
-        typeof presignData.uploadUrl === "string" ? presignData.uploadUrl : "";
-      const photoId = typeof presignData.photoId === "string" ? presignData.photoId : "";
-      if (!uploadUrl || !photoId) {
+      const photoId = typeof uploadData.photoId === "string" ? uploadData.photoId : "";
+      if (!photoId) {
         throw new Error("invalid_presign_response");
       }
 
       if (requestIdRef.current !== requestId) return;
-
-      await uploadWithProgress({
-        uploadUrl,
-        file: candidate,
-        onProgress: progress => {
-          if (requestIdRef.current !== requestId) return;
-          setState(prev => ({
-            ...prev,
-            status: "uploading",
-            progress,
-            photoId,
-            error: null,
-          }));
-        },
-      });
-
-      if (requestIdRef.current !== requestId) return;
-
-      const confirmRes = await fetch("/api/photos/confirm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ photoId }),
-      });
-      const confirmData = (await confirmRes.json().catch(() => ({}))) as {
-        error?: unknown;
-      };
-      if (!confirmRes.ok) {
-        throw new Error(errorMessageFrom(confirmData.error, "could_not_confirm_upload"));
-      }
 
       setState(prev => ({
         ...prev,
