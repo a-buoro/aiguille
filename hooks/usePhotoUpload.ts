@@ -49,6 +49,50 @@ function wait(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+/** POST file to our server API with XHR so we get upload progress events. */
+async function postFileWithProgress(
+  file: File,
+  onProgress: (pct: number) => void,
+): Promise<{ photoId: string }> {
+  return new Promise((resolve, reject) => {
+    const body = new FormData();
+    body.append("file", file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/photos/upload", true);
+
+    xhr.upload.onprogress = event => {
+      if (!event.lengthComputable || event.total <= 0) return;
+      onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText) as { photoId?: string; error?: string };
+          if (data.photoId) {
+            resolve({ photoId: data.photoId });
+          } else {
+            reject(new Error(data.error ?? "could_not_upload"));
+          }
+        } catch {
+          reject(new Error("could_not_upload"));
+        }
+        return;
+      }
+      try {
+        const data = JSON.parse(xhr.responseText) as { error?: string };
+        reject(new Error(data.error ?? "could_not_upload"));
+      } catch {
+        reject(new Error("could_not_upload"));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error("could_not_upload"));
+    xhr.onabort = () => reject(new Error("could_not_upload"));
+    xhr.send(body);
+  });
+}
 
 function errorMessageFrom(value: unknown, fallback: string): string {
   if (typeof value === "string" && value.trim()) {
@@ -134,28 +178,12 @@ export function usePhotoUpload() {
         error: null,
       }));
 
-      // Send the file to our API which uploads to R2 server-side,
-      // avoiding any browser→R2 CORS or checksum issues.
-      const body = new FormData();
-      body.append("file", candidate);
-
-      const uploadRes = await fetch("/api/photos/upload", {
-        method: "POST",
-        body,
+      // Upload via our server API (avoids browser→R2 CORS issues).
+      // XHR gives us real upload progress events.
+      const { photoId } = await postFileWithProgress(candidate, pct => {
+        if (requestIdRef.current !== requestId) return;
+        setState(prev => ({ ...prev, status: "uploading", progress: pct, error: null }));
       });
-      const uploadData = (await uploadRes.json().catch(() => ({}))) as {
-        photoId?: unknown;
-        error?: unknown;
-      };
-
-      if (!uploadRes.ok) {
-        throw new Error(errorMessageFrom(uploadData.error, "could_not_presign_upload"));
-      }
-
-      const photoId = typeof uploadData.photoId === "string" ? uploadData.photoId : "";
-      if (!photoId) {
-        throw new Error("invalid_presign_response");
-      }
 
       if (requestIdRef.current !== requestId) return;
 

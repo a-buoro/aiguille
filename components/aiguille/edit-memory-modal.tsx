@@ -1,12 +1,13 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Crop, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 
 import type { MemoriesLang } from "@/lib/memories/lang";
 
+import { PhotoCropDialog } from "./photo-crop-dialog";
 import { PhotoUploadGrid } from "./photo-upload-grid";
 
 type ExistingMedia = {
@@ -42,6 +43,10 @@ export function EditMemoryModal({
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const maxPhotos = 4;
+
+  // Crop state for existing photos
+  const [cropTarget, setCropTarget] = useState<ExistingMedia | null>(null);
+  const cropFileRef = useRef<File | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -80,6 +85,7 @@ export function EditMemoryModal({
     save: lang === "fr" ? "Enregistrer" : "Save changes",
     saving: lang === "fr" ? "Enregistrement..." : "Saving...",
     remove: lang === "fr" ? "Retirer" : "Remove",
+    crop: lang === "fr" ? "Recadrer" : "Crop",
     maxPhotosReached:
       lang === "fr"
         ? "Tu as déjà ajouté les 4 photos maximum."
@@ -138,7 +144,7 @@ export function EditMemoryModal({
     }
   };
 
-  return createPortal(
+  const mainPortal = createPortal(
     <div
       className="fixed inset-0 z-[200] flex min-h-0 items-center justify-center overflow-y-auto overscroll-y-contain bg-[color:rgba(12,20,14,0.42)] p-4 backdrop-blur-xl"
       role="presentation"
@@ -198,24 +204,52 @@ export function EditMemoryModal({
                 {existingMedia.map(media => (
                   <div
                     key={media.id}
-                    className="group relative aspect-square overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-inner"
+                    className="group relative aspect-square overflow-hidden rounded-2xl border border-white/15 bg-[#0c1610] shadow-inner"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={media.src}
                       alt=""
-                      className="h-full w-full object-cover"
+                      aria-hidden
+                      className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-xl"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={media.src}
+                      alt=""
+                      className="relative h-full w-full object-contain"
                       loading="lazy"
                     />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExistingMedia(current => current.filter(item => item.id !== media.id))
-                      }
-                      className="absolute right-2 top-2 rounded-full border border-white/12 bg-black/55 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:border-white/18 hover:bg-black/70"
-                    >
-                      {t.remove}
-                    </button>
+                    <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1.5 bg-gradient-to-t from-black/70 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          // Fetch the image as a File so CropDialog can work with it
+                          try {
+                            const res = await fetch(media.src);
+                            const blob = await res.blob();
+                            const filename = media.src.split("/").pop() ?? "photo.jpg";
+                            cropFileRef.current = new File([blob], filename, { type: blob.type || "image/jpeg" });
+                            setCropTarget(media);
+                          } catch {
+                            // ignore
+                          }
+                        }}
+                        className="flex items-center gap-1 rounded-full border border-white/15 bg-black/60 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+                      >
+                        <Crop className="h-3 w-3" aria-hidden />
+                        {t.crop}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExistingMedia(current => current.filter(item => item.id !== media.id))
+                        }
+                        className="rounded-full border border-white/15 bg-black/60 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+                      >
+                        {t.remove}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -255,5 +289,62 @@ export function EditMemoryModal({
       </div>
     </div>,
     document.body,
+  );
+
+  function CropHandler() {
+    if (!cropTarget || !cropFileRef.current) return null;
+    const targetMedia = cropTarget;
+    const sourceFile = cropFileRef.current;
+
+    const replaceCropped = async (croppedFile: File) => {
+      // Upload the cropped version and swap the media entry
+      try {
+        const body = new FormData();
+        body.append("file", croppedFile);
+        const res = await fetch("/api/photos/upload", { method: "POST", body });
+        if (!res.ok) return;
+        const data = (await res.json()) as { photoId?: string };
+        if (!data.photoId) return;
+        // Poll until ready, then replace
+        const poll = async () => {
+          for (let i = 0; i < 30; i++) {
+            await new Promise(r => setTimeout(r, 1500));
+            const sr = await fetch(`/api/photos/${data.photoId}/status`, { cache: "no-store" });
+            const sd = (await sr.json()) as { status?: string; mediumUrl?: string; smallUrl?: string };
+            if (sd.status === "READY") {
+              setExistingMedia(cur =>
+                cur.map(m =>
+                  m.id === targetMedia.id
+                    ? { id: data.photoId!, src: sd.mediumUrl ?? sd.smallUrl ?? m.src }
+                    : m,
+                ),
+              );
+              return;
+            }
+            if (sd.status === "ERROR") return;
+          }
+        };
+        void poll();
+      } catch { /* ignore */ }
+      setCropTarget(null);
+      cropFileRef.current = null;
+    };
+
+    return (
+      <PhotoCropDialog
+        file={sourceFile}
+        lang={lang}
+        onCancel={() => { setCropTarget(null); cropFileRef.current = null; }}
+        onUseOriginal={() => { setCropTarget(null); cropFileRef.current = null; }}
+        onConfirm={croppedFile => void replaceCropped(croppedFile)}
+      />
+    );
+  }
+
+  return (
+    <>
+      {mainPortal}
+      <CropHandler />
+    </>
   );
 }

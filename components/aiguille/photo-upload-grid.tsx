@@ -255,44 +255,65 @@ export function PhotoUploadGrid({
                     )}
 
                     {isUploadingState ? (
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-3">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/78">
-                          {slot.status === "compressing" ? t.compressing : t.uploading}
-                        </p>
-                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                          <div
-                            className="h-full rounded-full bg-white/75 transition-[width] duration-200"
-                            style={{
-                              width: `${slot.status === "compressing" ? 18 : slot.progress}%`,
-                            }}
-                          />
+                      <div className="absolute inset-0 flex flex-col items-end justify-end bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3">
+                        <div className="w-full space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80">
+                              {slot.status === "compressing" ? t.compressing : t.uploading}
+                            </p>
+                            {slot.status === "uploading" && slot.progress > 0 ? (
+                              <p className="text-[10px] tabular-nums text-white/60">
+                                {slot.progress}%
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="h-1 overflow-hidden rounded-full bg-white/15">
+                            <div
+                              className="h-full rounded-full bg-white transition-[width] duration-150 ease-out"
+                              style={{
+                                width: `${slot.status === "compressing" ? 12 : slot.progress}%`,
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
                     ) : null}
 
                     {isProcessingState ? (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/38 px-4 text-center backdrop-blur-[2px]">
-                        <div className="h-12 w-12 animate-pulse rounded-full border border-white/10 bg-white/[0.05]" />
-                        <div className="space-y-1">
-                          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/78">
-                            {t.processingLabel}
-                          </p>
-                          <p className="text-[11px] leading-relaxed text-white/52">
-                            {t.processingBody}
-                          </p>
-                        </div>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-black/40 backdrop-blur-[2px]">
+                        <svg
+                          className="h-8 w-8 animate-spin text-white/70"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden
+                        >
+                          <circle
+                            className="opacity-20"
+                            cx="12" cy="12" r="10"
+                            stroke="currentColor" strokeWidth="2.5"
+                          />
+                          <path
+                            className="opacity-80"
+                            stroke="currentColor" strokeWidth="2.5"
+                            strokeLinecap="round"
+                            d="M12 2a10 10 0 0 1 10 10"
+                          />
+                        </svg>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/70">
+                          {t.processingLabel}
+                        </p>
                       </div>
                     ) : null}
 
                     {slot.status === "error" ? (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-4 text-center backdrop-blur-sm">
-                        <p className="text-[11px] leading-relaxed text-red-100/90">
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60 px-3 text-center backdrop-blur-sm">
+                        <p className="text-[11px] leading-snug text-red-100/90">
                           {slot.error ?? t.photoUploadFailed}
                         </p>
                         <button
                           type="button"
                           onClick={() => void upload.retry()}
-                          className="rounded-full border border-white/18 bg-white/10 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/15"
+                          className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/18"
                         >
                           {t.retry}
                         </button>
@@ -300,12 +321,10 @@ export function PhotoUploadGrid({
                     ) : null}
 
                     {isReadyState ? (
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-100/90">
+                      <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-3 pb-2.5 pt-8">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100/90">
                           {t.ready}
-                        </p>
-                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-white/62">
-                          {t.readyBody}
                         </p>
                       </div>
                     ) : null}

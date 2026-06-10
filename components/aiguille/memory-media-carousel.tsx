@@ -44,7 +44,16 @@ export function MemoryMediaCarousel({ media }: Props) {
     <section className="space-y-4">
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/20 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.55)] md:rounded-[30px]">
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-white/[0.04]" />
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#122018] sm:aspect-[16/10] md:aspect-[16/9]">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0c1610] sm:aspect-[16/10] md:aspect-[16/9]">
+          {/* Blurred background fill so letterboxed images don't show raw black */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={`bg-${active.id}`}
+            src={active.displayUrl ?? undefined}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-xl"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={active.id}
@@ -57,7 +66,7 @@ export function MemoryMediaCarousel({ media }: Props) {
               .join(", ") || undefined}
             sizes="(max-width: 768px) 100vw, 50vw"
             alt={active.caption || `Memory photo ${activeIndex + 1}`}
-            className="h-full w-full object-cover"
+            className="relative h-full w-full object-contain"
             loading="lazy"
           />
         </div>
@@ -104,12 +113,19 @@ export function MemoryMediaCarousel({ media }: Props) {
               aria-label={`Show image ${index + 1}`}
               aria-pressed={activeIndex === index}
             >
-              <div className="aspect-[4/3]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#0c1610]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={slide.thumbUrl ?? slide.smallUrl ?? slide.displayUrl ?? undefined}
                   alt=""
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  aria-hidden
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-lg"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slide.thumbUrl ?? slide.smallUrl ?? slide.displayUrl ?? undefined}
+                  alt=""
+                  className="relative h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                   loading="lazy"
                 />
               </div>
