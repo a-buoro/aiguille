@@ -102,7 +102,9 @@ export function FeedHeader({
   const params = new URLSearchParams(searchParams.toString());
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [searchOpen, setSearchOpen] = useState(() => Boolean(searchParams.get("q")?.trim()));
+  const [langOpen, setLangOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const langRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const countShown = useCountUp(memoryCount);
   const countLabel = String(countShown).padStart(2, "0");
@@ -122,6 +124,16 @@ export function FeedHeader({
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [searchOpen]);
+
+  useEffect(() => {
+    if (!langOpen) return;
+    function onDoc(e: MouseEvent) {
+      if (langRef.current?.contains(e.target as Node)) return;
+      setLangOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [langOpen]);
 
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
@@ -232,27 +244,35 @@ export function FeedHeader({
       <div className="shrink-0 self-start text-left md:text-right">
         <div className="flex flex-col items-start gap-3 md:items-end">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/10 pb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white/58 sm:justify-end md:gap-x-5 md:tracking-[0.2em]">
-            <div className="group relative">
+            <div ref={langRef} className="relative">
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-white/95 transition-colors hover:border-white/18 hover:bg-white/[0.06]"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-white/95 transition-colors hover:border-white/18 hover:bg-white/[0.06]"
                 aria-haspopup="menu"
+                aria-expanded={langOpen}
                 aria-label={`Language: ${lang.toUpperCase()}`}
+                onClick={() => setLangOpen(v => !v)}
               >
                 <span>{lang.toUpperCase()}</span>
-                <ChevronDown className="h-3 w-3 text-white/45 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180" />
+                <ChevronDown
+                  className={`h-3 w-3 text-white/45 transition-transform duration-200 ${langOpen ? "rotate-180" : ""}`}
+                  aria-hidden
+                />
               </button>
-              <div className="pointer-events-none absolute left-0 top-full z-20 min-w-[4.5rem] pt-1.5 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 sm:left-auto sm:right-0">
-                <div className="overflow-hidden rounded-xl border border-white/10 bg-[#173023]/95 p-1 text-left shadow-xl shadow-black/20 backdrop-blur-md">
-                  <Link
-                    href={buildHref(path, params, "lang", otherLang)}
-                    className="block rounded-lg px-2 py-1.5 text-white/78 transition-colors hover:bg-white/[0.06] hover:text-white"
-                    role="menuitem"
-                  >
-                    {otherLangLabel}
-                  </Link>
+              {langOpen ? (
+                <div className="absolute left-0 top-full z-30 min-w-[4.5rem] pt-1.5 sm:left-auto sm:right-0">
+                  <div className="overflow-hidden rounded-xl border border-white/10 bg-[#173023]/98 p-1 text-left shadow-xl shadow-black/25 backdrop-blur-md">
+                    <Link
+                      href={buildHref(path, params, "lang", otherLang)}
+                      className="block rounded-lg px-3 py-2 text-white/78 transition-colors active:bg-white/[0.08] hover:bg-white/[0.06] hover:text-white"
+                      role="menuitem"
+                      onClick={() => setLangOpen(false)}
+                    >
+                      {otherLangLabel}
+                    </Link>
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </div>
             <Link
               href={buildHref("/memories/about", params, "lang", lang)}
