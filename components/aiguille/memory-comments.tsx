@@ -42,6 +42,7 @@ export function MemoryComments({
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const t = {
     title: lang === "fr" ? "Commentaires" : "Comments",
     empty:
@@ -56,6 +57,11 @@ export function MemoryComments({
     like: lang === "fr" ? "Aimer" : "Like",
     liked: lang === "fr" ? "Aimé" : "Liked",
     error: lang === "fr" ? "Impossible de publier ce commentaire." : "Could not post this comment.",
+    signInPrompt:
+      lang === "fr"
+        ? "Connecte-toi pour laisser un commentaire."
+        : "Sign in to leave a comment.",
+    signIn: lang === "fr" ? "Se connecter" : "Sign in",
   };
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -65,12 +71,17 @@ export function MemoryComments({
 
     setPending(true);
     setError(null);
+    setNeedsSignIn(false);
     try {
       const response = await fetch(`/api/memories/${memoryId}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ body: trimmed }),
       });
+      if (response.status === 401) {
+        setNeedsSignIn(true);
+        return;
+      }
       if (!response.ok) {
         setError(t.error);
         return;
@@ -158,7 +169,21 @@ export function MemoryComments({
           />
         </label>
         <div className="flex items-center justify-between gap-3">
-          {error ? <p className="text-xs text-red-200/90">{error}</p> : <span />}
+          {needsSignIn ? (
+            <p className="flex items-center gap-2 text-xs text-white/65">
+              {t.signInPrompt}{" "}
+              <Link
+                href={`/memories/sign-in?signInBack=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "")}`}
+                className="font-semibold text-white underline underline-offset-2 hover:text-white/80"
+              >
+                {t.signIn}
+              </Link>
+            </p>
+          ) : error ? (
+            <p className="text-xs text-red-200/90">{error}</p>
+          ) : (
+            <span />
+          )}
           <button
             type="submit"
             disabled={pending || !body.trim()}

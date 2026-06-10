@@ -225,7 +225,7 @@ export function NewMemoryForm() {
       lang === "fr"
         ? "Trouve le match, note la journée et écris ce dont tu te souviens."
         : "Find the fixture, rate the day, and write what you remember.",
-    delete: lang === "fr" ? "Supprimer" : "Delete",
+    cancel: lang === "fr" ? "Annuler" : "Cancel",
     eventCategory: lang === "fr" ? "Catégorie d'événement" : "Event category",
     team: lang === "fr" ? "Club" : "Team",
     teamPlaceholder:
@@ -254,9 +254,6 @@ export function NewMemoryForm() {
       lang === "fr"
         ? "ex. Stadium de Toulouse, Parc des Princes"
         : "e.g. Parc des Princes, Allianz Arena",
-    companions: lang === "fr" ? "Accompagnateurs" : "Companions",
-    companionsPlaceholder:
-      lang === "fr" ? "Qui est venu avec toi ?" : "Who came with you?",
     discipline: lang === "fr" ? "Discipline" : "Discipline",
     disciplinePlaceholder:
       lang === "fr" ? "Course, salle, yoga, randonnée..." : "Run, gym session, yoga, hike…",
@@ -947,7 +944,7 @@ export function NewMemoryForm() {
               onClick={handleDelete}
               className="min-h-10 text-[10px] uppercase tracking-[0.2em] text-white/55 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white md:min-h-0"
             >
-              {t.delete}
+              {t.cancel}
             </button>
             {draftNotice ? (
               <p className="text-xs text-white/50">{draftNotice}</p>
@@ -1214,14 +1211,6 @@ export function NewMemoryForm() {
                           aria-hidden
                         />
                       </div>
-                    </label>
-                    <label className="space-y-1.5">
-                      <span className={labelEyebrow}>{t.companions}</span>
-                      <input
-                        type="text"
-                        placeholder={t.companionsPlaceholder}
-                        className={control}
-                      />
                     </label>
                   </div>
                 </section>

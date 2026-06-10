@@ -8,7 +8,7 @@
     --aiguille-green: #1b3022;
     --aiguille-olive: #8f9b7e;
     --aiguille-cream: #f5f2e8;
-    --aiguille-ticker-h: 2.75rem;
+    --aiguille-ticker-h: 3rem;
     color-scheme: dark;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
@@ -147,6 +147,13 @@
       animation: none;
       opacity: 1;
       transform: none;
+    }
+  }
+
+  /* Desktop: ticker is visible, adjust sticky offset */
+  @media (min-width: 768px) {
+    :root {
+      --aiguille-ticker-h: 2.75rem;
     }
   }
 }

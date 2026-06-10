@@ -142,11 +142,11 @@ export function SortMemoriesSidebar({ footballTeams, stadiums, onOpenChange }: P
   }, [availableStadiums, stadiumsSelected]);
 
   const t = {
-    filter: lang === "fr" ? "Trier" : "Sort",
+    filter: lang === "fr" ? "Filtrer" : "Filter",
     filterHelp:
       lang === "fr"
-        ? "Classe tes souvenirs et affine la liste par equipe ou stade."
-        : "Order your memories and narrow the list by team or stadium.",
+        ? "Affine la liste par équipe, stade ou ordre de date."
+        : "Narrow by team, stadium, or sort order.",
     team: lang === "fr" ? "Équipe" : "Team",
     stadium: lang === "fr" ? "Stade" : "Stadium",
     teamPh: lang === "fr" ? "Rechercher…" : "Search…",

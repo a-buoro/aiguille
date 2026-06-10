@@ -259,6 +259,9 @@ export default async function MemoryDetailPage({
             <span>{authorHandle}</span>
           </Link>
           <RatingStars rating={memory.rating} size="compact" className="h-9" />
+          <span className="text-[10px] uppercase tracking-[0.16em] text-white/38">
+            {publishedAtLabel}
+          </span>
         </div>
       </header>
 
@@ -280,36 +283,19 @@ export default async function MemoryDetailPage({
           initialLikeCount={memory.likeCount}
           initialReposted={Boolean(viewerRepost)}
         />
-        <div className="mt-5 h-px bg-white/10" />
-        <div className="mt-5 flex items-start gap-3 md:gap-4">
-          <Link href={authorHref} className="shrink-0 transition-opacity hover:opacity-90">
-            <ProfileAvatar
-              displayName={authorName}
-              handle={memory.profile.handle}
-              imageUrl={authorImage}
-              className="h-11 w-11 text-sm"
-            />
-          </Link>
-          <div className="min-w-0 flex-1 pt-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Link
-                href={authorHref}
-                className="inline-flex items-center text-sm font-semibold leading-none text-white transition-colors hover:text-white/75"
-              >
-                {authorHandle}
-              </Link>
-              <span className="text-xs uppercase tracking-[0.16em] text-white/42">
-                {publishedAtLabel}
-              </span>
+        {memory.description ? (
+          <>
+            <div className="mt-5 h-px bg-white/10" />
+            <div className="mt-5">
+              {locationLine && !secondaryLine ? (
+                <p className="mb-2 text-sm text-white/48">{locationLine}</p>
+              ) : null}
+              <p className="whitespace-pre-wrap text-[0.95rem] leading-relaxed text-white/85 [overflow-wrap:anywhere] md:text-[1.02rem]">
+                {memory.description}
+              </p>
             </div>
-            {locationLine && !secondaryLine ? (
-              <span className="text-sm text-white/48">{locationLine}</span>
-            ) : null}
-            <p className="mt-2 whitespace-pre-wrap text-[0.95rem] leading-relaxed text-white/85 [overflow-wrap:anywhere] md:text-[1.02rem]">
-              {memory.description}
-            </p>
-          </div>
-        </div>
+          </>
+        ) : null}
       </section>
       <MemoryComments
         memoryId={memory.id}
