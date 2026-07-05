@@ -180,7 +180,7 @@ export function FeedHeader({
             }`}
           >
             <form
-              className="flex min-h-6 min-w-0 items-center gap-2 pr-2 pt-0.5 sm:pr-3"
+              className="flex min-h-8 min-w-0 items-center gap-2 pr-2 sm:pr-3"
               onSubmit={e => {
                 e.preventDefault();
                 apply();
@@ -206,7 +206,7 @@ export function FeedHeader({
               />
               <button
                 type="submit"
-                className="shrink-0 font-ticker text-[9px] font-semibold uppercase tracking-[0.2em] text-white/50 transition-colors hover:text-white/90"
+                className="shrink-0 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 font-ticker text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60 transition-colors hover:border-white/20 hover:bg-white/[0.09] hover:text-white/90"
               >
                 {t.go}
               </button>

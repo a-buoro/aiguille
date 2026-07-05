@@ -18,31 +18,17 @@ async function createImage(src: string) {
 
 async function cropImageFile(file: File, area: Area) {
   const sourceUrl = URL.createObjectURL(file);
-
   try {
     const image = await createImage(sourceUrl);
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      throw new Error("canvas_context_unavailable");
-    }
+    if (!ctx) throw new Error("canvas_context_unavailable");
 
     const width = Math.max(1, Math.round(area.width));
     const height = Math.max(1, Math.round(area.height));
     canvas.width = width;
     canvas.height = height;
-
-    ctx.drawImage(
-      image,
-      area.x,
-      area.y,
-      area.width,
-      area.height,
-      0,
-      0,
-      width,
-      height,
-    );
+    ctx.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, width, height);
 
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
@@ -54,14 +40,42 @@ async function cropImageFile(file: File, area: Area) {
         0.95,
       );
     });
-
-    return new File([blob], file.name, {
-      type: blob.type || file.type,
-      lastModified: file.lastModified,
-    });
+    return new File([blob], file.name, { type: blob.type || file.type, lastModified: file.lastModified });
   } finally {
     URL.revokeObjectURL(sourceUrl);
   }
+}
+
+/** Render the cropped portion of an image inside a box using percentage-based Area. */
+function CropPreview({ src, croppedArea }: { src: string; croppedArea: Area | null }) {
+  if (!croppedArea) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" className="h-full w-full object-cover" />
+    );
+  }
+
+  const scaleW = 100 / croppedArea.width;
+  const scaleH = 100 / croppedArea.height;
+  const translateX = -(croppedArea.x / croppedArea.width) * 100;
+  const translateY = -(croppedArea.y / croppedArea.height) * 100;
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        style={{
+          position: "absolute",
+          width: `${scaleW * 100}%`,
+          height: `${scaleH * 100}%`,
+          left: `${translateX}%`,
+          top: `${translateY}%`,
+        }}
+      />
+    </div>
+  );
 }
 
 export function PhotoCropDialog({
@@ -80,17 +94,17 @@ export function PhotoCropDialog({
   const [isMounted, setIsMounted] = useState(false);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [croppedArea, setCroppedArea] = useState<Area | null>(null);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  useEffect(() => { setIsMounted(true); }, []);
 
   useEffect(() => {
     if (!file) return;
     setCrop({ x: 0, y: 0 });
     setZoom(1);
+    setCroppedArea(null);
     setCroppedAreaPixels(null);
     setSubmitting(false);
   }, [file]);
@@ -99,9 +113,7 @@ export function PhotoCropDialog({
     if (!file) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    return () => { document.body.style.overflow = previousOverflow; };
   }, [file]);
 
   const previewUrl = useMemo(() => {
@@ -110,9 +122,7 @@ export function PhotoCropDialog({
   }, [file]);
 
   useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
+    return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
   }, [previewUrl]);
 
   if (!file || !previewUrl || !isMounted) return null;
@@ -121,8 +131,8 @@ export function PhotoCropDialog({
     title: lang === "fr" ? "Recadrer la photo" : "Crop photo",
     subtitle:
       lang === "fr"
-        ? "Ajuste le cadrage et vérifie le rendu avant publication."
-        : "Adjust the crop and check the preview before publishing.",
+        ? "Ajuste le cadrage — l'aperçu à droite reflète exactement le résultat."
+        : "Adjust the crop — the preview on the right reflects the exact result.",
     preview: lang === "fr" ? "Aperçu carte" : "Card preview",
     zoom: lang === "fr" ? "Zoom" : "Zoom",
     cancel: lang === "fr" ? "Annuler" : "Cancel",
@@ -132,11 +142,7 @@ export function PhotoCropDialog({
   };
 
   const handleConfirm = async () => {
-    if (!croppedAreaPixels) {
-      onUseOriginal(file);
-      return;
-    }
-
+    if (!croppedAreaPixels) { onUseOriginal(file); return; }
     setSubmitting(true);
     try {
       const cropped = await cropImageFile(file, croppedAreaPixels);
@@ -151,11 +157,7 @@ export function PhotoCropDialog({
       className="fixed inset-0 z-[210] flex min-h-0 items-center justify-center overflow-y-auto overscroll-y-contain bg-[color:rgba(12,20,14,0.42)] p-4 backdrop-blur-xl"
       role="presentation"
     >
-      <div
-        className="fixed inset-0 z-0 bg-[color:rgba(12,20,14,0.42)]"
-        aria-hidden
-        onClick={onCancel}
-      />
+      <div className="fixed inset-0 z-0 bg-[color:rgba(12,20,14,0.42)]" aria-hidden onClick={onCancel} />
       <div
         role="dialog"
         aria-modal="true"
@@ -165,9 +167,7 @@ export function PhotoCropDialog({
       >
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 md:px-6">
           <div>
-            <h2 id="photo-crop-title" className="text-lg font-semibold text-white/92">
-              {t.title}
-            </h2>
+            <h2 id="photo-crop-title" className="text-lg font-semibold text-white/92">{t.title}</h2>
             <p className="mt-1 text-sm leading-relaxed text-white/58">{t.subtitle}</p>
           </div>
           <button
@@ -181,6 +181,7 @@ export function PhotoCropDialog({
         </div>
 
         <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.8fr)] md:p-6">
+          {/* Left: interactive cropper */}
           <div className="space-y-4">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[26px] border border-white/10 bg-black/25">
               <Cropper
@@ -191,7 +192,10 @@ export function PhotoCropDialog({
                 showGrid={false}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
-                onCropComplete={(_, areaPixels) => setCroppedAreaPixels(areaPixels)}
+                onCropComplete={(area, areaPixels) => {
+                  setCroppedArea(area);
+                  setCroppedAreaPixels(areaPixels);
+                }}
               />
             </div>
             <label className="block space-y-2">
@@ -210,25 +214,15 @@ export function PhotoCropDialog({
             </label>
           </div>
 
+          {/* Right: live preview matching exact crop */}
           <div className="space-y-4">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
-                {t.preview}
-              </p>
-              <div className="mt-3 overflow-hidden rounded-[26px] border border-white/10 bg-black/25 p-3">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-[#122018]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={previewUrl}
-                    alt=""
-                    className="absolute inset-0 h-full w-full object-cover"
-                    style={{
-                      transform: `translate(${crop.x}px, ${crop.y}px) scale(${zoom})`,
-                      transformOrigin: "center",
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                </div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
+              {t.preview}
+            </p>
+            <div className="overflow-hidden rounded-[26px] border border-white/10 bg-black/25 p-3">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-[#122018]">
+                <CropPreview src={previewUrl} croppedArea={croppedArea} />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
               </div>
             </div>
           </div>
