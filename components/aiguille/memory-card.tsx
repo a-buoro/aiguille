@@ -11,15 +11,15 @@ import { ProfileAvatar } from "./profile-avatar";
 import type { BentoSize, MemoryCardModel } from "./memory-types";
 
 /**
- * Photo shells adapt to fixed grid auto-rows (260px).
- * featured/tall are row-span-2 → cell height = 540px → photo fills remaining after header+footer.
- * wide/default are row-span-1 → cell height = 260px.
+ * Photo shells grow to fill whatever space the grid row(s) give the card
+ * (grid rows use minmax(260px, auto), so cards never get clipped). A
+ * min-height keeps grid auto-sizing sensible even before images load.
  */
 const imageShell: Record<BentoSize, string> = {
-  featured: "min-h-0 flex-1",      // fills the flex-col space between header and footer
-  wide: "aspect-[16/10]",           // fixed ratio on single-height wide card
-  tall: "min-h-0 flex-1",           // fills the flex-col space on double-height tall card
-  default: "aspect-[3/4]",          // portrait on single-height card
+  featured: "min-h-[280px] sm:min-h-[320px]",
+  wide: "min-h-[200px] sm:min-h-[220px]",
+  tall: "min-h-[320px] sm:min-h-[380px]",
+  default: "min-h-[220px] sm:min-h-[240px]",
 };
 
 const headlineCls: Record<BentoSize, string> = {
@@ -232,16 +232,13 @@ export function MemoryCard({
         </div>
       </Link>
 
-      {/* Photo — grows on tall/featured bento cells */}
+      {/* Photo — always grows to fill the remaining card height */}
       {interactive ? (
         <Link
           href={href}
-          className={cn(
-            "relative min-h-0 overflow-hidden bg-[#0c1610]",
-            (bentoSize === "featured" || bentoSize === "tall") && "flex flex-1 flex-col",
-          )}
+          className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#0c1610]"
         >
-          <div className={cn("relative w-full", imageShell[bentoSize])}>
+          <div className={cn("relative w-full flex-1", imageShell[bentoSize])}>
             {slides.length > 0 ? (
               <CardImageCarousel
                 slides={slides}
@@ -269,21 +266,16 @@ export function MemoryCard({
           </div>
         </Link>
       ) : (
-        <div
-          className={cn(
-            "relative min-h-0 w-full overflow-hidden bg-[#0c1610]",
-            (bentoSize === "featured" || bentoSize === "tall") && "flex flex-1 flex-col",
-          )}
-        >
-          <div className={cn("relative w-full", imageShell[bentoSize])}>
-          {slides.length > 0 ? (
-            <CardImageCarousel slides={slides} />
-          ) : (
-            <div
-              className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
-              aria-hidden
-            />
-          )}
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#0c1610]">
+          <div className={cn("relative w-full flex-1", imageShell[bentoSize])}>
+            {slides.length > 0 ? (
+              <CardImageCarousel slides={slides} />
+            ) : (
+              <div
+                className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
+                aria-hidden
+              />
+            )}
           </div>
         </div>
       )}
