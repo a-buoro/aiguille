@@ -76,7 +76,11 @@ export function CardImageCarousel({
   if (slides.length === 0) return null;
 
   return (
-    <div ref={containerRef} className={cn("absolute inset-0", className)}>
+    // Note: no transform/opacity classes here — this wrapper must never create
+    // its own stacking context, or the arrow buttons' z-index would get
+    // trapped inside it and the full-card link (a later sibling) would cover
+    // them as soon as the container is transformed (e.g. on hover).
+    <div ref={containerRef} className="absolute inset-0">
       {(isEnhanced ? slides : slides.slice(active, active + 1)).map((slide, index) => {
         const slideIndex = isEnhanced ? index : active;
         return (
@@ -92,6 +96,7 @@ export function CardImageCarousel({
             className={cn(
               "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
               slideIndex === active ? "opacity-100" : "opacity-0",
+              className,
             )}
           />
         );
