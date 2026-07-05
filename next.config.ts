@@ -38,6 +38,8 @@ const contentSecurityPolicy = [
     "connect-src",
     "'self'",
     "blob:",
+    "https://*.r2.dev",
+    ...(r2PublicOrigin ? [r2PublicOrigin] : []),
     "https://vitals.vercel-insights.com",
     "https://*.vercel-insights.com",
     ...(isDevelopment ? ["ws:", "http://localhost:*", "http://127.0.0.1:*"] : []),

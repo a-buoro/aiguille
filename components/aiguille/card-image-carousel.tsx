@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -10,6 +11,7 @@ const INTERVAL_MS = 10_000;
  * Auto-rotating background-image carousel used inside MemoryCard.
  * Crossfades between images every 10 s; pauses while the card is
  * off-screen (IntersectionObserver) so we don't waste cycles.
+ * Manual prev/next controls appear on hover/focus for multi-photo cards.
  */
 export function CardImageCarousel({
   slides,
@@ -33,6 +35,19 @@ export function CardImageCarousel({
     if (slides.length <= 1) return;
     setActive(prev => (prev + 1) % slides.length);
   }, [slides.length]);
+
+  const goTo = useCallback(
+    (event: React.MouseEvent, index: number) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setIsEnhanced(true);
+      setActive(((index % slides.length) + slides.length) % slides.length);
+    },
+    [slides.length],
+  );
+
+  const goPrev = useCallback((event: React.MouseEvent) => goTo(event, active - 1), [active, goTo]);
+  const goNext = useCallback((event: React.MouseEvent) => goTo(event, active + 1), [active, goTo]);
 
   // Pause rotation when card scrolls out of view
   useEffect(() => {
@@ -65,22 +80,61 @@ export function CardImageCarousel({
       {(isEnhanced ? slides : slides.slice(active, active + 1)).map((slide, index) => {
         const slideIndex = isEnhanced ? index : active;
         return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={slide.id}
-          src={slide.src}
-          srcSet={slide.srcSet}
-          sizes={slide.sizes}
-          alt={slide.alt ?? ""}
-          loading={slideIndex === 0 ? "eager" : "lazy"}
-          decoding="async"
-          className={cn(
-            "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
-            slideIndex === active ? "opacity-100" : "opacity-0",
-          )}
-        />
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={slide.id}
+            src={slide.src}
+            srcSet={slide.srcSet}
+            sizes={slide.sizes}
+            alt={slide.alt ?? ""}
+            loading={slideIndex === 0 ? "eager" : "lazy"}
+            decoding="async"
+            className={cn(
+              "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
+              slideIndex === active ? "opacity-100" : "opacity-0",
+            )}
+          />
         );
       })}
+
+      {slides.length > 1 ? (
+        <>
+          <button
+            type="button"
+            onClick={goPrev}
+            className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100"
+            aria-label="Previous photo"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100"
+            aria-label="Next photo"
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </button>
+          <div className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5" aria-hidden>
+            {slides.map((slide, index) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={event => goTo(event, index)}
+                className="p-1"
+                aria-label={`Go to photo ${index + 1}`}
+              >
+                <span
+                  className={cn(
+                    "block h-1.5 rounded-full bg-white/40 transition-[width,background-color] duration-200",
+                    index === active ? "w-3 bg-white/85" : "w-1.5",
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

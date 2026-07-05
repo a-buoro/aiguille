@@ -11,15 +11,15 @@ import { ProfileAvatar } from "./profile-avatar";
 import type { BentoSize, MemoryCardModel } from "./memory-types";
 
 /**
- * Photo shells grow to fill whatever space the grid row(s) give the card
- * (grid rows use minmax(260px, auto), so cards never get clipped). A
- * min-height keeps grid auto-sizing sensible even before images load.
+ * Pinterest-style masonry: each card sizes itself naturally in a CSS column,
+ * so photo height comes from a fixed aspect ratio (varied per bento size for
+ * visual rhythm) rather than stretching to fill a shared grid row.
  */
 const imageShell: Record<BentoSize, string> = {
-  featured: "min-h-[280px] sm:min-h-[320px]",
-  wide: "min-h-[200px] sm:min-h-[220px]",
-  tall: "min-h-[320px] sm:min-h-[380px]",
-  default: "min-h-[220px] sm:min-h-[240px]",
+  featured: "aspect-[3/4]",
+  wide: "aspect-[4/3]",
+  tall: "aspect-[3/5]",
+  default: "aspect-[4/5]",
 };
 
 const headlineCls: Record<BentoSize, string> = {
@@ -176,7 +176,7 @@ export function MemoryCard({
   };
 
   const shellClassName = cn(
-    "aiguille-fade-up group flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-black/10 transition-[border-color,box-shadow] duration-300 hover:border-white/14 hover:shadow-lg hover:shadow-black/25 motion-reduce:transition-none md:rounded-3xl",
+    "aiguille-fade-up group flex w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-black/10 transition-[border-color,box-shadow] duration-300 hover:border-white/14 hover:shadow-lg hover:shadow-black/25 motion-reduce:transition-none md:rounded-3xl",
     className,
     !interactive && "cursor-default",
   );
@@ -232,51 +232,31 @@ export function MemoryCard({
         </div>
       </Link>
 
-      {/* Photo — always grows to fill the remaining card height */}
+      {/* Photo — fixed aspect ratio, varied per bento size for masonry rhythm */}
       {interactive ? (
-        <Link
-          href={href}
-          className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#0c1610]"
-        >
-          <div className={cn("relative w-full flex-1", imageShell[bentoSize])}>
-            {slides.length > 0 ? (
-              <CardImageCarousel
-                slides={slides}
-                className="transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.02]"
-              />
-            ) : (
-              <div
-                className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
-                aria-hidden
-              />
-            )}
-            {slides.length > 1 ? (
-              <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1" aria-hidden>
-                {slides.map((_, index) => (
-                  <span
-                    key={slides[index]!.id}
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full bg-white/35",
-                      index === 0 && "w-3 bg-white/75",
-                    )}
-                  />
-                ))}
-              </div>
-            ) : null}
-          </div>
+        <Link href={href} className={cn("relative block w-full overflow-hidden bg-[#0c1610]", imageShell[bentoSize])}>
+          {slides.length > 0 ? (
+            <CardImageCarousel
+              slides={slides}
+              className="transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.02]"
+            />
+          ) : (
+            <div
+              className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
+              aria-hidden
+            />
+          )}
         </Link>
       ) : (
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#0c1610]">
-          <div className={cn("relative w-full flex-1", imageShell[bentoSize])}>
-            {slides.length > 0 ? (
-              <CardImageCarousel slides={slides} />
-            ) : (
-              <div
-                className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
-                aria-hidden
-              />
-            )}
-          </div>
+        <div className={cn("relative w-full overflow-hidden bg-[#0c1610]", imageShell[bentoSize])}>
+          {slides.length > 0 ? (
+            <CardImageCarousel slides={slides} />
+          ) : (
+            <div
+              className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
+              aria-hidden
+            />
+          )}
         </div>
       )}
 
