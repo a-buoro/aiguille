@@ -102,7 +102,7 @@ export function CardImageCarousel({
           <button
             type="button"
             onClick={goPrev}
-            className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100"
+            className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
             aria-label="Previous photo"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -110,12 +110,16 @@ export function CardImageCarousel({
           <button
             type="button"
             onClick={goNext}
-            className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100"
+            className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
             aria-label="Next photo"
           >
             <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
-          <div className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5" aria-hidden>
+          {/* Hidden while the caption/actions overlay is revealed to avoid overlap */}
+          <div
+            className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 opacity-100 transition-opacity duration-200 group-hover:pointer-events-none group-hover:opacity-0 group-focus-within:pointer-events-none group-focus-within:opacity-0 [@media(hover:none)]:pointer-events-none [@media(hover:none)]:opacity-0"
+            aria-hidden
+          >
             {slides.map((slide, index) => (
               <button
                 key={slide.id}

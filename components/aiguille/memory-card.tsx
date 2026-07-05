@@ -11,9 +11,11 @@ import { ProfileAvatar } from "./profile-avatar";
 import type { BentoSize, MemoryCardModel } from "./memory-types";
 
 /**
- * Pinterest-style masonry: each card sizes itself naturally in a CSS column,
- * so photo height comes from a fixed aspect ratio (varied per bento size for
- * visual rhythm) rather than stretching to fill a shared grid row.
+ * Pinterest-style masonry: each card is just its photo at a fixed aspect
+ * ratio (varied per bento size for visual rhythm). Author, actions and
+ * caption are hidden by default and revealed as an overlay on hover/focus
+ * so the photo stays the hero. Touch devices (no hover) always show a
+ * compact version of the overlay so the info stays reachable.
  */
 const imageShell: Record<BentoSize, string> = {
   featured: "aspect-[3/4]",
@@ -23,18 +25,22 @@ const imageShell: Record<BentoSize, string> = {
 };
 
 const headlineCls: Record<BentoSize, string> = {
-  featured: "text-[1.1rem] sm:text-[1.35rem] md:text-[1.5rem]",
-  wide: "text-[1.05rem] sm:text-[1.2rem]",
-  tall: "text-[1rem] sm:text-[1.05rem]",
-  default: "text-[0.98rem]",
+  featured: "text-[1rem] sm:text-[1.15rem]",
+  wide: "text-[0.95rem] sm:text-[1.05rem]",
+  tall: "text-[0.9rem] sm:text-[0.98rem]",
+  default: "text-[0.88rem]",
 };
 
 const captionClamp: Record<BentoSize, string> = {
-  featured: "line-clamp-3",
-  wide: "line-clamp-2",
+  featured: "line-clamp-2",
+  wide: "line-clamp-1",
   tall: "line-clamp-2",
-  default: "line-clamp-2",
+  default: "line-clamp-1",
 };
+
+/** Reveal on hover/focus (mouse devices) or always-on for touch devices. */
+const OVERLAY_REVEAL =
+  "opacity-0 translate-y-1 transition-[opacity,transform] duration-250 ease-out motion-reduce:transition-none group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0";
 
 function renderHeadline(memory: MemoryCardModel): ReactNode {
   if (memory.category === "GAMEDAY" && memory.match) {
@@ -118,6 +124,28 @@ export function MemoryCard({
     [interactive, likeCount, liked, likePending, memory.id],
   );
 
+  const onToggleRepost = useCallback(
+    async (event: React.MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!interactive || repostPending) return;
+      const prev = reposted;
+      setReposted(!prev);
+      setRepostPending(true);
+      try {
+        const res = await fetch(`/api/memories/${memory.id}/repost`, { method: "POST" });
+        if (!res.ok) { setReposted(prev); return; }
+        const payload = (await res.json()) as { reposted: boolean };
+        setReposted(payload.reposted);
+      } catch {
+        setReposted(prev);
+      } finally {
+        setRepostPending(false);
+      }
+    },
+    [interactive, memory.id, repostPending, reposted],
+  );
+
   const slides: Array<{
     id: string;
     src: string;
@@ -145,38 +173,18 @@ export function MemoryCard({
     });
   }
 
-  const onToggleRepost = useCallback(
-    async (event: React.MouseEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!interactive || repostPending) return;
-      const prev = reposted;
-      setReposted(!prev);
-      setRepostPending(true);
-      try {
-        const res = await fetch(`/api/memories/${memory.id}/repost`, { method: "POST" });
-        if (!res.ok) { setReposted(prev); return; }
-        const payload = (await res.json()) as { reposted: boolean };
-        setReposted(payload.reposted);
-      } catch {
-        setReposted(prev);
-      } finally {
-        setRepostPending(false);
-      }
-    },
-    [interactive, memory.id, repostPending, reposted],
-  );
-
   const t = {
     like: lang === "fr" ? "Aimer" : "Like",
     liked: lang === "fr" ? "Aimé" : "Liked",
     comment: lang === "fr" ? "Commenter" : "Comment",
     repost: lang === "fr" ? "Repartager" : "Repost",
     reposted: lang === "fr" ? "Reposté" : "Reposted",
+    open: lang === "fr" ? "Voir le souvenir" : "Open memory",
   };
 
   const shellClassName = cn(
-    "aiguille-fade-up group flex w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-black/10 transition-[border-color,box-shadow] duration-300 hover:border-white/14 hover:shadow-lg hover:shadow-black/25 motion-reduce:transition-none md:rounded-3xl",
+    "aiguille-fade-up group relative block w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-black/15 transition-[border-color,box-shadow] duration-300 hover:border-white/16 hover:shadow-lg hover:shadow-black/25 motion-reduce:transition-none md:rounded-3xl",
+    imageShell[bentoSize],
     className,
     !interactive && "cursor-default",
   );
@@ -211,134 +219,113 @@ export function MemoryCard({
 
   return (
     <article ref={cardRef} className={shellClassName} style={style}>
-      {/* Author header */}
-      <Link
-        href={profileHref}
-        className="flex shrink-0 min-h-11 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-white/[0.03] sm:px-4"
-      >
-        <ProfileAvatar
-          displayName={authorLabel}
-          handle={memory.profileHandle}
-          imageUrl={null}
-          className="h-9 w-9 shrink-0 text-[11px] sm:h-10 sm:w-10"
+      {/* Photo — the hero, fills the entire card */}
+      {slides.length > 0 ? (
+        <CardImageCarousel
+          slides={slides}
+          className="transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.03]"
         />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold leading-none text-white sm:text-[0.95rem]">
-            {authorLabel}
-          </p>
-          <p className="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.16em] text-white/42">
-            {memory.metaLabel}
-          </p>
-        </div>
-      </Link>
-
-      {/* Photo — fixed aspect ratio, varied per bento size for masonry rhythm */}
-      {interactive ? (
-        <Link href={href} className={cn("relative block w-full overflow-hidden bg-[#0c1610]", imageShell[bentoSize])}>
-          {slides.length > 0 ? (
-            <CardImageCarousel
-              slides={slides}
-              className="transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.02]"
-            />
-          ) : (
-            <div
-              className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
-              aria-hidden
-            />
-          )}
-        </Link>
       ) : (
-        <div className={cn("relative w-full overflow-hidden bg-[#0c1610]", imageShell[bentoSize])}>
-          {slides.length > 0 ? (
-            <CardImageCarousel slides={slides} />
-          ) : (
-            <div
-              className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
-              aria-hidden
-            />
-          )}
-        </div>
+        <div
+          className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#0f1a14]"
+          aria-hidden
+        />
       )}
 
-      {/* Action bar: like · comment · repost */}
+      {/* Base click target — whole card opens the memory (behind overlays) */}
       {interactive ? (
-        <div className="flex shrink-0 items-center gap-0.5 border-t border-white/[0.06] px-1.5 py-1.5 sm:px-2">
-          <button
-            type="button"
-            onClick={onToggleLike}
-            disabled={likePending}
-            aria-pressed={liked}
-            aria-label={liked ? t.liked : t.like}
-            className={cn(
-              "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-50",
-              liked && "text-rose-300",
-            )}
-          >
-            <Heart className={cn("h-5 w-5", liked && "fill-current")} aria-hidden />
-            {likeCount > 0 ? (
-              <span className="text-[11px] font-semibold tabular-nums">{likeCount}</span>
-            ) : null}
-          </button>
-          <Link
-            href={commentHref}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white"
-            aria-label={t.comment}
-          >
-            <MessageCircle className="h-5 w-5" aria-hidden />
-            {memory.commentCount > 0 ? (
-              <span className="text-[11px] font-semibold tabular-nums">{memory.commentCount}</span>
-            ) : null}
-          </Link>
-          <button
-            type="button"
-            onClick={onToggleRepost}
-            disabled={repostPending}
-            aria-pressed={reposted}
-            aria-label={reposted ? t.reposted : t.repost}
-            className={cn(
-              "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-50",
-              reposted && "text-emerald-300",
-            )}
-          >
-            <Repeat2 className="h-5 w-5" aria-hidden />
-          </button>
-          <span className="ml-auto pr-1.5 text-[10px] font-semibold tabular-nums text-white/40">
-            {memory.rating}★
-          </span>
-        </div>
+        <Link href={href} className="absolute inset-0 z-0" aria-label={t.open} />
       ) : null}
 
-      {/* Caption below actions */}
       {interactive ? (
-        <Link
-          href={href}
-          className="block shrink-0 px-3.5 pb-4 pt-0.5 transition-colors hover:text-white/90 sm:px-4"
-        >
-          <p
+        <>
+          {/* Author overlay — top, revealed on hover/focus (always on touch) */}
+          <div
             className={cn(
-              "font-ticker font-bold leading-snug tracking-tight text-white",
-              headlineCls[bentoSize],
-              captionClamp[bentoSize],
+              "pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 bg-gradient-to-b from-black/70 via-black/15 to-transparent p-2.5",
+              OVERLAY_REVEAL,
             )}
           >
-            {renderHeadline(memory)}
-          </p>
-          {memory.description.trim() ? (
+            <Link href={profileHref} className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full">
+              <ProfileAvatar
+                displayName={authorLabel}
+                handle={memory.profileHandle}
+                imageUrl={null}
+                className="h-7 w-7 shrink-0 text-[10px]"
+              />
+              <span className="truncate text-[0.82rem] font-semibold leading-none text-white drop-shadow-sm">
+                {authorLabel}
+              </span>
+            </Link>
+          </div>
+
+          {/* Actions + caption overlay — bottom, revealed on hover/focus (always on touch) */}
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-3 pb-2 pt-8",
+              OVERLAY_REVEAL,
+            )}
+          >
             <p
               className={cn(
-                "mt-1.5 font-sans text-[0.82rem] leading-relaxed text-white/58 sm:text-[0.85rem]",
+                "font-ticker font-bold leading-snug tracking-tight text-white drop-shadow-sm",
+                headlineCls[bentoSize],
                 captionClamp[bentoSize],
               )}
             >
-              {memory.description}
+              {renderHeadline(memory)}
             </p>
-          ) : null}
-        </Link>
+            <div className="-mx-1 flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={onToggleLike}
+                disabled={likePending}
+                aria-pressed={liked}
+                aria-label={liked ? t.liked : t.like}
+                className={cn(
+                  "pointer-events-auto inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-full px-2 text-white/85 transition-colors hover:bg-white/[0.12] disabled:opacity-50",
+                  liked && "text-rose-300",
+                )}
+              >
+                <Heart className={cn("h-4 w-4", liked && "fill-current")} aria-hidden />
+                {likeCount > 0 ? (
+                  <span className="text-[10px] font-semibold tabular-nums">{likeCount}</span>
+                ) : null}
+              </button>
+              <Link
+                href={commentHref}
+                className="pointer-events-auto inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-full px-2 text-white/85 transition-colors hover:bg-white/[0.12]"
+                aria-label={t.comment}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                {memory.commentCount > 0 ? (
+                  <span className="text-[10px] font-semibold tabular-nums">{memory.commentCount}</span>
+                ) : null}
+              </Link>
+              <button
+                type="button"
+                onClick={onToggleRepost}
+                disabled={repostPending}
+                aria-pressed={reposted}
+                aria-label={reposted ? t.reposted : t.repost}
+                className={cn(
+                  "pointer-events-auto inline-flex min-h-8 min-w-8 items-center justify-center rounded-full px-2 text-white/85 transition-colors hover:bg-white/[0.12] disabled:opacity-50",
+                  reposted && "text-emerald-300",
+                )}
+              >
+                <Repeat2 className="h-4 w-4" aria-hidden />
+              </button>
+              <span className="ml-auto pr-1.5 text-[10px] font-semibold tabular-nums text-white/70">
+                {memory.rating}★
+              </span>
+            </div>
+          </div>
+        </>
       ) : (
-        <div className="shrink-0 px-3.5 pb-4 pt-0.5 sm:px-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 pb-2.5 pt-8">
           <p
             className={cn(
-              "font-ticker font-bold leading-snug tracking-tight text-white",
+              "font-ticker font-bold leading-snug tracking-tight text-white drop-shadow-sm",
               headlineCls[bentoSize],
               captionClamp[bentoSize],
             )}
