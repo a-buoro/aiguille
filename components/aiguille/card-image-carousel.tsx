@@ -29,7 +29,25 @@ export function CardImageCarousel({
   const [active, setActive] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [isEnhanced, setIsEnhanced] = useState(false);
+  const [erroredIds, setErroredIds] = useState<Set<string>>(() => new Set());
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const markErrored = useCallback(
+    (id: string) => {
+      setErroredIds(prev => (prev.has(id) ? prev : new Set(prev).add(id)));
+      // If the currently displayed slide is the one that just failed, hop to
+      // the next one so the card isn't left showing a blank frame.
+      setActive(prev => {
+        if (slides[prev]?.id !== id || slides.length <= 1) return prev;
+        for (let offset = 1; offset < slides.length; offset += 1) {
+          const candidate = (prev + offset) % slides.length;
+          if (slides[candidate].id !== id) return candidate;
+        }
+        return prev;
+      });
+    },
+    [slides],
+  );
 
   const advance = useCallback(() => {
     if (slides.length <= 1) return;
@@ -75,32 +93,43 @@ export function CardImageCarousel({
 
   if (slides.length === 0) return null;
 
+  const allErrored = slides.every(slide => erroredIds.has(slide.id));
+
   return (
     // Note: no transform/opacity classes here — this wrapper must never create
     // its own stacking context, or the arrow buttons' z-index would get
     // trapped inside it and the full-card link (a later sibling) would cover
     // them as soon as the container is transformed (e.g. on hover).
     <div ref={containerRef} className="absolute inset-0">
-      {(isEnhanced ? slides : slides.slice(active, active + 1)).map((slide, index) => {
-        const slideIndex = isEnhanced ? index : active;
-        return (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={slide.id}
-            src={slide.src}
-            srcSet={slide.srcSet}
-            sizes={slide.sizes}
-            alt={slide.alt ?? ""}
-            loading={slideIndex === 0 ? "eager" : "lazy"}
-            decoding="async"
-            className={cn(
-              "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
-              slideIndex === active ? "opacity-100" : "opacity-0",
-              className,
-            )}
-          />
-        );
-      })}
+      {allErrored ? (
+        // A photo that fails to load (transient CDN/network issue) must
+        // never leave the card looking blank/broken — fall back to the
+        // brand gradient so the card stays visually intact.
+        <div className="absolute inset-0 bg-gradient-to-br from-[#2d4a38] via-[#1b3022] to-[#12201a]" aria-hidden />
+      ) : (
+        (isEnhanced ? slides : slides.slice(active, active + 1)).map((slide, index) => {
+          const slideIndex = isEnhanced ? index : active;
+          if (erroredIds.has(slide.id)) return null;
+          return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={slide.id}
+              src={slide.src}
+              srcSet={slide.srcSet}
+              sizes={slide.sizes}
+              alt={slide.alt ?? ""}
+              loading={slideIndex === 0 ? "eager" : "lazy"}
+              decoding="async"
+              onError={() => markErrored(slide.id)}
+              className={cn(
+                "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
+                slideIndex === active ? "opacity-100" : "opacity-0",
+                className,
+              )}
+            />
+          );
+        })
+      )}
 
       {slides.length > 1 ? (
         <>
